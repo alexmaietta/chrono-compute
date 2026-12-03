@@ -25,7 +25,7 @@ if(CHRONO_COMPUTE_INSTALL)
     add_test(
         NAME chrono_compute_install
         COMMAND
-            "${CMAKE_COMMAND}" "-DBUILD=${PROJECT_BINARY_DIR}"
+            "${CMAKE_COMMAND}" "-DBUILD=${PROJECT_BINARY_DIR}" "-DGENERATOR=${CMAKE_GENERATOR}"
             "-DPREFIX=${PROJECT_BINARY_DIR}/install_check/prefix"
             "-DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}/install"
             "-DWORK=${PROJECT_BINARY_DIR}/install_check/build" "-DVERSION=${PROJECT_VERSION}" -P

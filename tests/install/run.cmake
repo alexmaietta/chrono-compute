@@ -6,6 +6,7 @@ foreach(
     SOURCE
     WORK
     VERSION
+    GENERATOR
 )
     if(NOT DEFINED ${required})
         message(FATAL_ERROR "run.cmake needs -D${required}")
@@ -25,8 +26,9 @@ execute_process(
 )
 execute_process(
     COMMAND
-        "${CMAKE_COMMAND}" -S "${SOURCE}" -B "${WORK}" "-DCMAKE_PREFIX_PATH=${PREFIX}"
-        "-DCMAKE_BUILD_TYPE=Release" "-DCHRONO_COMPUTE_VERSION=${VERSION}"
+        "${CMAKE_COMMAND}" -S "${SOURCE}" -B "${WORK}" -G "${GENERATOR}"
+        "-DCMAKE_PREFIX_PATH=${PREFIX}" "-DCMAKE_BUILD_TYPE=Release"
+        "-DCHRONO_COMPUTE_VERSION=${VERSION}"
     COMMAND_ERROR_IS_FATAL ANY
 )
 execute_process(
