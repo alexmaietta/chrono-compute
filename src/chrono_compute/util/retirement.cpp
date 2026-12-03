@@ -3,13 +3,20 @@
 
 #include <algorithm>
 #include <limits>
+#include <string_view>
 #include <utility>
 
 #include <fmt/format.h>
 
 #include "chrono_compute/util/error.h"
+#include "chrono_compute/util/log.h"
 
 namespace chrono_compute::util {
+namespace {
+
+constexpr std::string_view kReleaseTask = "a retired resource's release";
+
+}
 
 void Retirement::Retire(Release release) {
     if (!release) {
@@ -24,7 +31,7 @@ void Retirement::Retire(Release release) {
             return;
         }
     }
-    release();
+    RunLoggingExceptions(kReleaseTask, release);
 }
 
 uint64_t Retirement::Pin() {
@@ -69,8 +76,8 @@ void Retirement::Drain() {
         }
     }
 
-    for (Release& release : due) {
-        release();
+    for (const Release& release : due) {
+        RunLoggingExceptions(kReleaseTask, release);
     }
 }
 

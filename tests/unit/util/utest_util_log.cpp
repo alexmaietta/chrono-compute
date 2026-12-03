@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 #include <cstdlib>
 #include <optional>
+#include <stdexcept>
 #include <string>
 
 #include <gtest/gtest.h>
@@ -24,6 +25,20 @@ TEST(LogTest, PassesMessagesToTheSink) {
     ASSERT_EQ(log.Messages().size(), 1u);
     EXPECT_EQ(log.Messages()[0].first, LogLevel::Info);
     EXPECT_EQ(log.Messages()[0].second, "2 devices");
+}
+
+TEST(LogTest, LogsWhatARunThrowsAndCarriesOn) {
+    const test::CapturedLog log(LogLevel::Error);
+    bool ran = false;
+
+    RunLoggingExceptions("a task", [&ran] { ran = true; });
+    RunLoggingExceptions("a broken task", [] { throw std::runtime_error("broken"); });
+    RunLoggingExceptions("an odd task", [] { throw 7; });
+
+    EXPECT_TRUE(ran);
+    ASSERT_EQ(log.Messages().size(), 2u);
+    EXPECT_EQ(log.Messages()[0].second, "a broken task threw: broken");
+    EXPECT_EQ(log.Messages()[1].second, "an odd task threw a non-standard exception");
 }
 
 TEST(LogTest, DropsMessagesBelowTheLevel) {

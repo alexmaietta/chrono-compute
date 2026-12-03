@@ -33,7 +33,7 @@ auto ReadEnvironmentChoice(const char* name, const Choices& choices)
 
     std::vector<std::string> names;
     for (const auto& choice : choices) {
-        if (choice.name == value) {
+        if (Lowercase(choice.name) == value) {
             return choice.value;
         }
         names.emplace_back(choice.name);

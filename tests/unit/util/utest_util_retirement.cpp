@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: BSD-3-Clause
 #include <atomic>
+#include <stdexcept>
 #include <thread>
 #include <vector>
 
 #include <gtest/gtest.h>
 
 #include "chrono_compute/util/error.h"
+#include "chrono_compute/util/log.h"
 #include "chrono_compute/util/retirement.h"
+#include "support/support.h"
 
 namespace chrono_compute::util {
 namespace {
@@ -113,6 +116,24 @@ TEST(RetirementTest, ReleasesEverythingOnceConcurrentReadersFinish) {
     retirement.Drain();
     EXPECT_EQ(released.load(), 2000);
     EXPECT_EQ(retirement.DeferredCount(), 0u);
+}
+
+TEST(RetirementTest, LogsReleasesThatThrowAndRunsTheRest) {
+    const test::CapturedLog log(LogLevel::Error);
+    Retirement retirement;
+    int released = 0;
+
+    retirement.Retire([] { throw std::runtime_error("broken immediate release"); });
+    const uint64_t pinned = retirement.Pin();
+    retirement.Retire([] { throw std::runtime_error("broken deferred release"); });
+    retirement.Retire([&] { ++released; });
+    retirement.Unpin(pinned);
+    retirement.Drain();
+
+    EXPECT_EQ(released, 1);
+    ASSERT_EQ(log.Messages().size(), 2u);
+    EXPECT_NE(log.Messages()[0].second.find("broken immediate release"), std::string::npos);
+    EXPECT_NE(log.Messages()[1].second.find("broken deferred release"), std::string::npos);
 }
 
 }

@@ -26,4 +26,7 @@ CHRONO_COMPUTE_UTIL_API void SetLogSink(LogSink sink);
 
 CHRONO_COMPUTE_UTIL_API void Log(LogLevel level, std::string_view message);
 
+CHRONO_COMPUTE_UTIL_API void RunLoggingExceptions(std::string_view task,
+                                                  const std::function<void()>& run);
+
 }

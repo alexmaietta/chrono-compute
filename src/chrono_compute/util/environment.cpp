@@ -3,6 +3,10 @@
 
 #include <cstdlib>
 
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
 #include <fmt/format.h>
 
 #include "chrono_compute/util/error.h"
@@ -10,8 +14,14 @@
 namespace chrono_compute::util {
 
 std::string ReadEnvironmentVariable(const char* name) {
+#ifdef _WIN32
+    std::string value(GetEnvironmentVariableA(name, nullptr, 0), '\0');
+    value.resize(GetEnvironmentVariableA(name, value.data(), DWORD(value.size())));
+    return value;
+#else
     const char* value = std::getenv(name);
     return value != nullptr ? value : "";
+#endif
 }
 
 void ThrowUnknownChoice(const char* name, std::string_view value,

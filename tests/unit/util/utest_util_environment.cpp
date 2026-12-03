@@ -35,6 +35,13 @@ TEST(EnvironmentTest, ChoicesAreEmptyWhenUnsetAndIgnoreCase) {
     EXPECT_EQ(ReadEnvironmentChoice(kName, kFruits), Fruit::Pear);
 }
 
+TEST(EnvironmentTest, ChoiceNamesIgnoreCaseToo) {
+    constexpr Choice<Fruit> mixedCase[] = {{"Apple", Fruit::Apple}};
+    const test::ScopedEnvironment apple(kName, "apple");
+
+    EXPECT_EQ(ReadEnvironmentChoice(kName, mixedCase), Fruit::Apple);
+}
+
 TEST(EnvironmentTest, UnknownChoicesListTheAlternatives) {
     const test::ScopedEnvironment kiwi(kName, "Kiwi");
 

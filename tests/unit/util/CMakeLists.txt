@@ -4,12 +4,18 @@ chrono_compute_test(
     LINK
         chrono_compute::util
     SOURCES
+        capi_c.c
+        utest_util_capi.cpp
+        utest_util_disk_cache.cpp
         utest_util_environment.cpp
         utest_util_error.cpp
+        utest_util_library.cpp
         utest_util_log.cpp
+        utest_util_message.cpp
         utest_util_retirement.cpp
         utest_util_span.cpp
         utest_util_text.cpp
+        utest_util_thread_pool.cpp
         utest_util_version.cpp
 )
 target_compile_definitions(
@@ -19,4 +25,5 @@ target_compile_definitions(
         CHRONO_COMPUTE_TEST_VERSION_MINOR=${PROJECT_VERSION_MINOR}
         CHRONO_COMPUTE_TEST_VERSION_PATCH=${PROJECT_VERSION_PATCH}
         CHRONO_COMPUTE_TEST_VERSION_FULL="${CHRONO_COMPUTE_VERSION}"
+        CHRONO_COMPUTE_TEST_UTIL_LIBRARY="$<TARGET_FILE:chrono_compute_util>"
 )

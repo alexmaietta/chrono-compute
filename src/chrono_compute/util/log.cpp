@@ -3,6 +3,7 @@
 
 #include <atomic>
 #include <cstdio>
+#include <exception>
 #include <iterator>
 #include <mutex>
 #include <string>
@@ -14,6 +15,8 @@
 #else
 #include <unistd.h>
 #endif
+
+#include <fmt/format.h>
 
 #include "chrono_compute/util/environment.h"
 #include "chrono_compute/util/error.h"
@@ -141,6 +144,16 @@ void Log(LogLevel level, std::string_view message) {
     const bool colored = ShouldColor(state) && *style.color != '\0';
     std::fprintf(stderr, "chrono_compute: %s%s%s%.*s\n", colored ? style.color : "", style.label,
                  colored ? kResetColor : "", int(message.size()), message.data());
+}
+
+void RunLoggingExceptions(std::string_view task, const std::function<void()>& run) {
+    try {
+        run();
+    } catch (const std::exception& error) {
+        Log(LogLevel::Error, fmt::format("{} threw: {}", task, error.what()));
+    } catch (...) {
+        Log(LogLevel::Error, fmt::format("{} threw a non-standard exception", task));
+    }
 }
 
 }
