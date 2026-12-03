@@ -32,10 +32,6 @@ CHRONO_COMPUTE_BUILD_TESTS = "OFF"
 CHRONO_COMPUTE_BUILD_PYTHON = "OFF"
 CMAKE_INSTALL_LIBDIR = "lib"
 
-[[tool.scikit-build.overrides]]
-if.platform-system = "darwin"
-cmake.define.CMAKE_OSX_DEPLOYMENT_TARGET = "26.0"
-
 [[tool.dynamic-metadata]]
 provider = "scikit_build_core.metadata.regex"
 field = "version"
