@@ -47,6 +47,12 @@ jobs:
             fi
           fi
 
+          pins=$(grep -o 'chrono-compute-libs==[^"]*' src/chrono_compute/python/chrono_compute/pyproject.toml | sort -u)
+          if [[ "$pins" != "chrono-compute-libs==$version" ]]; then
+            echo "::error::The chrono-compute-libs pins in the bindings pyproject.toml are $pins, not $version"
+            exit 1
+          fi
+
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "prerelease=$prerelease" >> "$GITHUB_OUTPUT"
           echo "Version $version, prerelease $prerelease"

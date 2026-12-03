@@ -6,3 +6,15 @@ force-exclude = true
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F", "I", "UP", "B"]
 ignore = ["B905"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/python"]
+addopts = ["--strict-markers"]
+markers = ["thread_unsafe: run on one thread under pytest-run-parallel"]
+
+[tool.mypy]
+files = ["tests/python"]
+python_version = "3.10"
+check_untyped_defs = true
+warn_unused_ignores = true
+warn_redundant_casts = true
