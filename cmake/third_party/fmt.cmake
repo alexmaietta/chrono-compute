@@ -8,7 +8,30 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(fmt)
 
+set(CHRONO_COMPUTE_FMT_INCLUDEDIR "${CMAKE_INSTALL_INCLUDEDIR}/chrono_compute/third_party")
+
 add_library(chrono_compute_fmt INTERFACE)
-target_include_directories(chrono_compute_fmt SYSTEM INTERFACE "${fmt_SOURCE_DIR}/include")
+target_include_directories(
+    chrono_compute_fmt
+    SYSTEM
+    INTERFACE
+        "$<BUILD_INTERFACE:${fmt_SOURCE_DIR}/include>"
+        "$<INSTALL_INTERFACE:${CHRONO_COMPUTE_FMT_INCLUDEDIR}>"
+)
 target_compile_definitions(chrono_compute_fmt INTERFACE FMT_HEADER_ONLY)
+set_target_properties(
+    chrono_compute_fmt
+    PROPERTIES
+        EXPORT_NAME
+            fmt
+)
 add_library(chrono_compute::fmt ALIAS chrono_compute_fmt)
+
+if(CHRONO_COMPUTE_INSTALL)
+    install(TARGETS chrono_compute_fmt EXPORT chrono_compute_targets)
+    install(
+        DIRECTORY
+            "${fmt_SOURCE_DIR}/include/fmt"
+        DESTINATION "${CHRONO_COMPUTE_FMT_INCLUDEDIR}"
+    )
+endif()

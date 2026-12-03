@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
-#include <cstdio>
+#include <fmt/format.h>
 
 #include "chrono_compute/util/environment.h"
 #include "chrono_compute/util/error.h"
@@ -22,8 +22,8 @@ int main() {
     const util::Span<const int> span(values);
 
     const bool right = !build.fullVersion.empty() && released == 1 && span.size() == 3 &&
-                       util::FormatCount(2, "device") == "2 devices";
-    std::printf("chrono_compute %.*s %s\n", int(build.fullVersion.size()), build.fullVersion.data(),
-                right ? "works" : "is WRONG");
+                       util::FormatCount(2, "device") == "2 devices" &&
+                       fmt::format("{} {}", "util", 2) == "util 2";
+    fmt::print("chrono_compute {} {}\n", build.fullVersion, right ? "works" : "is WRONG");
     return right ? 0 : 1;
 }

@@ -5,7 +5,12 @@ set(CMAKE_CXX_STANDARD 17)
 
 find_package(chrono_compute ${CHRONO_COMPUTE_VERSION} EXACT REQUIRED COMPONENTS util)
 add_executable(consumer main.cpp)
-target_link_libraries(consumer PRIVATE chrono_compute::util)
+target_link_libraries(
+    consumer
+    PRIVATE
+        chrono_compute::util
+        chrono_compute::fmt
+)
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     find_package(PkgConfig REQUIRED)
@@ -15,5 +20,10 @@ endif()
 if(PKG_CONFIG_FOUND)
     pkg_check_modules(chrono_compute_pc REQUIRED IMPORTED_TARGET chrono_compute)
     add_executable(pkg_config_consumer main.cpp)
-    target_link_libraries(pkg_config_consumer PRIVATE PkgConfig::chrono_compute_pc)
+    target_link_libraries(
+        pkg_config_consumer
+        PRIVATE
+            PkgConfig::chrono_compute_pc
+            chrono_compute::fmt
+    )
 endif()
