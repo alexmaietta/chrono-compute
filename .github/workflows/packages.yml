@@ -59,7 +59,7 @@ jobs:
       - name: Build the libs wheel and the archive from one build tree
         run: |
           "$PYTHON" -m build --wheel --no-isolation --outdir wheels-raw \
-            "-Cbuild-dir=$GITHUB_WORKSPACE/build-package" chrono_compute/python/chrono_compute_libs
+            "-Cbuild-dir=$GITHUB_WORKSPACE/build-package" src/chrono_compute/python/chrono_compute_libs
           cpack --config build-package/CPackConfig.cmake
 
       - name: Repair the libs wheel

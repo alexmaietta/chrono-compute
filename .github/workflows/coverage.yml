@@ -51,7 +51,7 @@ jobs:
       - name: Report
         run: |
           mkdir -p coverage
-          gcovr --root . --filter 'chrono_compute/' --object-directory build-coverage \
+          gcovr --root . --filter 'src/chrono_compute/' --object-directory build-coverage \
             --exclude-unreachable-branches --exclude-throw-branches \
             --gcov-ignore-parse-errors=suspicious_hits.warn_once_per_file \
             --html-details coverage/index.html --json-summary coverage/summary.json \

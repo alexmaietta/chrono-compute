@@ -59,17 +59,10 @@ foreach(chrono_compute_library IN LISTS CHRONO_COMPUTE_INSTALL_COMPONENTS)
 endforeach()
 list(JOIN CHRONO_COMPUTE_PC_LIBS " " CHRONO_COMPUTE_PC_LIBS)
 
-file(
-    RELATIVE_PATH
-    CHRONO_COMPUTE_PC_PREFIX
-    "/${CMAKE_INSTALL_LIBDIR}/pkgconfig"
-    "/"
-)
-string(
-    REGEX REPLACE "/$"
-    ""
-    CHRONO_COMPUTE_PC_PREFIX
-    "${CHRONO_COMPUTE_PC_PREFIX}"
+cmake_path(
+    RELATIVE_PATH PROJECT_BINARY_DIR
+    BASE_DIRECTORY "${PROJECT_BINARY_DIR}/${CMAKE_INSTALL_LIBDIR}/pkgconfig"
+    OUTPUT_VARIABLE CHRONO_COMPUTE_PC_PREFIX
 )
 foreach(chrono_compute_kind IN ITEMS LIBDIR INCLUDEDIR)
     if(IS_ABSOLUTE "${CMAKE_INSTALL_${chrono_compute_kind}}")
@@ -102,8 +95,8 @@ install(
 if(SKBUILD)
     install(
         FILES
-            "${PROJECT_SOURCE_DIR}/chrono_compute/python/chrono_compute_libs/__init__.py"
-            "${PROJECT_SOURCE_DIR}/chrono_compute/python/chrono_compute_libs/py.typed"
+            "${PROJECT_SOURCE_DIR}/src/chrono_compute/python/chrono_compute_libs/__init__.py"
+            "${PROJECT_SOURCE_DIR}/src/chrono_compute/python/chrono_compute_libs/py.typed"
         DESTINATION .
     )
 endif()

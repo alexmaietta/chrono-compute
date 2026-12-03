@@ -62,6 +62,7 @@ set(CMAKE_VISIBILITY_INLINES_HIDDEN ON)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}/bin")
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}/lib")
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}/lib")
+set(CHRONO_COMPUTE_SOURCE_INCLUDE_DIR "${PROJECT_SOURCE_DIR}/src")
 set(CHRONO_COMPUTE_GENERATED_INCLUDE_DIR "${PROJECT_BINARY_DIR}/include")
 
 include(FetchContent)
@@ -69,7 +70,7 @@ include(GNUInstallDirs)
 include(cmake/ChronoComputeLibraries.cmake)
 include(cmake/third_party/fmt.cmake)
 
-add_subdirectory(chrono_compute)
+add_subdirectory(src/chrono_compute)
 
 if(CHRONO_COMPUTE_INSTALL)
     include(cmake/ChronoComputeInstall.cmake)
@@ -83,5 +84,5 @@ endif()
 
 if(CHRONO_COMPUTE_BUILD_PYTHON)
     include(cmake/third_party/nanobind.cmake)
-    add_subdirectory(chrono_compute/python)
+    add_subdirectory(src/chrono_compute/python)
 endif()

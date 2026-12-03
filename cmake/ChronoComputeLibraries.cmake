@@ -56,7 +56,7 @@ function(chrono_compute_install_library name)
     file(
         RELATIVE_PATH
         directory
-        "${PROJECT_SOURCE_DIR}"
+        "${CHRONO_COMPUTE_SOURCE_INCLUDE_DIR}"
         "${CMAKE_CURRENT_SOURCE_DIR}"
     )
     foreach(header IN LISTS ARG_PUBLIC_HEADERS)
@@ -91,7 +91,7 @@ function(chrono_compute_library name)
         target_include_directories(
             ${target}
             PUBLIC
-                "$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}>"
+                "$<BUILD_INTERFACE:${CHRONO_COMPUTE_SOURCE_INCLUDE_DIR}>"
                 "$<BUILD_INTERFACE:${CHRONO_COMPUTE_GENERATED_INCLUDE_DIR}>"
                 "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>"
         )
@@ -137,7 +137,7 @@ function(chrono_compute_library name)
         target_include_directories(
             ${target}
             INTERFACE
-                "$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}>"
+                "$<BUILD_INTERFACE:${CHRONO_COMPUTE_SOURCE_INCLUDE_DIR}>"
                 "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>"
         )
         target_compile_features(${target} INTERFACE cxx_std_17)

@@ -20,8 +20,8 @@ chrono_compute = "chrono_compute_libs"
 minimum-version = "build-system.requires"
 cmake.version = ">=3.25"
 cmake.build-type = "Release"
-cmake.source-dir = "../../.."
-build-dir = "../../../build/libs-{wheel_tag}"
+cmake.source-dir = "../../../.."
+build-dir = "../../../../build/libs-{wheel_tag}"
 wheel.py-api = "py3"
 wheel.install-dir = "chrono_compute_libs"
 wheel.packages = []
@@ -39,5 +39,5 @@ cmake.define.CMAKE_OSX_DEPLOYMENT_TARGET = "26.0"
 [[tool.dynamic-metadata]]
 provider = "scikit_build_core.metadata.regex"
 field = "version"
-input = "../../../VERSION"
+input = "../../../../VERSION"
 regex = '(?P<value>\d+\.\d+\.\d+(?:(?:a|b|rc)\d+)?)'
