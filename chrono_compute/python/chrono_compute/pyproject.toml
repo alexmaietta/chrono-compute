@@ -27,6 +27,7 @@ wheel.packages = []
 [tool.scikit-build.cmake.define]
 CHRONO_COMPUTE_BUILD_PYTHON = "ON"
 CHRONO_COMPUTE_BUILD_TESTS = "OFF"
+CHRONO_COMPUTE_INSTALL = "OFF"
 
 [[tool.scikit-build.overrides]]
 if.platform-system = "darwin"
@@ -37,3 +38,17 @@ provider = "scikit_build_core.metadata.regex"
 field = "version"
 input = "../../../VERSION"
 regex = '(?P<value>\d+\.\d+\.\d+(?:(?:a|b|rc)\d+)?)'
+
+[tool.cibuildwheel]
+build = "cp310-* cp311-* cp312-* cp313-* cp314-* cp314t-* cp315-* cp315t-*"
+skip = "*-musllinux_*"
+manylinux-x86_64-image = "manylinux_2_34"
+manylinux-aarch64-image = "manylinux_2_34"
+test-command = "python -c \"import chrono_compute\""
+
+[tool.cibuildwheel.macos]
+archs = ["arm64"]
+environment = { MACOSX_DEPLOYMENT_TARGET = "26.0" }
+
+[tool.cibuildwheel.windows]
+archs = ["native"]

@@ -38,6 +38,18 @@
             }
         },
         {
+            "name": "package",
+            "displayName": "Package",
+            "description": "Release build for the TGZ archive on Linux and macOS and the ZIP on Windows, in build-package",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/build-package",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "CHRONO_COMPUTE_BUILD_TESTS": "OFF",
+                "CHRONO_COMPUTE_INSTALL": "ON"
+            }
+        },
+        {
             "name": "python",
             "displayName": "Python",
             "description": "Release build with the Python bindings, in build-python",
@@ -52,12 +64,16 @@
     "buildPresets": [
         { "name": "dev", "configurePreset": "dev" },
         { "name": "ci", "configurePreset": "ci" },
-        { "name": "coverage", "configurePreset": "coverage", "jobs": 4 },
+        { "name": "coverage", "configurePreset": "coverage" },
+        { "name": "package", "configurePreset": "package" },
         { "name": "python", "configurePreset": "python" }
     ],
     "testPresets": [
         { "name": "dev", "configurePreset": "dev", "output": { "outputOnFailure": true } },
-        { "name": "ci", "configurePreset": "ci", "output": { "outputOnFailure": true }, "execution": { "jobs": 8 } },
+        { "name": "ci", "configurePreset": "ci", "output": { "outputOnFailure": true } },
         { "name": "coverage", "configurePreset": "coverage", "output": { "outputOnFailure": true } }
+    ],
+    "packagePresets": [
+        { "name": "package", "configurePreset": "package" }
     ]
 }

@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: BSD-3-Clause
+@PACKAGE_INIT@
+
+include("${CMAKE_CURRENT_LIST_DIR}/chrono_computeTargets.cmake")
+
+foreach(chrono_compute_component IN ITEMS @CHRONO_COMPUTE_INSTALL_COMPONENTS@)
+    if(TARGET chrono_compute::${chrono_compute_component})
+        set(chrono_compute_${chrono_compute_component}_FOUND TRUE)
+    endif()
+endforeach()
+unset(chrono_compute_component)
+check_required_components(chrono_compute)

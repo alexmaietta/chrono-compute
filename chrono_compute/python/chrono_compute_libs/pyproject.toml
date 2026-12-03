@@ -5,13 +5,16 @@ build-backend = "scikit_build_core.build"
 [project]
 name = "chrono-compute-libs"
 dynamic = ["version"]
-description = "Chrono Compute's C++ libraries, headers and CMake package"
+description = "Chrono Compute's C++ libraries, headers, CMake package and pkg-config file"
 license = "BSD-3-Clause"
 requires-python = ">=3.10"
 classifiers = [
     "Programming Language :: C++",
     "Programming Language :: Python :: 3",
 ]
+
+[project.entry-points."cmake.prefix"]
+chrono_compute = "chrono_compute_libs"
 
 [tool.scikit-build]
 minimum-version = "build-system.requires"
@@ -24,6 +27,7 @@ wheel.install-dir = "chrono_compute_libs"
 wheel.packages = []
 
 [tool.scikit-build.cmake.define]
+CHRONO_COMPUTE_INSTALL = "ON"
 CHRONO_COMPUTE_BUILD_TESTS = "OFF"
 CHRONO_COMPUTE_BUILD_PYTHON = "OFF"
 CMAKE_INSTALL_LIBDIR = "lib"

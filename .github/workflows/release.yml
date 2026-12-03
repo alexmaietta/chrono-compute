@@ -1,0 +1,100 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    uses: ./.github/workflows/version.yml
+
+  packages:
+    needs: version
+    uses: ./.github/workflows/packages.yml
+
+  wheels:
+    needs: packages
+    uses: ./.github/workflows/wheels.yml
+
+  github:
+    needs: [version, packages, wheels]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      VERSION: ${{ needs.version.outputs.version }}
+      PRERELEASE: ${{ needs.version.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: packages-*
+          merge-multiple: true
+          path: assets
+
+      - name: Add the source archive and checksums
+        run: |
+          git archive --format=tar.gz --prefix="chrono-compute-$VERSION/" \
+            -o "assets/chrono-compute-$VERSION.tar.gz" "$GITHUB_SHA"
+          cd assets && sha256sum -- * > SHA256SUMS
+
+      - name: Release
+        run: |
+          gh release create "$GITHUB_REF_NAME" assets/* --title "Chrono Compute $VERSION" \
+            --generate-notes --prerelease="$PRERELEASE"
+
+  testpypi:
+    needs: [version, github]
+    if: needs.version.outputs.prerelease == 'true'
+    runs-on: ubuntu-24.04
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/project/chrono-compute/
+    permissions:
+      id-token: write
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: "{libs,wheels}-*"
+          merge-multiple: true
+          path: dist
+
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          repository-url: https://test.pypi.org/legacy/
+
+  pypi:
+    needs: [github, testpypi]
+    if: ${{ !cancelled() && needs.github.result == 'success' && needs.testpypi.result != 'failure' }}
+    runs-on: ubuntu-24.04
+    environment:
+      name: pypi
+      url: https://pypi.org/project/chrono-compute/
+    permissions:
+      id-token: write
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: "{libs,wheels}-*"
+          merge-multiple: true
+          path: dist
+
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+
+  docs:
+    needs: [version, github]
+    if: needs.version.outputs.prerelease == 'false'
+    uses: ./.github/workflows/docs-deploy.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+    permissions:
+      contents: write

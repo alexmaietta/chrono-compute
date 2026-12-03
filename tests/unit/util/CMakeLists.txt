@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: BSD-3-Clause
+chrono_compute_test(
+    chrono_compute_util_tests
+    LINK
+        chrono_compute::util
+    SOURCES
+        utest_util_environment.cpp
+        utest_util_error.cpp
+        utest_util_log.cpp
+        utest_util_retirement.cpp
+        utest_util_span.cpp
+        utest_util_text.cpp
+        utest_util_version.cpp
+)
+target_compile_definitions(
+    chrono_compute_util_tests
+    PRIVATE
+        CHRONO_COMPUTE_TEST_VERSION_MAJOR=${PROJECT_VERSION_MAJOR}
+        CHRONO_COMPUTE_TEST_VERSION_MINOR=${PROJECT_VERSION_MINOR}
+        CHRONO_COMPUTE_TEST_VERSION_PATCH=${PROJECT_VERSION_PATCH}
+        CHRONO_COMPUTE_TEST_VERSION_FULL="${CHRONO_COMPUTE_VERSION}"
+)

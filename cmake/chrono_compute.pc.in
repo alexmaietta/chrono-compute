@@ -1,0 +1,11 @@
+prefix=${pcfiledir}/@CHRONO_COMPUTE_PC_PREFIX@
+exec_prefix=${prefix}
+libdir=@CHRONO_COMPUTE_PC_LIBDIR@
+includedir=@CHRONO_COMPUTE_PC_INCLUDEDIR@
+
+Name: chrono_compute
+Description: @PROJECT_DESCRIPTION@
+URL: @PROJECT_HOMEPAGE_URL@
+Version: @CHRONO_COMPUTE_VERSION@
+Libs: -L${libdir} @CHRONO_COMPUTE_PC_LIBS@
+Cflags: -I${includedir}

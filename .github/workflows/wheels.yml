@@ -1,0 +1,57 @@
+name: Wheels
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  bindings:
+    name: bindings (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux-x86_64, os: ubuntu-24.04 }
+          - { name: linux-aarch64, os: ubuntu-24.04-arm }
+          - { name: windows-x86_64, os: windows-2025 }
+          - { name: windows-aarch64, os: windows-11-arm }
+          - { name: macos-aarch64, os: macos-26 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: pypa/cibuildwheel@f9b966cfadf4109556cadc5bb39ddb72d0ce664e # v4.3.5
+        with:
+          package-dir: chrono_compute/python/chrono_compute
+          output-dir: wheelhouse
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheels-${{ matrix.name }}
+          path: wheelhouse/*.whl
+
+  check:
+    needs: bindings
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: "{libs,wheels}-*"
+          merge-multiple: true
+          path: dist
+
+      - name: Check the metadata and sizes
+        run: |
+          pipx run twine check --strict dist/*
+          pipx run abi3audit --strict --report dist/chrono_compute-*-abi3-*.whl
+          ls -l dist
+          too_big=$(find dist -name '*.whl' -size +90M)
+          if [[ -n "$too_big" ]]; then
+            echo "::error::Wheels over 90 MB, close to PyPI's 100 MB limit: $too_big"
+            exit 1
+          fi

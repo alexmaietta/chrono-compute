@@ -15,7 +15,8 @@ set(CHRONO_COMPUTE_PRERELEASE "${CMAKE_MATCH_2}")
 project(
     chrono_compute
     VERSION ${chrono_compute_release_version}
-    DESCRIPTION "A cross-platform, vendor-agnostic GPU compute and render hardware interface for simulation and rendering"
+    DESCRIPTION
+        "A cross-platform, vendor-agnostic GPU compute and render hardware interface for simulation and rendering"
     HOMEPAGE_URL "https://github.com/alexmaietta/chrono-compute"
     LANGUAGES
         C
@@ -32,6 +33,7 @@ set_property(
 
 option(CHRONO_COMPUTE_BUILD_TESTS "Build tests" OFF)
 option(CHRONO_COMPUTE_BUILD_PYTHON "Build the Python bindings" OFF)
+option(CHRONO_COMPUTE_INSTALL "Install libraries and headers" ${PROJECT_IS_TOP_LEVEL})
 option(CHRONO_COMPUTE_COVERAGE "Instrument code coverage" OFF)
 option(
     CHRONO_COMPUTE_WARNINGS_AS_ERRORS
@@ -65,8 +67,13 @@ set(CHRONO_COMPUTE_GENERATED_INCLUDE_DIR "${PROJECT_BINARY_DIR}/include")
 include(FetchContent)
 include(GNUInstallDirs)
 include(cmake/ChronoComputeLibraries.cmake)
+include(cmake/third_party/fmt.cmake)
 
 add_subdirectory(chrono_compute)
+
+if(CHRONO_COMPUTE_INSTALL)
+    include(cmake/ChronoComputeInstall.cmake)
+endif()
 
 if(CHRONO_COMPUTE_BUILD_TESTS)
     enable_testing()
