@@ -1,0 +1,63 @@
+{
+    "version": 6,
+    "cmakeMinimumRequired": {"major": 3, "minor": 25, "patch": 0},
+    "configurePresets": [
+        {
+            "name": "dev",
+            "displayName": "Development",
+            "description": "Debug build with tests, in build",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/build",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "CHRONO_COMPUTE_BUILD_TESTS": "ON"
+            }
+        },
+        {
+            "name": "ci",
+            "displayName": "CI",
+            "description": "Release build with tests, in build-ci",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/build-ci",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "CHRONO_COMPUTE_BUILD_TESTS": "ON",
+                "CHRONO_COMPUTE_WARNINGS_AS_ERRORS": "ON"
+            }
+        },
+        {
+            "name": "coverage",
+            "displayName": "Coverage",
+            "description": "Debug build with tests instrumented for code coverage, in build-coverage",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/build-coverage",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "CHRONO_COMPUTE_BUILD_TESTS": "ON",
+                "CHRONO_COMPUTE_COVERAGE": "ON"
+            }
+        },
+        {
+            "name": "python",
+            "displayName": "Python",
+            "description": "Release build with the Python bindings, in build-python",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/build-python",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "CHRONO_COMPUTE_BUILD_PYTHON": "ON"
+            }
+        }
+    ],
+    "buildPresets": [
+        { "name": "dev", "configurePreset": "dev" },
+        { "name": "ci", "configurePreset": "ci" },
+        { "name": "coverage", "configurePreset": "coverage", "jobs": 4 },
+        { "name": "python", "configurePreset": "python" }
+    ],
+    "testPresets": [
+        { "name": "dev", "configurePreset": "dev", "output": { "outputOnFailure": true } },
+        { "name": "ci", "configurePreset": "ci", "output": { "outputOnFailure": true }, "execution": { "jobs": 8 } },
+        { "name": "coverage", "configurePreset": "coverage", "output": { "outputOnFailure": true } }
+    ]
+}

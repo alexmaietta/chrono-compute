@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use Chrono Compute for published research, please cite it as below."
+type: software
+title: "Chrono Compute"
+abstract: >-
+  Chrono Compute is a cross-platform, cross-vendor GPU compute and render hardware interface for
+  simulation and rendering.
+authors:
+  - family-names: Maietta
+    given-names: Alex
+repository-code: "https://github.com/alexmaietta/chrono-compute"
+url: "https://alexmaietta.github.io/chrono-compute/"
+license: BSD-3-Clause
+keywords:
+  - gpu
+  - compute
+  - rendering
+  - simulation
+  - vulkan
+  - slang

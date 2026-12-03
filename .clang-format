@@ -1,0 +1,37 @@
+---
+BasedOnStyle: LLVM
+Standard: c++17
+ColumnLimit: 100
+IndentWidth: 4
+IndentCaseLabels: true
+AccessModifierOffset: -2
+PointerAlignment: Left
+ReferenceAlignment: Left
+AllowShortFunctionsOnASingleLine: Empty
+AllowShortLambdasOnASingleLine: All
+AlwaysBreakTemplateDeclarations: MultiLine
+FixNamespaceComments: false
+SortIncludes: CaseSensitive
+IncludeBlocks: Regroup
+IncludeCategories:
+  - Regex: '^<[a-z_0-9]+>$'
+    Priority: 1
+  - Regex: '^<volk\.h>$'
+    Priority: 2
+  - Regex: '^<'
+    Priority: 3
+  - Regex: '^"'
+    Priority: 4
+IncludeIsMainRegex: '$'
+InsertNewlineAtEOF: true
+Macros:
+  - 'CHRONO_COMPUTE_ENUM(name)=enum class name : uint32_t'
+  - 'CHRONO_COMPUTE_SHARED=inline'
+  - 'CHRONO_COMPUTE_DEFAULT(value)= = value'
+  - 'CHRONO_COMPUTE_CONSTANT=inline constexpr'
+  - 'CHRONO_COMPUTE_INOUT(type)=type&'
+  - 'CHRONO_COMPUTE_CONST_POINTER(type)=const type*'
+  - 'CHRONO_COMPUTE_POINTER(type)=type*'
+  - 'CHRONO_COMPUTE_NO_DIFF(value)=(value)'
+  - 'CHRONO_COMPUTE_DIFFERENTIABLE=inline'
+...

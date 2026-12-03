@@ -1,0 +1,4 @@
+definitions: [cmake, tests/CMakeLists.txt, tests/bench/CMakeLists.txt]
+indent: 4
+line_length: 100
+list_expansion: favour-expansion

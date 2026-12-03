@@ -1,0 +1,48 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: mixed-line-ending
+        args: [--fix=lf]
+      - id: check-merge-conflict
+      - id: check-added-large-files
+      - id: check-case-conflict
+      - id: check-yaml
+        args: [--unsafe]
+      - id: check-toml
+      - id: check-json
+
+  - repo: https://github.com/pre-commit/mirrors-clang-format
+    rev: v21.1.8
+    hooks:
+      - id: clang-format
+        types_or: [c, c++]
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff-check
+      - id: ruff-format
+
+  - repo: https://github.com/BlankSpruce/gersemi-pre-commit
+    rev: 0.29.2
+    hooks:
+      - id: gersemi
+
+  - repo: local
+    hooks:
+      - id: spdx-license
+        name: SPDX license line
+        language: pygrep
+        entry: "SPDX-License-Identifier: BSD-3-Clause"
+        args: [--negate]
+        files: (\.(c|cpp|h|slang|py|cmake|sh)|(^|/)CMakeLists\.txt)$
+      - id: clang-tidy
+        name: clang-tidy
+        entry: clang-tidy -p build --quiet
+        language: system
+        types_or: [c++]
+        files: '\.cpp$'
+        stages: [manual]
