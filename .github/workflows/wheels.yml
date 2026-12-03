@@ -20,9 +20,6 @@ jobs:
           - { name: windows-x86_64, os: windows-2025 }
           - { name: windows-aarch64, os: windows-11-arm }
           - { name: macos-aarch64, os: macos-26 }
-    env:
-      PIP_FIND_LINKS: ${{ runner.os == 'Linux' && '/project/libs-wheels' || format('{0}/libs-wheels', github.workspace) }}
-      CIBW_ENVIRONMENT_PASS_LINUX: PIP_FIND_LINKS
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -32,6 +29,9 @@ jobs:
           path: libs-wheels
 
       - uses: pypa/cibuildwheel@f9b966cfadf4109556cadc5bb39ddb72d0ce664e # v4.3.5
+        env:
+          PIP_FIND_LINKS: ${{ runner.os == 'Linux' && '/project/libs-wheels' || format('{0}/libs-wheels', github.workspace) }}
+          CIBW_ENVIRONMENT_PASS_LINUX: PIP_FIND_LINKS
         with:
           package-dir: src/chrono_compute/python/chrono_compute
           output-dir: wheelhouse
