@@ -12,7 +12,6 @@ constexpr const char* kSpirvDefines[] = {"CHRONO_COMPUTE_TARGET_SPIRV"};
 constexpr const char* kCudaDefines[] = {"CHRONO_COMPUTE_TARGET_CUDA"};
 constexpr const char* kHipDefines[] = {"CHRONO_COMPUTE_TARGET_CUDA", "CHRONO_COMPUTE_TARGET_HIP"};
 constexpr const char* kMetalDefines[] = {"CHRONO_COMPUTE_TARGET_METAL"};
-constexpr const char* kWgslDefines[] = {"CHRONO_COMPUTE_TARGET_WGSL"};
 constexpr const char* kCpuDefines[] = {"CHRONO_COMPUTE_TARGET_CPU"};
 
 constexpr const char* kSpirvCapabilities[] = {"spvGroupNonUniform", "spvGroupNonUniformBallot",
@@ -32,20 +31,17 @@ constexpr util::Span<const SlangOption> kNoOptions;
 
 constexpr TargetProfile kTargets[] = {
     {KernelTarget::Spirv, "spirv", "Spirv", SLANG_SPIRV, "spirv_1_6", kSpirvCapabilities, "",
-     kSpirvDefines, kSpirvOptions, kSpirvCrossBackendOptions, CodeUnit::Module, Payload::Bytes,
-     CppLayout::Matches},
+     kSpirvDefines, kSpirvOptions, kSpirvCrossBackendOptions, CodeUnit::Module, Payload::Bytes},
     {KernelTarget::Cuda, "cuda", "Cuda", SLANG_CUDA_SOURCE, nullptr, kNoCapabilities,
      "#include \"slang-cuda-prelude.h\"\n", kCudaDefines, kNoOptions, kNoOptions, CodeUnit::Module,
-     Payload::Bytes, CppLayout::Matches},
+     Payload::Bytes},
     {KernelTarget::Hip, "hip", "Hip", SLANG_CUDA_SOURCE, nullptr, kNoCapabilities,
      "#include \"chrono-compute-hip-prelude.h\"\n", kHipDefines, kNoOptions, kNoOptions,
-     CodeUnit::Module, Payload::Bytes, CppLayout::Matches},
+     CodeUnit::Module, Payload::Bytes},
     {KernelTarget::Metal, "metal", "Metal", SLANG_METAL, nullptr, kNoCapabilities, "",
-     kMetalDefines, kNoOptions, kNoOptions, CodeUnit::Entry, Payload::Bytes, CppLayout::Matches},
-    {KernelTarget::Wgsl, "wgsl", "Wgsl", SLANG_WGSL, nullptr, kNoCapabilities, "", kWgslDefines,
-     kNoOptions, kNoOptions, CodeUnit::Entry, Payload::Bytes, CppLayout::Differs},
+     kMetalDefines, kNoOptions, kNoOptions, CodeUnit::Entry, Payload::Bytes},
     {KernelTarget::Cpu, "cpu", "Cpu", SLANG_CPP_SOURCE, nullptr, kNoCapabilities, "", kCpuDefines,
-     kNoOptions, kNoOptions, CodeUnit::Entry, Payload::HostCode, CppLayout::Matches},
+     kNoOptions, kNoOptions, CodeUnit::Entry, Payload::HostCode},
 };
 
 constexpr std::string_view kDeterminismEnumerators[] = {"None", "RunToRun", "CrossBackend"};

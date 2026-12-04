@@ -69,9 +69,7 @@ void RequireAgreement(const MergedEntry& merged, const ReflectedEntry& reflected
 }
 
 void MergeLayout(MergedEntry& merged, const ReflectedEntry& reflected, KernelTarget target) {
-    const bool checkedAgainstCpp =
-        reflected.params && DescribeTarget(target).cppLayout == CppLayout::Matches;
-    if (!checkedAgainstCpp) {
+    if (!reflected.params) {
         return;
     }
 

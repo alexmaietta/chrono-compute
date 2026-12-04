@@ -48,8 +48,7 @@ TEST(KernelCompilerRequest, UnknownTargetsListTheKnownOnes) {
     const std::string message = test::CatchError([] { ParseRequest(ListArguments("vulkan")); });
 
     EXPECT_EQ(message.rfind("vulkan isn't a kernel target\n", 0), 0u) << message;
-    EXPECT_NE(message.find("targets are spirv;cuda;hip;metal;wgsl;cpu"), std::string::npos)
-        << message;
+    EXPECT_NE(message.find("targets are spirv;cuda;hip;metal;cpu"), std::string::npos) << message;
 }
 
 } // namespace

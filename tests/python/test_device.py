@@ -20,7 +20,6 @@ def test_kernel_targets_are_named() -> None:
         "CUDA",
         "HIP",
         "METAL",
-        "WGSL",
         "CPU",
     ]
 

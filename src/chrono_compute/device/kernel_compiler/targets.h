@@ -15,8 +15,6 @@ enum class CodeUnit { Module, Entry };
 
 enum class Payload { Bytes, HostCode };
 
-enum class CppLayout { Matches, Differs };
-
 struct SlangOption {
     slang::CompilerOptionName name;
     int value;
@@ -35,7 +33,6 @@ struct TargetProfile {
     util::Span<const SlangOption> crossBackendOptions;
     CodeUnit unit;
     Payload payload;
-    CppLayout cppLayout;
 };
 
 const TargetProfile& DescribeTarget(KernelTarget target);

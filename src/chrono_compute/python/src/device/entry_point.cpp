@@ -18,7 +18,6 @@ void BindDeviceEntryPoint(nb::module_& module) {
         .value("CUDA", device::KernelTarget::Cuda)
         .value("HIP", device::KernelTarget::Hip)
         .value("METAL", device::KernelTarget::Metal)
-        .value("WGSL", device::KernelTarget::Wgsl)
         .value("CPU", device::KernelTarget::Cpu);
 
     nb::enum_<device::Determinism>(module, "Determinism")

@@ -12,7 +12,7 @@
 Chrono Compute is a cross-platform, vendor-agnostic GPU compute and render hardware interface for simulation and rendering.
 
 - **Supported Platforms** - Linux, Windows and macOS on x86_64 and aarch64.
-- **Supported Hardware** - NVIDIA, AMD, Intel and Apple GPUs through Vulkan, Metal, WebGPU, CUDA and HIP, with a CPU fallback.
+- **Supported Hardware** - NVIDIA, AMD, Intel and Apple GPUs through Vulkan, Metal, CUDA and HIP, with a CPU fallback.
 
 Chrono Compute is generally broken up into the following modules:
 

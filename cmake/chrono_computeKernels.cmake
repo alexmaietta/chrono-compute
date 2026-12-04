@@ -2,7 +2,7 @@
 set(CHRONO_COMPUTE_KERNEL_TARGETS
     "spirv;cuda;hip;metal;cpu"
     CACHE STRING
-    "Kernel targets to generate code for, out of spirv, cuda, hip, metal and cpu, and wgsl on request since WGSL has no pointers yet"
+    "Kernel targets to generate code for, out of spirv, cuda, hip, metal and cpu"
 )
 
 function(chrono_compute_target_kernels target)

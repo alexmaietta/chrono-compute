@@ -51,28 +51,19 @@ TEST(KernelCompilerMerge, GroupSizesMustAgree) {
 TEST(KernelCompilerMerge, ParamsTypesMustAgree) {
     const std::string message = test::CatchError([] {
         MergeEntries({DescribeCode(KernelTarget::Cuda, {DescribeEntry("Fill")}),
-                      DescribeCode(KernelTarget::Wgsl, {{"Fill", {kGroupThreads, 1, 1}, {}}})});
+                      DescribeCode(KernelTarget::Metal, {{"Fill", {kGroupThreads, 1, 1}, {}}})});
     });
 
-    EXPECT_EQ(message, "Fill takes ::Params for cuda but no params for wgsl");
+    EXPECT_EQ(message, "Fill takes ::Params for cuda but no params for metal");
 }
 
-TEST(KernelCompilerMerge, LayoutsMustAgreeWhereCppSharesThem) {
+TEST(KernelCompilerMerge, LayoutsMustAgreeAcrossTargets) {
     const std::string message = test::CatchError([] {
         MergeEntries({DescribeCode(KernelTarget::Spirv, {DescribeEntry("Fill")}),
                       DescribeCode(KernelTarget::Metal, {DescribeEntry("Fill", {8})})});
     });
 
     EXPECT_EQ(message, "Fill lays out ::Params differently for spirv and metal");
-}
-
-TEST(KernelCompilerMerge, WgslKeepsItsOwnLayout) {
-    const std::vector<KernelEntry> entries =
-        MergeEntries({DescribeCode(KernelTarget::Wgsl, {DescribeEntry("Fill", {8})}),
-                      DescribeCode(KernelTarget::Spirv, {DescribeEntry("Fill")})});
-
-    ASSERT_TRUE(entries[0].layout);
-    EXPECT_EQ(entries[0].layout->pointerOffsets, (std::vector<uint32_t>{0}));
 }
 
 } // namespace

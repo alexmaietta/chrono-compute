@@ -10,7 +10,7 @@
 
 namespace chrono_compute::device {
 
-enum class KernelTarget : uint32_t { Spirv, Cuda, Hip, Metal, Wgsl, Cpu };
+enum class KernelTarget : uint32_t { Spirv, Cuda, Hip, Metal, Cpu };
 
 enum class Determinism : uint32_t { None, RunToRun, CrossBackend };
 
