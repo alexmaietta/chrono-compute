@@ -24,10 +24,11 @@ Chrono Compute is generally broken up into the following modules:
 - **Device** - Adapters, devices, memory, kernels and interop with CUDA, HIP, Metal, Vulkan and DLPack.
 - **Parallel** - Scan, sort, select, segmented and deterministic reductions, and GPU hash maps.
 - **Autodiff** - Gradient tapes, differentiable kernels and optimizers.
-- **Geometry** - Meshes, BVH and LBVH builds, hash grids, cluster LOD and spatial queries.
+- **NN** - MLPs, linear layers, hash and dense grid encodings, losses and a trainer for neural networks that run inside kernels.
 - **Graphics** - Ray tracing and raster pipelines, acceleration structures, micromaps and surfaces.
+- **Geometry** - Meshes, BVH and LBVH builds, hash grids, cluster LOD and spatial queries.
 - **Linalg** - (Future work) Batched dense and sparse matrices, Cholesky factorizations, Krylov and complementarity solvers, with an optional cuDSS plugin.
-- **Collision** - (Future work)
+- **Collision** - (Future work) Broad and narrow phase collision detection, contact generation and distance queries.
 
 ## Quick Start
 
