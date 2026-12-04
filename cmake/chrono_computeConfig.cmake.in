@@ -2,6 +2,7 @@
 @PACKAGE_INIT@
 
 include("${CMAKE_CURRENT_LIST_DIR}/chrono_computeTargets.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/chrono_computeKernels.cmake")
 
 foreach(chrono_compute_component IN ITEMS @CHRONO_COMPUTE_INSTALL_COMPONENTS@)
     if(TARGET chrono_compute::${chrono_compute_component})

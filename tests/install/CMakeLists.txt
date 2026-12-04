@@ -11,7 +11,17 @@ find_package(
     COMPONENTS
         util
         profiler
+        device
 )
+add_library(install_kernels STATIC)
+chrono_compute_target_kernels(
+    install_kernels
+    NAMESPACE install::kernels
+    SOURCES
+        kernels/twice.slang
+)
+target_include_directories(install_kernels PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
+
 add_executable(consumer main.cpp)
 target_link_libraries(
     consumer
@@ -19,6 +29,7 @@ target_link_libraries(
         chrono_compute::util
         chrono_compute::profiler
         chrono_compute::fmt
+        install_kernels
 )
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
@@ -34,5 +45,6 @@ if(PKG_CONFIG_FOUND)
         PRIVATE
             PkgConfig::chrono_compute_pc
             chrono_compute::fmt
+            install_kernels
     )
 endif()

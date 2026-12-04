@@ -18,6 +18,7 @@ struct Submodule {
 constexpr Submodule kSubmodules[] = {
     {"util", BindUtil},
     {"profiler", BindProfiler},
+    {"device", BindDevice},
 };
 
 void RequireMatchingLibraries() {

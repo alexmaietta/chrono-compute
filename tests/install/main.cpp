@@ -10,6 +10,7 @@
 #include "chrono_compute/util/span.h"
 #include "chrono_compute/util/text.h"
 #include "chrono_compute/util/version.h"
+#include "install_kernels/twice.h"
 
 using namespace chrono_compute;
 
@@ -31,8 +32,12 @@ int main() {
     profiler::BeginFrame();
     const size_t zones = profiler::GetFrames().back().zones.size();
 
+    const bool kernels =
+        install::kernels::Twice.ParamBytes() == sizeof(install::kernels::TwiceParams) &&
+        install::kernels::twice.code.size() > 0;
+
     const bool right = !build.fullVersion.empty() && released == 1 && span.size() == 3 &&
-                       zones == 1 && util::FormatCount(2, "device") == "2 devices" &&
+                       zones == 1 && kernels && util::FormatCount(2, "device") == "2 devices" &&
                        fmt::format("{} {}", "util", 2) == "util 2";
     fmt::print("chrono_compute {} {}\n", build.fullVersion, right ? "works" : "is WRONG");
     return right ? 0 : 1;

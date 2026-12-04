@@ -2,6 +2,7 @@
 set(chrono_compute_python_modules
     util
     profiler
+    device
 )
 
 if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR)

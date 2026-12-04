@@ -47,6 +47,7 @@ install(
     FILES
         "${PROJECT_BINARY_DIR}/chrono_computeConfig.cmake"
         "${PROJECT_BINARY_DIR}/chrono_computeConfigVersion.cmake"
+        "${PROJECT_SOURCE_DIR}/cmake/chrono_computeKernels.cmake"
     DESTINATION "${CHRONO_COMPUTE_INSTALL_CMAKEDIR}"
 )
 
