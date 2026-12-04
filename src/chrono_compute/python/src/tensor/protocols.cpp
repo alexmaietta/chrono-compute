@@ -159,9 +159,12 @@ nb::object ToArray(const Tensor& tensor, const nb::handle& dtype, std::optional<
 
 nb::object CreateIndexType() {
     const nb::module_ builtins = nb::module_::import_("builtins");
-    const nb::object axisIndex = builtins.attr("int") | builtins.attr("slice") |
-                                 nb::module_::import_("types").attr("EllipsisType") | nb::none();
-    return axisIndex | builtins.attr("tuple")[nb::make_tuple(axisIndex, nb::ellipsis())];
+    const nb::object unionType = nb::module_::import_("typing").attr("Union");
+    const nb::object axisIndex =
+        unionType[nb::make_tuple(builtins.attr("int"), builtins.attr("slice"),
+                                 nb::module_::import_("types").attr("EllipsisType"), nb::none())];
+    return unionType[nb::make_tuple(
+        axisIndex, builtins.attr("tuple")[nb::make_tuple(axisIndex, nb::ellipsis())])];
 }
 
 } // namespace
