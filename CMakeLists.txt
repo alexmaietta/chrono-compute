@@ -69,6 +69,7 @@ include(FetchContent)
 include(GNUInstallDirs)
 include(cmake/ChronoComputeLibraries.cmake)
 include(cmake/third_party/fmt.cmake)
+include(cmake/third_party/json.cmake)
 
 add_subdirectory(src/chrono_compute)
 

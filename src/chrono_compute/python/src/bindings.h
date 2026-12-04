@@ -9,4 +9,6 @@ namespace nb = nanobind;
 
 void BindUtil(nb::module_& module);
 
-}
+void BindProfiler(nb::module_& module);
+
+} // namespace chrono_compute::python

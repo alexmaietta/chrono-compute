@@ -1,5 +1,8 @@
 # SPDX-License-Identifier: BSD-3-Clause
-set(chrono_compute_python_modules util)
+set(chrono_compute_python_modules
+    util
+    profiler
+)
 
 if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR)
     cmake_minimum_required(VERSION 3.26)

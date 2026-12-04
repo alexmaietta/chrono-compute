@@ -10,7 +10,7 @@ if sys.platform == "win32" and importlib.util.find_spec("chrono_compute_libs") i
     os.add_dll_directory(chrono_compute_libs.bin_dir())
 
 from . import _chrono_compute
-from ._chrono_compute import util
+from ._chrono_compute import profiler, util
 
 sys.modules.update(
     {
@@ -22,4 +22,4 @@ sys.modules.update(
 
 __version__ = util.get_build_info().full_version
 
-__all__ = ["__version__", "util"]
+__all__ = ["__version__", "profiler", "util"]

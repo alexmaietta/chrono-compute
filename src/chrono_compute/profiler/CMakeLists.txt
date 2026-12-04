@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: BSD-3-Clause
+chrono_compute_library(
+    profiler
+    SOURCES
+        capi.cpp
+        frame.cpp
+        record.cpp
+        report.cpp
+        sink.cpp
+        state.cpp
+        state.h
+        trace.cpp
+        track.cpp
+        zone.cpp
+    PUBLIC_HEADERS
+        capi.h
+        frame.h
+        profiler.h
+        record.h
+        report.h
+        sink.h
+        trace.h
+        track.h
+        zone.h
+    PRIVATE_DEPENDS
+        fmt
+        json
+        util
+)

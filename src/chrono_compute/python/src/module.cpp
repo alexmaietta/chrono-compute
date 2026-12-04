@@ -17,6 +17,7 @@ struct Submodule {
 
 constexpr Submodule kSubmodules[] = {
     {"util", BindUtil},
+    {"profiler", BindProfiler},
 };
 
 void RequireMatchingLibraries() {
@@ -41,8 +42,8 @@ void AddSubmodule(nb::module_& parent, const Submodule& submodule) {
     parent.attr(submodule.name) = module;
 }
 
-}
-}
+} // namespace
+} // namespace chrono_compute::python
 
 NB_MODULE(_chrono_compute, module) {
     using namespace chrono_compute::python;

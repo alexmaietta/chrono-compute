@@ -3,12 +3,21 @@ cmake_minimum_required(VERSION 3.25)
 project(chrono_compute_install_check LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 
-find_package(chrono_compute ${CHRONO_COMPUTE_VERSION} EXACT REQUIRED COMPONENTS util)
+find_package(
+    chrono_compute
+    ${CHRONO_COMPUTE_VERSION}
+    EXACT
+    REQUIRED
+    COMPONENTS
+        util
+        profiler
+)
 add_executable(consumer main.cpp)
 target_link_libraries(
     consumer
     PRIVATE
         chrono_compute::util
+        chrono_compute::profiler
         chrono_compute::fmt
 )
 
