@@ -15,10 +15,16 @@
 
 namespace chrono_compute::device::backends {
 
-class BackendQueue;
+class BackendTimeline {
+  public:
+    virtual ~BackendTimeline();
 
-struct QueueValue {
-    std::reference_wrapper<BackendQueue> queue;
+    virtual uint64_t Completed() const = 0;
+    virtual void Wait(uint64_t value) = 0;
+};
+
+struct TimelinePoint {
+    std::reference_wrapper<BackendTimeline> timeline;
     uint64_t value = 0;
 };
 
@@ -26,9 +32,8 @@ class BackendQueue {
   public:
     virtual ~BackendQueue();
 
-    virtual uint64_t Submit(CommandList commands, std::vector<QueueValue> waits) = 0;
-    virtual uint64_t Completed() const = 0;
-    virtual void Wait(uint64_t value) = 0;
+    virtual BackendTimeline& Timeline() = 0;
+    virtual uint64_t Submit(CommandList commands, std::vector<TimelinePoint> waits) = 0;
 };
 
 class BackendKernel {

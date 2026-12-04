@@ -14,14 +14,15 @@
 
 namespace chrono_compute::device::backends::cpu {
 
-class CpuQueue final : public BackendQueue {
+class CpuQueue final : public BackendQueue, public BackendTimeline {
   public:
     CpuQueue();
     CpuQueue(const CpuQueue&) = delete;
     CpuQueue& operator=(const CpuQueue&) = delete;
     ~CpuQueue() override;
 
-    uint64_t Submit(CommandList commands, std::vector<QueueValue> waits) override;
+    BackendTimeline& Timeline() override;
+    uint64_t Submit(CommandList commands, std::vector<TimelinePoint> waits) override;
     uint64_t Completed() const override;
     void Wait(uint64_t value) override;
 
@@ -29,7 +30,7 @@ class CpuQueue final : public BackendQueue {
     struct Submission {
         uint64_t value = 0;
         CommandList commands;
-        std::vector<QueueValue> waits;
+        std::vector<TimelinePoint> waits;
     };
 
     void Run();

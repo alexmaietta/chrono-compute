@@ -72,7 +72,7 @@ PointerUses FindPointerUses(const EntryPointInfo& entry, util::Span<const std::b
 
 struct CommandQueue::State {
     State(std::unique_ptr<backends::BackendQueue> queue, const DeviceServices& services)
-        : backend(std::move(queue)), traffic(services.traffic),
+        : backend(std::move(queue)), timeline(backend->Timeline()), traffic(services.traffic),
           uploads(services.allocator, MemoryType::Upload),
           scratch(services.allocator, MemoryType::Device),
           readbacks(services.allocator, MemoryType::Readback) {}
@@ -110,7 +110,7 @@ struct CommandQueue::State {
     }
 
     QueueProgress Progress() const {
-        return {submitted + 1, backend->Completed()};
+        return {submitted + 1, timeline.Completed()};
     }
 
     uint64_t Pending() const {
@@ -125,7 +125,7 @@ struct CommandQueue::State {
 
         submitted = backend->Submit(std::exchange(open, {}), std::exchange(waits, {}));
         hazards.Clear();
-        Drain(backend->Completed());
+        Drain(timeline.Completed());
         return submitted;
     }
 
@@ -137,13 +137,14 @@ struct CommandQueue::State {
     }
 
     std::unique_ptr<backends::BackendQueue> backend;
+    backends::BackendTimeline& timeline;
     TrafficCounters& traffic;
     StagingRing uploads;
     StagingRing scratch;
     StagingRing readbacks;
     HazardTracker hazards;
     CommandList open;
-    std::vector<backends::QueueValue> waits;
+    std::vector<backends::TimelinePoint> waits;
     std::deque<Completion> completions;
     uint64_t submitted = 0;
     std::mutex mutex;
@@ -318,7 +319,7 @@ void CommandQueue::Follow(const Operation& operation) {
     }
 
     const std::lock_guard<std::mutex> lock(m_state->mutex);
-    m_state->waits.push_back({*other.m_state->backend, operation.value});
+    m_state->waits.push_back({other.m_state->timeline, operation.value});
 }
 
 Operation CommandQueue::Mark() {
@@ -343,9 +344,9 @@ void CommandQueue::Wait(uint64_t value) {
         }
     }
 
-    m_state->backend->Wait(value);
+    m_state->timeline.Wait(value);
     const std::lock_guard<std::mutex> lock(m_state->mutex);
-    m_state->Drain(m_state->backend->Completed());
+    m_state->Drain(m_state->timeline.Completed());
 }
 
 void CommandQueue::WaitIdle() {
@@ -359,7 +360,7 @@ uint64_t CommandQueue::Submitted() const {
 
 uint64_t CommandQueue::Completed() {
     const std::lock_guard<std::mutex> lock(m_state->mutex);
-    const uint64_t completed = m_state->backend->Completed();
+    const uint64_t completed = m_state->timeline.Completed();
     m_state->Drain(completed);
     return completed;
 }

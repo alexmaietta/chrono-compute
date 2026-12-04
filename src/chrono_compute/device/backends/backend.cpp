@@ -3,6 +3,8 @@
 
 namespace chrono_compute::device::backends {
 
+BackendTimeline::~BackendTimeline() = default;
+
 BackendQueue::~BackendQueue() = default;
 
 BackendKernel::~BackendKernel() = default;

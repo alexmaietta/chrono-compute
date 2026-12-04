@@ -53,7 +53,11 @@ CpuQueue::~CpuQueue() {
     m_worker.join();
 }
 
-uint64_t CpuQueue::Submit(CommandList commands, std::vector<QueueValue> waits) {
+BackendTimeline& CpuQueue::Timeline() {
+    return *this;
+}
+
+uint64_t CpuQueue::Submit(CommandList commands, std::vector<TimelinePoint> waits) {
     uint64_t value = 0;
     {
         const std::lock_guard<std::mutex> lock(m_mutex);
@@ -127,8 +131,8 @@ void CpuQueue::RunFront(std::unique_lock<std::mutex>& lock) {
 }
 
 void CpuQueue::RunSubmission(Submission& submission) {
-    for (const QueueValue& wait : submission.waits) {
-        wait.queue.get().Wait(wait.value);
+    for (const TimelinePoint& wait : submission.waits) {
+        wait.timeline.get().Wait(wait.value);
     }
     for (Command& command : submission.commands) {
         std::visit([](auto& recorded) { Execute(recorded); }, command);
