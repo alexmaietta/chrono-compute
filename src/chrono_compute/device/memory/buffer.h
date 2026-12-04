@@ -29,6 +29,7 @@ struct MemoryStats {
     uint64_t allocatedBytes = 0;
     uint64_t peakBytes = 0;
     uint64_t allocations = 0;
+    uint64_t reservedBytes = 0;
 };
 
 class CHRONO_COMPUTE_DEVICE_API Buffer : public RefCounted {

@@ -10,6 +10,7 @@
 #include <string>
 
 #include "chrono_compute/device/memory/allocation.h"
+#include "chrono_compute/device/memory/block_pool.h"
 #include "chrono_compute/device/memory/buffer.h"
 #include "chrono_compute/util/span.h"
 
@@ -33,16 +34,23 @@ class Allocator {
   private:
     struct Ledger {
         std::atomic<uint64_t> allocatedBytes{0};
+        std::atomic<uint64_t> reservedBytes{0};
         std::atomic<uint64_t> peakBytes{0};
         std::atomic<uint64_t> allocations{0};
         mutable std::mutex mutex;
         std::map<uint64_t, std::weak_ptr<const Allocation>> live;
     };
 
+    struct Counted {
+        uint64_t allocatedBytes = 0;
+        uint64_t reservedBytes = 0;
+    };
+
     std::shared_ptr<const Allocation> Track(std::shared_ptr<const Allocation> allocation,
-                                            uint64_t countedBytes);
+                                            Counted counted);
 
     backends::BackendDevice& m_backend;
+    BlockPool m_pool;
     std::shared_ptr<Ledger> m_ledger = std::make_shared<Ledger>();
 };
 

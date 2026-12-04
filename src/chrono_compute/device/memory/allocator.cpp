@@ -18,7 +18,7 @@ uint64_t RoundUpToWords(uint64_t bytes) {
 
 } // namespace
 
-Allocator::Allocator(backends::BackendDevice& backend) : m_backend(backend) {}
+Allocator::Allocator(backends::BackendDevice& backend) : m_backend(backend), m_pool(backend) {}
 
 std::shared_ptr<const Allocation> Allocator::Allocate(uint64_t bytes, MemoryType memory) {
     ++m_ledger->allocations;
@@ -27,7 +27,14 @@ std::shared_ptr<const Allocation> Allocator::Allocate(uint64_t bytes, MemoryType
     while (allocated > peak && !m_ledger->peakBytes.compare_exchange_weak(peak, allocated)) {
     }
 
-    return Track(m_backend.Allocate(RoundUpToWords(bytes), memory), bytes);
+    if (bytes < kPooledBytesLimit) {
+        return Track(m_pool.Allocate(bytes, memory), {bytes, 0});
+    }
+
+    std::shared_ptr<const Allocation> dedicated = m_backend.Allocate(RoundUpToWords(bytes), memory);
+    const uint64_t reserved = dedicated->bytes;
+    m_ledger->reservedBytes += reserved;
+    return Track(std::move(dedicated), {bytes, reserved});
 }
 
 Ref<Buffer> Allocator::Borrow(Device& device, util::Span<std::byte> memory,
@@ -38,7 +45,7 @@ Ref<Buffer> Allocator::Borrow(Device& device, util::Span<std::byte> memory,
                               borrowed->address + borrowed->bytes <= owner->address + owner->bytes;
     const uint64_t offset = aliasesOwner ? borrowed->address - owner->address : 0;
     std::shared_ptr<const Allocation> storage =
-        aliasesOwner ? std::move(owner) : Track(std::move(borrowed), 0);
+        aliasesOwner ? std::move(owner) : Track(std::move(borrowed), {});
 
     const MemoryType type = storage->host.empty() ? MemoryType::Device : MemoryType::Shared;
     return MakeRef<Buffer>(Ref<Device>(&device), BufferDesc{memory.size(), type, std::move(label)},
@@ -62,16 +69,17 @@ MemoryStats Allocator::Stats() const {
     stats.allocatedBytes = m_ledger->allocatedBytes;
     stats.peakBytes = m_ledger->peakBytes;
     stats.allocations = m_ledger->allocations;
+    stats.reservedBytes = m_ledger->reservedBytes + m_pool.ReservedBytes();
     return stats;
 }
 
 std::shared_ptr<const Allocation> Allocator::Track(std::shared_ptr<const Allocation> allocation,
-                                                   uint64_t countedBytes) {
+                                                   Counted counted) {
     const Allocation* tracked = allocation.get();
     const uint64_t address = tracked->address;
     std::shared_ptr<const Allocation> shared(tracked, [allocation = std::move(allocation),
                                                        ledger = m_ledger, address,
-                                                       countedBytes](const Allocation*) mutable {
+                                                       counted](const Allocation*) mutable {
         {
             const std::lock_guard<std::mutex> lock(ledger->mutex);
             const auto found = ledger->live.find(address);
@@ -80,7 +88,8 @@ std::shared_ptr<const Allocation> Allocator::Track(std::shared_ptr<const Allocat
             }
         }
         allocation.reset();
-        ledger->allocatedBytes -= countedBytes;
+        ledger->allocatedBytes -= counted.allocatedBytes;
+        ledger->reservedBytes -= counted.reservedBytes;
     });
 
     const std::lock_guard<std::mutex> lock(m_ledger->mutex);

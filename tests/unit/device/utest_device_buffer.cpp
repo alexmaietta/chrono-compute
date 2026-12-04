@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: BSD-3-Clause
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
+#include <random>
 #include <vector>
 
 #include <gtest/gtest.h>
@@ -75,6 +77,67 @@ TEST(Buffer, FreesClearedBuffersOnceTheirQueueFinishes) {
 
     queue.WaitIdle();
     EXPECT_EQ(device->MemoryUsage().allocatedBytes, 0u);
+}
+
+TEST(Buffer, PoolsSmallBuffersInSharedMemory) {
+    const Ref<Device> device = Device::Create({Backend::Cpu});
+    const Ref<Buffer> first = device->CreateBuffer({1000});
+    const uint64_t reserved = device->MemoryUsage().reservedBytes;
+
+    const Ref<Buffer> second = device->CreateBuffer({1000});
+    EXPECT_EQ(device->MemoryUsage().reservedBytes, reserved);
+    EXPECT_GE(second->Address(), first->Address() + first->Bytes());
+}
+
+TEST(Buffer, JoinsTheMemoryOfDroppedNeighbours) {
+    const Ref<Device> device = Device::Create({Backend::Cpu});
+    Ref<Buffer> first = device->CreateBuffer({1000});
+    Ref<Buffer> second = device->CreateBuffer({3000});
+    const uint64_t address = first->Address();
+
+    first.Reset();
+    second.Reset();
+    EXPECT_EQ(device->CreateBuffer({4000})->Address(), address);
+}
+
+TEST(Buffer, GivesLargeBuffersTheirOwnMemory) {
+    constexpr uint64_t kLargeBytes = uint64_t(2) << 20;
+    const Ref<Device> device = Device::Create({Backend::Cpu});
+    const uint64_t reserved = device->MemoryUsage().reservedBytes;
+
+    const Ref<Buffer> large = device->CreateBuffer({kLargeBytes});
+    EXPECT_EQ(device->MemoryUsage().reservedBytes, reserved + kLargeBytes);
+}
+
+TEST(Buffer, RecyclesSmallBuffersCreatedEveryFrame) {
+    constexpr int kFrames = 100;
+    constexpr int kBuffersPerFrame = 64;
+    constexpr uint64_t kLargestBytes = 32 * 1024;
+    const Ref<Device> device = Device::Create({Backend::Cpu});
+    std::mt19937 rng(7);
+    std::uniform_int_distribution<uint64_t> sizes(1, kLargestBytes);
+    std::vector<Ref<Buffer>> kept;
+    uint64_t reserved = 0;
+
+    for (int frame = 0; frame < kFrames; ++frame) {
+        std::vector<Ref<Buffer>> live = kept;
+        for (int index = 0; index < kBuffersPerFrame; ++index) {
+            live.push_back(device->CreateBuffer({sizes(rng)}));
+        }
+
+        std::sort(live.begin(), live.end(), [](const Ref<Buffer>& left, const Ref<Buffer>& right) {
+            return left->Address() < right->Address();
+        });
+        for (size_t index = 1; index < live.size(); ++index) {
+            ASSERT_LE(live[index - 1]->Address() + live[index - 1]->Bytes(), live[index]->Address())
+                << "frame " << frame;
+        }
+
+        std::shuffle(live.begin(), live.end(), rng);
+        kept.assign(live.begin(), live.begin() + kBuffersPerFrame / 2);
+        reserved = frame == 0 ? device->MemoryUsage().reservedBytes : reserved;
+    }
+    EXPECT_EQ(device->MemoryUsage().reservedBytes, reserved);
 }
 
 TEST(Buffer, ShowsOnlyHostVisibleMemoryToTheHost) {

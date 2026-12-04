@@ -36,7 +36,8 @@ void BindDeviceBuffer(nb::module_& module) {
         .def(nb::init<>())
         .def_rw("allocated_bytes", &device::MemoryStats::allocatedBytes)
         .def_rw("peak_bytes", &device::MemoryStats::peakBytes)
-        .def_rw("allocations", &device::MemoryStats::allocations);
+        .def_rw("allocations", &device::MemoryStats::allocations)
+        .def_rw("reserved_bytes", &device::MemoryStats::reservedBytes);
 
     nb::class_<device::Buffer>(module, "Buffer")
         .def("get_device",

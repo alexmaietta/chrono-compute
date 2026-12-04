@@ -166,6 +166,18 @@ def test_borrowed_memory_is_shared_with_python() -> None:
     assert gpu.memory_usage().allocations == 0
 
 
+def test_small_buffers_share_reserved_memory() -> None:
+    gpu = create_cpu_device()
+    first = gpu.create_buffer(device.BufferDesc(WORD))
+    reserved = gpu.memory_usage().reserved_bytes
+
+    second = gpu.create_buffer(device.BufferDesc(WORD))
+
+    assert reserved > 0
+    assert gpu.memory_usage().reserved_bytes == reserved
+    assert second.address != first.address
+
+
 def test_borrowing_needs_writable_memory() -> None:
     with pytest.raises(BufferError):
         create_cpu_device().borrow(b"read only")
