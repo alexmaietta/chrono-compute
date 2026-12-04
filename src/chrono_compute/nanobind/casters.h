@@ -35,6 +35,8 @@ template <class T> struct type_caster<chrono_compute::device::Ref<T>> {
             return none().release();
         }
 
+        static ft_mutex oneWrapperPerObject;
+        const ft_lock_guard guard(oneWrapperPerObject);
         T* object = ref.Get();
         const handle result = Caster::from_cpp(object, rv_policy::reference, cleanup);
         if (result.is_valid()) {
