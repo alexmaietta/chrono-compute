@@ -16,6 +16,7 @@ void BindDeviceEntryPoint(nb::module_& module) {
     nb::enum_<device::KernelTarget>(module, "KernelTarget")
         .value("SPIRV", device::KernelTarget::Spirv)
         .value("CUDA", device::KernelTarget::Cuda)
+        .value("HIP", device::KernelTarget::Hip)
         .value("METAL", device::KernelTarget::Metal)
         .value("WGSL", device::KernelTarget::Wgsl)
         .value("CPU", device::KernelTarget::Cpu);

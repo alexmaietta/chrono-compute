@@ -86,6 +86,19 @@ foreach(chrono_compute_slang_file IN LISTS chrono_compute_slang_files)
     endif()
 endforeach()
 
+function(chrono_compute_copy_slang_runtime target)
+    if(WIN32)
+        add_custom_command(
+            TARGET ${target}
+            POST_BUILD
+            COMMAND
+                "${CMAKE_COMMAND}" -E copy_if_different $<TARGET_RUNTIME_DLLS:${target}>
+                ${CHRONO_COMPUTE_SLANG_RUNTIME} "$<TARGET_FILE_DIR:${target}>"
+            COMMAND_EXPAND_LISTS
+        )
+    endif()
+endfunction()
+
 if(CHRONO_COMPUTE_INSTALL)
     install(FILES ${CHRONO_COMPUTE_SLANG_RUNTIME} DESTINATION "${CHRONO_COMPUTE_SLANG_INSTALL_DIR}")
 endif()

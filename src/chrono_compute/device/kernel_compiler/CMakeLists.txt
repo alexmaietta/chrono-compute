@@ -1,23 +1,36 @@
 # SPDX-License-Identifier: BSD-3-Clause
-add_executable(
-    chrono_compute_kernel_compiler
+add_library(
+    chrono_compute_kernel_compiler_core
+    STATIC
     compile.cpp
     compile.h
     emit.cpp
     emit.h
-    main.cpp
+    host_code.cpp
+    host_code.h
+    merge.cpp
+    merge.h
+    module.h
+    reflect.cpp
+    reflect.h
     request.cpp
     request.h
     targets.cpp
     targets.h
 )
+target_include_directories(chrono_compute_kernel_compiler_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(
-    chrono_compute_kernel_compiler
-    PRIVATE
+    chrono_compute_kernel_compiler_core
+    PUBLIC
         chrono_compute::device
         chrono_compute::fmt
         slang::slang
 )
+chrono_compute_warnings(chrono_compute_kernel_compiler_core)
+chrono_compute_coverage(chrono_compute_kernel_compiler_core)
+
+add_executable(chrono_compute_kernel_compiler main.cpp)
+target_link_libraries(chrono_compute_kernel_compiler PRIVATE chrono_compute_kernel_compiler_core)
 set_target_properties(
     chrono_compute_kernel_compiler
     PROPERTIES
@@ -28,19 +41,8 @@ set_target_properties(
 )
 chrono_compute_warnings(chrono_compute_kernel_compiler)
 chrono_compute_coverage(chrono_compute_kernel_compiler)
+chrono_compute_copy_slang_runtime(chrono_compute_kernel_compiler)
 add_executable(chrono_compute::kernel_compiler ALIAS chrono_compute_kernel_compiler)
-
-if(WIN32)
-    add_custom_command(
-        TARGET chrono_compute_kernel_compiler
-        POST_BUILD
-        COMMAND
-            "${CMAKE_COMMAND}" -E copy_if_different
-            $<TARGET_RUNTIME_DLLS:chrono_compute_kernel_compiler> ${CHRONO_COMPUTE_SLANG_RUNTIME}
-            "$<TARGET_FILE_DIR:chrono_compute_kernel_compiler>"
-        COMMAND_EXPAND_LISTS
-    )
-endif()
 
 if(CHRONO_COMPUTE_INSTALL)
     install(

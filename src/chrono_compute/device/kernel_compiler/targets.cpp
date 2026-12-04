@@ -2,41 +2,68 @@
 #include "targets.h"
 
 #include <algorithm>
-#include <iterator>
 
 namespace chrono_compute::device::kernel_compiler {
 namespace {
 
-constexpr TargetTraits kTargets[] = {
-    {KernelTarget::Spirv, "spirv", "Spirv", "CHRONO_COMPUTE_TARGET_SPIRV", SLANG_SPIRV, "spirv_1_6",
-     false, true, true, false},
-    {KernelTarget::Cuda, "cuda", "Cuda", "CHRONO_COMPUTE_TARGET_CUDA", SLANG_CUDA_SOURCE, nullptr,
-     false, true, false, false},
-    {KernelTarget::Metal, "metal", "Metal", "CHRONO_COMPUTE_TARGET_METAL", SLANG_METAL, nullptr,
-     true, true, false, false},
-    {KernelTarget::Wgsl, "wgsl", "Wgsl", "CHRONO_COMPUTE_TARGET_WGSL", SLANG_WGSL, nullptr, true,
-     false, false, false},
-    {KernelTarget::Cpu, "cpu", "Cpu", "CHRONO_COMPUTE_TARGET_CPU", SLANG_CPP_SOURCE, nullptr, true,
-     true, false, true},
+using Option = slang::CompilerOptionName;
+
+constexpr const char* kSpirvDefines[] = {"CHRONO_COMPUTE_TARGET_SPIRV"};
+constexpr const char* kCudaDefines[] = {"CHRONO_COMPUTE_TARGET_CUDA"};
+constexpr const char* kHipDefines[] = {"CHRONO_COMPUTE_TARGET_CUDA", "CHRONO_COMPUTE_TARGET_HIP"};
+constexpr const char* kMetalDefines[] = {"CHRONO_COMPUTE_TARGET_METAL"};
+constexpr const char* kWgslDefines[] = {"CHRONO_COMPUTE_TARGET_WGSL"};
+constexpr const char* kCpuDefines[] = {"CHRONO_COMPUTE_TARGET_CPU"};
+
+constexpr SlangOption kSpirvOptions[] = {
+    {Option::GLSLForceScalarLayout, 1},
+    {Option::VulkanUseEntryPointName, 1},
+};
+constexpr SlangOption kSpirvCrossBackendOptions[] = {
+    {Option::DenormalModeFp32, SLANG_FP_DENORM_MODE_PRESERVE},
+};
+
+constexpr util::Span<const SlangOption> kNoOptions;
+
+constexpr TargetProfile kTargets[] = {
+    {KernelTarget::Spirv, "spirv", "Spirv", SLANG_SPIRV, "spirv_1_6", "", kSpirvDefines,
+     kSpirvOptions, kSpirvCrossBackendOptions, CodeUnit::Module, Payload::Bytes,
+     CppLayout::Matches},
+    {KernelTarget::Cuda, "cuda", "Cuda", SLANG_CUDA_SOURCE, nullptr,
+     "#include \"slang-cuda-prelude.h\"\n", kCudaDefines, kNoOptions, kNoOptions, CodeUnit::Module,
+     Payload::Bytes, CppLayout::Matches},
+    {KernelTarget::Hip, "hip", "Hip", SLANG_CUDA_SOURCE, nullptr,
+     "#include \"chrono-compute-hip-prelude.h\"\n", kHipDefines, kNoOptions, kNoOptions,
+     CodeUnit::Module, Payload::Bytes, CppLayout::Matches},
+    {KernelTarget::Metal, "metal", "Metal", SLANG_METAL, nullptr, "", kMetalDefines, kNoOptions,
+     kNoOptions, CodeUnit::Entry, Payload::Bytes, CppLayout::Matches},
+    {KernelTarget::Wgsl, "wgsl", "Wgsl", SLANG_WGSL, nullptr, "", kWgslDefines, kNoOptions,
+     kNoOptions, CodeUnit::Entry, Payload::Bytes, CppLayout::Differs},
+    {KernelTarget::Cpu, "cpu", "Cpu", SLANG_CPP_SOURCE, nullptr, "", kCpuDefines, kNoOptions,
+     kNoOptions, CodeUnit::Entry, Payload::HostCode, CppLayout::Matches},
 };
 
 constexpr std::string_view kDeterminismEnumerators[] = {"None", "RunToRun", "CrossBackend"};
 
 } // namespace
 
-const TargetTraits& DescribeTarget(KernelTarget target) {
+const TargetProfile& DescribeTarget(KernelTarget target) {
     return *std::find_if(std::begin(kTargets), std::end(kTargets),
-                         [&](const TargetTraits& traits) { return traits.target == target; });
+                         [&](const TargetProfile& profile) { return profile.target == target; });
 }
 
 std::optional<KernelTarget> FindTarget(std::string_view name) {
     const auto found =
         std::find_if(std::begin(kTargets), std::end(kTargets),
-                     [&](const TargetTraits& traits) { return traits.name == name; });
+                     [&](const TargetProfile& profile) { return profile.name == name; });
     if (found == std::end(kTargets)) {
         return std::nullopt;
     }
     return found->target;
+}
+
+util::Span<const TargetProfile> ListTargets() {
+    return kTargets;
 }
 
 std::string_view DeterminismEnumerator(Determinism level) {
@@ -50,6 +77,10 @@ std::optional<Determinism> FindDeterminism(std::string_view name) {
         return std::nullopt;
     }
     return Determinism(found - std::begin(kDeterminismEnumerators));
+}
+
+util::Span<const std::string_view> ListDeterminismEnumerators() {
+    return kDeterminismEnumerators;
 }
 
 } // namespace chrono_compute::device::kernel_compiler

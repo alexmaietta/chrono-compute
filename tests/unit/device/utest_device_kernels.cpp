@@ -8,7 +8,6 @@
 #include <vector>
 
 #include <gtest/gtest.h>
-#include <nlohmann/json.hpp>
 
 #include "chrono_compute_device_tests/arithmetic.h"
 #include "chrono_compute_device_tests/group.h"
@@ -45,16 +44,6 @@ std::string_view ReadText(const device::EmbeddedCode& code) {
     return {reinterpret_cast<const char*>(code.bytes.data()), code.bytes.size()};
 }
 
-std::vector<std::string> ListReflectedEntries(const device::EmbeddedCode& code) {
-    const nlohmann::json reflection = nlohmann::json::parse(code.reflection);
-    std::vector<std::string> entries;
-    for (const nlohmann::json& entry : reflection["entryPoints"]) {
-        entries.push_back(entry["name"]);
-    }
-    std::sort(entries.begin(), entries.end());
-    return entries;
-}
-
 } // namespace
 
 TEST(Kernels, ModuleIsNamedForItsSource) {
@@ -75,23 +64,24 @@ TEST(Kernels, EntryPointsCarryTheirParams) {
     EXPECT_EQ(test::kernels::Scale.GroupSize().y, 1u);
 }
 
-TEST(Kernels, SpirvHoldsTheWholeModule) {
+TEST(Kernels, SpirvEntriesShareTheWholeModule) {
     const std::vector<const device::EmbeddedCode*> codes =
         FindCodes(device::KernelTarget::Spirv, device::Determinism::None);
-    ASSERT_EQ(codes.size(), 1u);
+    ASSERT_EQ(codes.size(), 2u);
     ASSERT_GE(codes[0]->bytes.size(), sizeof(kSpirvMagic));
 
     uint32_t magic = 0;
     std::memcpy(&magic, codes[0]->bytes.data(), sizeof(magic));
     EXPECT_EQ(magic, kSpirvMagic);
-    EXPECT_TRUE(codes[0]->entry.empty());
-    EXPECT_EQ(ListReflectedEntries(*codes[0]), (std::vector<std::string>{"Clear", "Scale"}));
+    EXPECT_EQ(codes[0]->bytes.data(), codes[1]->bytes.data());
+    EXPECT_EQ(ListEntries(device::KernelTarget::Spirv),
+              (std::vector<std::string>{"Clear", "Scale"}));
 }
 
 TEST(Kernels, CudaIncludesItsPreludeRatherThanEmbeddingIt) {
     const std::vector<const device::EmbeddedCode*> codes =
         FindCodes(device::KernelTarget::Cuda, device::Determinism::None);
-    ASSERT_EQ(codes.size(), 1u);
+    ASSERT_FALSE(codes.empty());
 
     const std::string_view source = ReadText(*codes[0]);
     EXPECT_NE(source.find("#include \"slang-cuda-prelude.h\""), std::string_view::npos);
@@ -141,6 +131,6 @@ TEST(Kernels, OnlyGroupSynchronizedKernelsRunCooperatively) {
 }
 
 TEST(Kernels, EveryRequestedLevelIsCompiled) {
-    EXPECT_EQ(FindCodes(device::KernelTarget::Spirv, device::Determinism::CrossBackend).size(), 1u);
+    EXPECT_EQ(FindCodes(device::KernelTarget::Spirv, device::Determinism::CrossBackend).size(), 2u);
     EXPECT_TRUE(FindCodes(device::KernelTarget::Spirv, device::Determinism::RunToRun).empty());
 }

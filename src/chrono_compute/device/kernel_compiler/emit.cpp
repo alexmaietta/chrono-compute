@@ -3,7 +3,6 @@
 
 #include <algorithm>
 #include <filesystem>
-#include <iterator>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -14,30 +13,13 @@
 
 #include "chrono_compute/util/error.h"
 #include "chrono_compute/util/text.h"
+#include "host_code.h"
 #include "targets.h"
 
 namespace chrono_compute::device::kernel_compiler {
 namespace {
 
 constexpr size_t kBytesPerLine = 16;
-
-constexpr std::string_view kHostCodeBegin = "#pragma once\n\n"
-                                            "#if defined(_MSC_VER) && !defined(__clang__)\n"
-                                            "#pragma warning(push, 0)\n"
-                                            "#else\n"
-                                            "#pragma GCC system_header\n"
-                                            "#endif\n\n"
-                                            "#include \"slang-cpp-prelude.h\"\n\n"
-                                            "#include \"chrono_compute/device/kernels/"
-                                            "host_runtime.h\"\n\n"
-                                            "#undef SLANG_PRELUDE_EXPORT\n"
-                                            "#define SLANG_PRELUDE_EXPORT\n\n"
-                                            "namespace {\n\n";
-
-constexpr std::string_view kHostCodeEnd = "} // namespace\n\n"
-                                          "#if defined(_MSC_VER) && !defined(__clang__)\n"
-                                          "#pragma warning(pop)\n"
-                                          "#endif\n";
 
 std::string ModuleName(const Request& request) {
     const std::string name = request.source.stem().string();
@@ -83,28 +65,59 @@ std::vector<std::string> ListIncludes(const Request& request) {
     return includes;
 }
 
-void RequireParamsDeclared(const Request& request, const CompiledModule& compiled,
+void RequireParamsDeclared(const Request& request, const std::vector<KernelEntry>& entries,
                            const std::vector<std::string>& includes) {
     if (!includes.empty()) {
         return;
     }
-    for (const EntryParams& entry : compiled.entries) {
-        if (!entry.type.empty()) {
-            throw util::Error(fmt::format(
-                "{}: {} takes {}, so the kernel needs {} declaring it for C++",
-                request.source.string(), entry.entry, entry.type, PairedHeader(request).string()));
+    for (const KernelEntry& entry : entries) {
+        if (entry.paramsType) {
+            throw util::Error(fmt::format("{}: {} takes {}, so the kernel needs {} declaring it "
+                                          "for C++",
+                                          request.source.string(), entry.name, *entry.paramsType,
+                                          PairedHeader(request).string()));
         }
+    }
+}
+
+void AppendEntryPoint(std::string& out, std::string_view module, const KernelEntry& entry) {
+    std::string pointers = "{}";
+    if (entry.layout && !entry.layout->pointerOffsets.empty()) {
+        pointers = fmt::format("k{}PointerOffsets", entry.name);
+        out += fmt::format("inline constexpr uint32_t {}[] = {{{}}};\n", pointers,
+                           fmt::join(entry.layout->pointerOffsets, ", "));
+    }
+
+    const std::string params = entry.paramsType.value_or("::chrono_compute::device::NoParams");
+    out += fmt::format("inline constexpr ::chrono_compute::device::EntryPoint<{}> {}{{{}, \"{}\", "
+                       "{{{}, {}, {}}}, {}}};\n",
+                       params, entry.name, module, entry.name, entry.groupSize.x, entry.groupSize.y,
+                       entry.groupSize.z, pointers);
+}
+
+void AppendLayoutChecks(std::string& out, const KernelEntry& entry) {
+    if (!entry.paramsType || !entry.layout) {
+        return;
+    }
+
+    const std::string& type = *entry.paramsType;
+    out += fmt::format("static_assert(sizeof({}) == {}, \"{} params match the kernel's size\");\n",
+                       type, entry.layout->bytes, entry.name);
+    for (const ParamsField& field : entry.layout->fields) {
+        out += fmt::format("static_assert(offsetof({}, {}) == {}, \"{} params place {} where the "
+                           "kernel does\");\n",
+                           type, field.name, field.offset, entry.name, field.name);
     }
 }
 
 std::string ComputeHash(const CompiledModule& compiled) {
     std::string hashed;
     for (const CompiledCode& code : compiled.codes) {
-        hashed += fmt::format("{}\n{}\n{}\n", DescribeTarget(code.target).name,
-                              uint32_t(code.level), code.entry);
+        hashed += fmt::format("{}\n{}\n", DescribeTarget(code.target).name, uint32_t(code.level));
+        for (const ReflectedEntry& entry : code.entries) {
+            hashed += entry.name + "\n";
+        }
         hashed += code.bytes;
-        hashed += '\n';
-        hashed += code.reflection;
         hashed += '\n';
     }
     return util::Digest(hashed);
@@ -123,48 +136,39 @@ void AppendArray(std::string& out, std::string_view declaration, std::string_vie
     out += "\n};\n";
 }
 
-std::string FormatSpan(std::string_view array, std::string_view bytes) {
-    if (bytes.empty()) {
-        return "{}";
+std::string FormatRow(size_t index, const CompiledCode& code, std::string_view entry) {
+    const TargetProfile& profile = DescribeTarget(code.target);
+    const bool hostCode = profile.payload == Payload::HostCode;
+    const std::string bytes =
+        hostCode ? "{}" : fmt::format("{{kCode{0}, sizeof(kCode{0})}}", index);
+    const std::string host = hostCode ? FormatHostKernel(index, code, entry) : "{}";
+    return fmt::format("    {{::chrono_compute::device::KernelTarget::{}, "
+                       "::chrono_compute::device::Determinism::{}, \"{}\", {}, {}}},\n",
+                       profile.enumerator, DeterminismEnumerator(code.level), entry, bytes, host);
+}
+
+bool HasEntries(const CompiledModule& compiled) {
+    return std::any_of(compiled.codes.begin(), compiled.codes.end(),
+                       [](const CompiledCode& code) { return !code.entries.empty(); });
+}
+
+std::string FormatCodeTable(const CompiledModule& compiled) {
+    std::string arrays;
+    std::string rows;
+    for (size_t i = 0; i < compiled.codes.size(); ++i) {
+        const CompiledCode& code = compiled.codes[i];
+        if (DescribeTarget(code.target).payload == Payload::Bytes) {
+            AppendArray(arrays, fmt::format("const uint8_t kCode{}", i), code.bytes);
+        }
+        for (const ReflectedEntry& entry : code.entries) {
+            rows += FormatRow(i, code, entry.name);
+        }
     }
-    return fmt::format("{{{0}, sizeof({0})}}", array);
-}
 
-bool RunsOnHost(const CompiledCode& code) {
-    return DescribeTarget(code.target).runsOnHost;
-}
-
-void AppendHostKernel(std::string& out, size_t index, const CompiledCode& code) {
-    out += fmt::format("namespace cpu{} {{\n\n{}\n", index, code.bytes);
-    out += fmt::format(
-        "void RunGroups(const ::chrono_compute::device::GroupRange& groups, void* params) {{\n"
-        "    ComputeVaryingInput input = {{{{groups.begin.x, groups.begin.y, groups.begin.z}},\n"
-        "                                  {{groups.end.x, groups.end.y, groups.end.z}}}};\n"
-        "    {0}(&input, params, nullptr);\n"
-        "}}\n\n"
-        "void RunThread(const ::chrono_compute::device::ThreadIndex& thread, void* params) {{\n"
-        "    ComputeThreadVaryingInput input = {{{{thread.group.x, thread.group.y, "
-        "thread.group.z}},\n"
-        "                                        {{thread.thread.x, thread.thread.y, "
-        "thread.thread.z}}}};\n"
-        "    {0}_Thread(&input, params, nullptr);\n"
-        "}}\n\n}} // namespace cpu{1}\n\n",
-        code.entry, index);
-}
-
-std::string_view ScheduleLanes(const CompiledCode& code) {
-    const bool cooperative = code.bytes.find("HostGroupBarrier(") != std::string::npos ||
-                             code.bytes.find("HostGroupArray<") != std::string::npos;
-    return cooperative ? "Cooperative" : "Sequential";
-}
-
-std::string FormatHostKernel(size_t index, const CompiledCode& code) {
-    if (!RunsOnHost(code)) {
-        return "{}";
+    if (rows.empty()) {
+        return arrays;
     }
-    return fmt::format("{{&cpu{0}::RunGroups, &cpu{0}::RunThread, "
-                       "::chrono_compute::device::LaneSchedule::{1}}}",
-                       index, ScheduleLanes(code));
+    return arrays + "\nconst ::chrono_compute::device::EmbeddedCode kCodes[] = {\n" + rows + "};\n";
 }
 
 std::string EscapeDepfilePath(const std::filesystem::path& path) {
@@ -182,12 +186,13 @@ std::string EscapeDepfilePath(const std::filesystem::path& path) {
 
 } // namespace
 
-std::string FormatHeader(const Request& request, const CompiledModule& compiled) {
+std::string FormatHeader(const Request& request, const std::vector<KernelEntry>& entries) {
     const std::string module = ModuleName(request);
     const std::vector<std::string> includes = ListIncludes(request);
-    RequireParamsDeclared(request, compiled, includes);
+    RequireParamsDeclared(request, entries, includes);
 
-    std::string out = "#pragma once\n\n#include \"chrono_compute/device/programs/entry_point.h\"\n";
+    std::string out = "#pragma once\n\n#include <cstddef>\n\n"
+                      "#include \"chrono_compute/device/programs/entry_point.h\"\n";
     for (const std::string& include : includes) {
         out += fmt::format("#include \"{}\"\n", include);
     }
@@ -195,26 +200,11 @@ std::string FormatHeader(const Request& request, const CompiledModule& compiled)
     out += fmt::format("\nnamespace {} {{\n\nextern const ::chrono_compute::device::KernelModule "
                        "{};\n\n",
                        request.kernelNamespace, module);
-    for (const EntryParams& entry : compiled.entries) {
-        const std::string params =
-            entry.type.empty() ? "::chrono_compute::device::NoParams" : entry.type;
-        std::string pointers = "{}";
-        if (!entry.pointerOffsets.empty()) {
-            pointers = fmt::format("k{}PointerOffsets", entry.entry);
-            out += fmt::format("inline constexpr uint32_t {}[] = {{{}}};\n", pointers,
-                               fmt::join(entry.pointerOffsets, ", "));
-        }
-        out += fmt::format("inline constexpr ::chrono_compute::device::EntryPoint<{}> {}{{{}, "
-                           "\"{}\", {{{}, {}, {}}}, {}}};\n",
-                           params, entry.entry, module, entry.entry, entry.groupSize.x,
-                           entry.groupSize.y, entry.groupSize.z, pointers);
+    for (const KernelEntry& entry : entries) {
+        AppendEntryPoint(out, module, entry);
     }
-    for (const EntryParams& entry : compiled.entries) {
-        for (const LayoutSize& size : entry.sizes) {
-            out +=
-                fmt::format("static_assert(sizeof({}) == {}, \"{} params match the {} layout\");\n",
-                            entry.type, size.bytes, entry.entry, DescribeTarget(size.target).name);
-        }
+    for (const KernelEntry& entry : entries) {
+        AppendLayoutChecks(out, entry);
     }
 
     out += fmt::format("\n}} // namespace {}\n", request.kernelNamespace);
@@ -227,54 +217,15 @@ std::string FormatSource(const Request& request, const CompiledModule& compiled)
     if (!request.hostCode.empty()) {
         out += fmt::format("#include \"{}\"\n", request.hostCode.filename().generic_string());
     }
-    out += "\nnamespace {\n\n";
 
-    std::vector<std::string> rows;
-    for (size_t i = 0; i < compiled.codes.size(); ++i) {
-        const CompiledCode& code = compiled.codes[i];
-        const std::string_view bytes = RunsOnHost(code) ? std::string_view() : code.bytes;
-        const std::string bytesArray = fmt::format("kCode{}", i);
-        const std::string reflection = fmt::format("kReflection{}", i);
-        if (!bytes.empty()) {
-            AppendArray(out, "const uint8_t " + bytesArray, bytes);
-        }
-        if (!code.reflection.empty()) {
-            AppendArray(out, "const char " + reflection, code.reflection);
-        }
-        rows.push_back(
-            fmt::format("    {{::chrono_compute::device::KernelTarget::{}, "
-                        "::chrono_compute::device::Determinism::{}, \"{}\", {}, {}, {}}},\n",
-                        DescribeTarget(code.target).enumerator, DeterminismEnumerator(code.level),
-                        code.entry, FormatSpan(bytesArray, bytes),
-                        FormatSpan(reflection, code.reflection), FormatHostKernel(i, code)));
-    }
-
-    std::string codes = "{}";
-    if (!rows.empty()) {
-        out += "\nconst ::chrono_compute::device::EmbeddedCode kCodes[] = {\n";
-        for (const std::string& row : rows) {
-            out += row;
-        }
-        out += "};\n";
-        codes = "kCodes";
-    }
-
+    out += "\nnamespace {\n\n" + FormatCodeTable(compiled);
+    const std::string_view codes = HasEntries(compiled) ? "kCodes" : "{}";
     out += fmt::format("\n}} // namespace\n\nnamespace {} {{\n\nextern const "
                        "::chrono_compute::device::KernelModule {} = {{\"{}\", \"{}\", {}}};\n\n}} "
                        "// namespace {}\n",
                        request.kernelNamespace, module, module, ComputeHash(compiled), codes,
                        request.kernelNamespace);
     return out;
-}
-
-std::string FormatHostCode(const CompiledModule& compiled) {
-    std::string out(kHostCodeBegin);
-    for (size_t i = 0; i < compiled.codes.size(); ++i) {
-        if (RunsOnHost(compiled.codes[i])) {
-            AppendHostKernel(out, i, compiled.codes[i]);
-        }
-    }
-    return out + std::string(kHostCodeEnd);
 }
 
 std::string FormatDepfile(const Request& request, const CompiledModule& compiled) {

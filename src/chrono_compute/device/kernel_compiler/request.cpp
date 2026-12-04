@@ -3,9 +3,11 @@
 
 #include <algorithm>
 #include <optional>
+#include <string>
 #include <string_view>
 
 #include <fmt/format.h>
+#include <fmt/ranges.h>
 
 #include "chrono_compute/util/error.h"
 #include "chrono_compute/util/text.h"
@@ -14,12 +16,11 @@
 namespace chrono_compute::device::kernel_compiler {
 namespace {
 
-constexpr std::string_view kUsage =
-    "usage: chrono_compute_kernel_compiler <source.slang> --namespace <name> --header <file> "
-    "--output <file> --depfile <file> --targets <spirv;cuda;metal;wgsl;cpu> "
-    "[--host-code <file>, required with cpu] "
-    "[--determinism <None;RunToRun;CrossBackend>] [--include-directories <directories>] "
-    "[--extra-headers <headers>] [--warnings-as-errors]";
+struct Option {
+    std::string_view flag;
+    std::string_view value;
+    void (*apply)(Request& request, std::string_view value);
+};
 
 template <class Parse> void AppendList(std::string_view list, Parse parse) {
     for (const std::string_view item : util::Split(list, ';')) {
@@ -29,81 +30,121 @@ template <class Parse> void AppendList(std::string_view list, Parse parse) {
     }
 }
 
+std::string DescribeUsage();
+
 template <class T>
 T RequireFound(std::optional<T> found, std::string_view name, std::string_view kind) {
     if (!found) {
-        throw util::Error(fmt::format("{} isn't a {}\n{}", name, kind, kUsage));
+        throw util::Error(fmt::format("{} isn't a {}\n{}", name, kind, DescribeUsage()));
+    }
+    return *found;
+}
+
+constexpr Option kOptions[] = {
+    {"--namespace", "name",
+     [](Request& request, std::string_view value) { request.kernelNamespace = value; }},
+    {"--header", "file", [](Request& request, std::string_view value) { request.header = value; }},
+    {"--output", "file", [](Request& request, std::string_view value) { request.output = value; }},
+    {"--host-code", "file",
+     [](Request& request, std::string_view value) { request.hostCode = value; }},
+    {"--depfile", "file",
+     [](Request& request, std::string_view value) { request.depfile = value; }},
+    {"--targets", "targets",
+     [](Request& request, std::string_view value) {
+         AppendList(value, [&](std::string_view name) {
+             request.targets.push_back(RequireFound(FindTarget(name), name, "kernel target"));
+         });
+     }},
+    {"--determinism", "levels",
+     [](Request& request, std::string_view value) {
+         AppendList(value, [&](std::string_view name) {
+             request.levels.push_back(
+                 RequireFound(FindDeterminism(name), name, "determinism level"));
+         });
+     }},
+    {"--include-directories", "directories",
+     [](Request& request, std::string_view value) {
+         AppendList(value, [&](std::string_view directory) {
+             request.includeDirectories.emplace_back(directory);
+         });
+     }},
+    {"--extra-headers", "headers",
+     [](Request& request, std::string_view value) {
+         AppendList(value,
+                    [&](std::string_view header) { request.extraHeaders.emplace_back(header); });
+     }},
+    {"--warnings-as-errors", "",
+     [](Request& request, std::string_view) { request.warningsAsErrors = true; }},
+};
+
+std::string DescribeUsage() {
+    std::string usage = "usage: chrono_compute_kernel_compiler <source.slang>";
+    for (const Option& option : kOptions) {
+        usage += option.value.empty() ? fmt::format(" [{}]", option.flag)
+                                      : fmt::format(" {} <{}>", option.flag, option.value);
+    }
+
+    std::vector<std::string_view> targets;
+    for (const TargetProfile& profile : ListTargets()) {
+        targets.push_back(profile.name);
+    }
+    usage += fmt::format("\ntargets are {}, and cpu needs --host-code", fmt::join(targets, ";"));
+    usage += fmt::format("\nlevels are {}, None by default",
+                         fmt::join(ListDeterminismEnumerators(), ";"));
+    return usage;
+}
+
+const Option& FindOption(std::string_view flag) {
+    const auto found = std::find_if(std::begin(kOptions), std::end(kOptions),
+                                    [&](const Option& option) { return option.flag == flag; });
+    if (found == std::end(kOptions)) {
+        throw util::Error(fmt::format("{} isn't an option\n{}", flag, DescribeUsage()));
     }
     return *found;
 }
 
 void RequireSet(bool set, std::string_view option) {
     if (!set) {
-        throw util::Error(fmt::format("{} is required\n{}", option, kUsage));
+        throw util::Error(fmt::format("{} is required\n{}", option, DescribeUsage()));
     }
 }
 
-} // namespace
-
-Request ParseRequest(int count, const char* const* arguments) {
-    Request request;
-    for (int i = 1; i < count; ++i) {
-        const std::string_view argument = arguments[i];
-        if (argument == "--warnings-as-errors") {
-            request.warningsAsErrors = true;
-            continue;
-        }
-        const bool isOption = argument.substr(0, 2) == "--";
-        if (!isOption) {
-            request.source = argument;
-            continue;
-        }
-        if (i + 1 == count) {
-            throw util::Error(fmt::format("{} needs a value\n{}", argument, kUsage));
-        }
-
-        const std::string_view value = arguments[++i];
-        if (argument == "--namespace") {
-            request.kernelNamespace = value;
-        } else if (argument == "--header") {
-            request.header = value;
-        } else if (argument == "--output") {
-            request.output = value;
-        } else if (argument == "--host-code") {
-            request.hostCode = value;
-        } else if (argument == "--depfile") {
-            request.depfile = value;
-        } else if (argument == "--targets") {
-            AppendList(value, [&](std::string_view name) {
-                request.targets.push_back(RequireFound(FindTarget(name), name, "kernel target"));
-            });
-        } else if (argument == "--determinism") {
-            AppendList(value, [&](std::string_view name) {
-                request.levels.push_back(
-                    RequireFound(FindDeterminism(name), name, "determinism level"));
-            });
-        } else if (argument == "--include-directories") {
-            AppendList(value, [&](std::string_view directory) {
-                request.includeDirectories.emplace_back(directory);
-            });
-        } else if (argument == "--extra-headers") {
-            AppendList(value,
-                       [&](std::string_view header) { request.extraHeaders.emplace_back(header); });
-        } else {
-            throw util::Error(fmt::format("{} isn't an option\n{}", argument, kUsage));
-        }
-    }
-
+void RequireComplete(const Request& request) {
     RequireSet(!request.source.empty(), "a source");
     RequireSet(!request.kernelNamespace.empty(), "--namespace");
     RequireSet(!request.header.empty(), "--header");
     RequireSet(!request.output.empty(), "--output");
     RequireSet(!request.depfile.empty(), "--depfile");
     RequireSet(!request.targets.empty(), "--targets");
-    const bool runsOnHost =
-        std::any_of(request.targets.begin(), request.targets.end(),
-                    [](KernelTarget target) { return DescribeTarget(target).runsOnHost; });
-    RequireSet(!runsOnHost || !request.hostCode.empty(), "--host-code");
+
+    const bool emitsHostCode =
+        std::any_of(request.targets.begin(), request.targets.end(), [](KernelTarget target) {
+            return DescribeTarget(target).payload == Payload::HostCode;
+        });
+    RequireSet(!emitsHostCode || !request.hostCode.empty(), "--host-code");
+}
+
+} // namespace
+
+Request ParseRequest(util::Span<const std::string_view> arguments) {
+    Request request;
+    for (size_t i = 0; i < arguments.size(); ++i) {
+        const std::string_view argument = arguments[i];
+        const bool isOption = argument.substr(0, 2) == "--";
+        if (!isOption) {
+            request.source = argument;
+            continue;
+        }
+
+        const Option& option = FindOption(argument);
+        const bool needsValue = !option.value.empty();
+        if (needsValue && i + 1 == arguments.size()) {
+            throw util::Error(fmt::format("{} needs a value\n{}", argument, DescribeUsage()));
+        }
+        option.apply(request, needsValue ? arguments[++i] : std::string_view());
+    }
+
+    RequireComplete(request);
     if (request.levels.empty()) {
         request.levels.push_back(Determinism::None);
     }

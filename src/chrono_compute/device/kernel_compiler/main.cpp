@@ -6,12 +6,16 @@
 #include <fstream>
 #include <iterator>
 #include <string>
+#include <string_view>
+#include <vector>
 
 #include <fmt/format.h>
 
 #include "chrono_compute/util/error.h"
 #include "compile.h"
 #include "emit.h"
+#include "host_code.h"
+#include "merge.h"
 #include "request.h"
 
 namespace {
@@ -38,9 +42,10 @@ int main(int count, char** arguments) {
     using namespace chrono_compute::device::kernel_compiler;
 
     try {
-        const Request request = ParseRequest(count, arguments);
+        const std::vector<std::string_view> options(arguments + 1, arguments + count);
+        const Request request = ParseRequest(options);
         const CompiledModule compiled = CompileModule(request);
-        WriteIfChanged(request.header, FormatHeader(request, compiled));
+        WriteIfChanged(request.header, FormatHeader(request, MergeEntries(compiled.codes)));
         WriteIfChanged(request.output, FormatSource(request, compiled));
         if (!request.hostCode.empty()) {
             WriteIfChanged(request.hostCode, FormatHostCode(compiled));

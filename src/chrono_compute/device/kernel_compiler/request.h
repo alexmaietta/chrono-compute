@@ -3,9 +3,11 @@
 
 #include <filesystem>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "chrono_compute/device/programs/entry_point.h"
+#include "chrono_compute/util/span.h"
 
 namespace chrono_compute::device::kernel_compiler {
 
@@ -23,6 +25,6 @@ struct Request {
     bool warningsAsErrors = false;
 };
 
-Request ParseRequest(int count, const char* const* arguments);
+Request ParseRequest(util::Span<const std::string_view> arguments);
 
 } // namespace chrono_compute::device::kernel_compiler

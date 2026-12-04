@@ -7,28 +7,46 @@
 #include <slang.h>
 
 #include "chrono_compute/device/programs/entry_point.h"
+#include "chrono_compute/util/span.h"
 
 namespace chrono_compute::device::kernel_compiler {
 
-struct TargetTraits {
+enum class CodeUnit { Module, Entry };
+
+enum class Payload { Bytes, HostCode };
+
+enum class CppLayout { Matches, Differs };
+
+struct SlangOption {
+    slang::CompilerOptionName name;
+    int value;
+};
+
+struct TargetProfile {
     KernelTarget target;
     std::string_view name;
     std::string_view enumerator;
-    const char* define;
     SlangCompileTarget format;
     const char* profile;
-    bool compilesPerEntry;
-    bool sharesHostLayout;
-    bool usesVulkanLayout;
-    bool runsOnHost;
+    std::string_view prelude;
+    util::Span<const char* const> defines;
+    util::Span<const SlangOption> options;
+    util::Span<const SlangOption> crossBackendOptions;
+    CodeUnit unit;
+    Payload payload;
+    CppLayout cppLayout;
 };
 
-const TargetTraits& DescribeTarget(KernelTarget target);
+const TargetProfile& DescribeTarget(KernelTarget target);
 
 std::optional<KernelTarget> FindTarget(std::string_view name);
+
+util::Span<const TargetProfile> ListTargets();
 
 std::string_view DeterminismEnumerator(Determinism level);
 
 std::optional<Determinism> FindDeterminism(std::string_view name);
+
+util::Span<const std::string_view> ListDeterminismEnumerators();
 
 } // namespace chrono_compute::device::kernel_compiler

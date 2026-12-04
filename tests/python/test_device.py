@@ -18,6 +18,7 @@ def test_kernel_targets_are_named() -> None:
     assert [target.name for target in device.KernelTarget] == [
         "SPIRV",
         "CUDA",
+        "HIP",
         "METAL",
         "WGSL",
         "CPU",

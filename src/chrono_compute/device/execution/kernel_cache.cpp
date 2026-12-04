@@ -26,7 +26,7 @@ const EmbeddedCode& KernelCache::SelectCode(const EntryPointInfo& entry) const {
     const EmbeddedCode* selected = nullptr;
     for (const EmbeddedCode& code : entry.Module().code) {
         const bool runs = code.target == m_target && code.determinism >= m_determinism &&
-                          (code.entry.empty() || code.entry == entry.Name());
+                          code.entry == entry.Name();
         if (runs && (!selected || code.determinism < selected->determinism)) {
             selected = &code;
         }

@@ -2,17 +2,16 @@
 #pragma once
 
 #include <string>
+#include <vector>
 
-#include "compile.h"
+#include "module.h"
 #include "request.h"
 
 namespace chrono_compute::device::kernel_compiler {
 
-std::string FormatHeader(const Request& request, const CompiledModule& compiled);
+std::string FormatHeader(const Request& request, const std::vector<KernelEntry>& entries);
 
 std::string FormatSource(const Request& request, const CompiledModule& compiled);
-
-std::string FormatHostCode(const CompiledModule& compiled);
 
 std::string FormatDepfile(const Request& request, const CompiledModule& compiled);
 
