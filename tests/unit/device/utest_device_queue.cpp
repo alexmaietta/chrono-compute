@@ -157,6 +157,35 @@ TEST(Queue, FreesOversizedStagingOnceReleased) {
     EXPECT_EQ(device->MemoryUsage().allocatedBytes, 0u);
 }
 
+TEST(Queue, FreesBuffersOnceTheirOwnQueueFinishes) {
+    const Ref<Device> device = Device::Create({Backend::Cpu});
+    CommandQueue& idle = device->GetQueue();
+    CommandQueue& reader = device->CreateQueue();
+    idle.Fill(device->CreateBuffer({4})->All(), 0);
+    const uint64_t held = device->MemoryUsage().allocatedBytes;
+
+    reader.Fill(device->CreateBuffer({kStagedBytes})->All(), 1);
+    reader.WaitIdle();
+    EXPECT_EQ(device->MemoryUsage().allocatedBytes, held);
+
+    idle.WaitIdle();
+    EXPECT_EQ(device->MemoryUsage().allocatedBytes, 0u);
+}
+
+TEST(Queue, ReusesReadbackStagingForRepeatedReads) {
+    constexpr int kReads = 64;
+    const Ref<Device> device = Device::Create({Backend::Cpu});
+    CommandQueue& reader = device->CreateQueue();
+    const Ref<Buffer> buffer = device->CreateBuffer({4});
+    reader.ReadAsync(buffer->All()).Wait();
+    const uint64_t allocations = device->MemoryUsage().allocations;
+
+    for (int read = 0; read < kReads; ++read) {
+        reader.ReadAsync(buffer->All()).Wait();
+    }
+    EXPECT_EQ(device->MemoryUsage().allocations, allocations);
+}
+
 TEST(Queue, TracksSubmissions) {
     const Ref<Device> device = Device::Create({Backend::Cpu});
     CommandQueue& queue = device->GetQueue();
