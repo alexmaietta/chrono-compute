@@ -74,5 +74,15 @@ TEST(KernelCompilerCompile, DeterministicLevelsRejectFloatAtomicSums) {
     EXPECT_NE(message.find("float AtomicAdd sums in arrival order"), std::string::npos) << message;
 }
 
+TEST(KernelCompilerCompile, WarningsFailOnlyWhenTheyAreErrors) {
+    Request request = DescribeRequest("narrowing.slang", {KernelTarget::Spirv});
+    CompileModule(request);
+    request.warningsAsErrors = true;
+
+    const std::string message = test::CatchError([&] { CompileModule(request); });
+
+    EXPECT_NE(message.find("error[E30081]"), std::string::npos) << message;
+}
+
 } // namespace
 } // namespace chrono_compute::device::kernel_compiler

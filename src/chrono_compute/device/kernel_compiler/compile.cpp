@@ -72,10 +72,8 @@ slang::CompilerOptionEntry IntOption(SlangOption option) {
     return entry;
 }
 
-std::vector<slang::CompilerOptionEntry> ListOptions(slang::IGlobalSession& global,
-                                                    const Request& request,
-                                                    const TargetProfile& profile,
-                                                    Determinism level) {
+std::vector<slang::CompilerOptionEntry>
+ListTargetOptions(slang::IGlobalSession& global, const TargetProfile& profile, Determinism level) {
     std::vector<slang::CompilerOptionEntry> options;
     for (const char* capability : profile.capabilities) {
         options.push_back(IntOption(
@@ -89,14 +87,19 @@ std::vector<slang::CompilerOptionEntry> ListOptions(slang::IGlobalSession& globa
             options.push_back(IntOption(option));
         }
     }
-    if (request.warningsAsErrors) {
-        slang::CompilerOptionEntry warnings;
-        warnings.name = slang::CompilerOptionName::WarningsAsErrors;
-        warnings.value.kind = slang::CompilerOptionValueKind::String;
-        warnings.value.stringValue0 = "all";
-        options.push_back(warnings);
-    }
     return options;
+}
+
+std::vector<slang::CompilerOptionEntry> ListSessionOptions(const Request& request) {
+    if (!request.warningsAsErrors) {
+        return {};
+    }
+
+    slang::CompilerOptionEntry warnings;
+    warnings.name = slang::CompilerOptionName::WarningsAsErrors;
+    warnings.value.kind = slang::CompilerOptionValueKind::String;
+    warnings.value.stringValue0 = "all";
+    return {warnings};
 }
 
 std::vector<slang::PreprocessorMacroDesc> ListMacros(const TargetProfile& profile,
@@ -122,7 +125,9 @@ ComPtr<slang::ISession> CreateSession(slang::IGlobalSession& global, const Reque
 
     const std::string determinism = std::to_string(uint32_t(level));
     const std::vector<slang::PreprocessorMacroDesc> macros = ListMacros(profile, determinism);
-    std::vector<slang::CompilerOptionEntry> options = ListOptions(global, request, profile, level);
+    std::vector<slang::CompilerOptionEntry> targetOptions =
+        ListTargetOptions(global, profile, level);
+    std::vector<slang::CompilerOptionEntry> sessionOptions = ListSessionOptions(request);
 
     slang::TargetDesc target;
     target.format = profile.format;
@@ -130,8 +135,8 @@ ComPtr<slang::ISession> CreateSession(slang::IGlobalSession& global, const Reque
     target.floatingPointMode = level == Determinism::CrossBackend
                                    ? SLANG_FLOATING_POINT_MODE_PRECISE
                                    : SLANG_FLOATING_POINT_MODE_DEFAULT;
-    target.compilerOptionEntries = options.data();
-    target.compilerOptionEntryCount = uint32_t(options.size());
+    target.compilerOptionEntries = targetOptions.data();
+    target.compilerOptionEntryCount = uint32_t(targetOptions.size());
 
     slang::SessionDesc description;
     description.targets = &target;
@@ -141,6 +146,8 @@ ComPtr<slang::ISession> CreateSession(slang::IGlobalSession& global, const Reque
     description.preprocessorMacroCount = SlangInt(macros.size());
     description.searchPaths = searchPathNames.data();
     description.searchPathCount = SlangInt(searchPathNames.size());
+    description.compilerOptionEntries = sessionOptions.data();
+    description.compilerOptionEntryCount = uint32_t(sessionOptions.size());
 
     ComPtr<slang::ISession> session;
     if (SLANG_FAILED(global.createSession(description, session.writeRef()))) {
