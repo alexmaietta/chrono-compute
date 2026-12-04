@@ -52,9 +52,9 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install nanobind, pytest and mypy
+      - name: Install nanobind, numpy, pytest and mypy
         if: matrix.python
-        run: python -m pip install "nanobind>=3.1,<4" "pytest>=8" "mypy>=1.18"
+        run: python -m pip install "nanobind>=3.1,<4" "numpy>=2.1" "pytest>=8" "mypy>=1.18"
 
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: ccache

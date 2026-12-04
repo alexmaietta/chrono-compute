@@ -23,6 +23,7 @@ void BindTensor(nb::module_& module) {
     BindTensorDType(module);
     BindTensorClass(module);
     BindTensorOperations(module);
+    BindTensorDLPack(module);
 }
 
 void BindTensorClass(nb::module_& module) {

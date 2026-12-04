@@ -2,12 +2,14 @@
 chrono_compute_library(
     tensor
     SOURCES
+        dlpack.cpp
         dtype.cpp
         geometry.cpp
         geometry.h
         operations.cpp
         tensor.cpp
     PUBLIC_HEADERS
+        dlpack.h
         dtype.h
         kernels/elements.h
         kernels/view.h
@@ -15,6 +17,7 @@ chrono_compute_library(
         tensor.h
     PUBLIC_DEPENDS
         device
+        dlpack
         fmt
         util
 )

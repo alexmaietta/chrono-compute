@@ -7,6 +7,7 @@
 #include "chrono_compute/device/runtime.h"
 #include "chrono_compute/profiler/frame.h"
 #include "chrono_compute/profiler/record.h"
+#include "chrono_compute/tensor/dlpack.h"
 #include "chrono_compute/tensor/operations.h"
 #include "chrono_compute/util/environment.h"
 #include "chrono_compute/util/error.h"
@@ -43,7 +44,8 @@ int main() {
 
     const tensor::Tensor batch = tensor::Zeros(tensor::DType::Float32, {2, 6, 4});
     const bool tensors =
-        batch.Slice(2, 0, 3).Reshape({2, 3, 2, 3}).Strides() == tensor::Axes{24, 8, 4, 1};
+        batch.Slice(2, 0, 3).Reshape({2, 3, 2, 3}).Strides() == tensor::Axes{24, 8, 4, 1} &&
+        tensor::FromDLPack(tensor::ToDLPack(batch)).Address() == batch.Address();
 
     const bool kernels =
         install::kernels::Twice.ParamBytes() == sizeof(install::kernels::TwiceParams) &&

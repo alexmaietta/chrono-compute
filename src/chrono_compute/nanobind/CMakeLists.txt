@@ -4,6 +4,7 @@ chrono_compute_library(
     PUBLIC_HEADERS
         axes.h
         casters.h
+        dlpack.h
     PUBLIC_DEPENDS
         util
         device

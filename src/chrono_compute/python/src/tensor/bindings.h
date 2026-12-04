@@ -7,6 +7,8 @@ namespace chrono_compute::python {
 
 namespace nb = nanobind;
 
+void BindTensorDLPack(nb::module_& module);
+
 void BindTensorDType(nb::module_& module);
 
 void BindTensorClass(nb::module_& module);
