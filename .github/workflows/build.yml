@@ -36,9 +36,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install Ninja, ccache and pkg-config
+        timeout-minutes: 10
         run: |
           case "$RUNNER_OS" in
-            Linux) sudo apt-get update && sudo apt-get install -y ninja-build ccache pkg-config ;;
+            Linux) sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update && sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install -y ninja-build ccache pkg-config ;;
             macOS) brew install ninja ccache ;;
             Windows) choco install ninja ccache --no-progress -y ;;
           esac
