@@ -80,13 +80,16 @@ TEST_F(Views, ConversionsRefuseWhatAViewCannotAddress) {
     const Tensor bytes = Upload(std::vector<uint8_t>(16), {16});
     const Tensor scalar = grid.Select(0, 0).Select(0, 0);
 
-    EXPECT_THROW(static_cast<FloatGrid>(grid), util::Error);
-    EXPECT_THROW(static_cast<IntegerRow>(grid), util::Error);
-    EXPECT_THROW(static_cast<PairRow>(grid.Slice(1, 0, 2)), util::Error);
-    EXPECT_THROW(static_cast<PairRow>(grid.Slice(1, 0, 2).Slice(1, 1, -1, -1)), util::Error);
-    EXPECT_THROW(static_cast<PairRow>(bytes.Slice(0, 1, 9).Reshape({1, 8})), util::Error);
-    EXPECT_THROW(static_cast<IntegerRow>(scalar.Broadcast({int64_t(1) << 32})), util::Error);
-    EXPECT_THROW(static_cast<ScalarView<1>>(grid), util::Error);
+    EXPECT_THROW(static_cast<void>(static_cast<FloatGrid>(grid)), util::Error);
+    EXPECT_THROW(static_cast<void>(static_cast<IntegerRow>(grid)), util::Error);
+    EXPECT_THROW(static_cast<void>(static_cast<PairRow>(grid.Slice(1, 0, 2))), util::Error);
+    EXPECT_THROW(static_cast<void>(static_cast<PairRow>(grid.Slice(1, 0, 2).Slice(1, 1, -1, -1))),
+                 util::Error);
+    EXPECT_THROW(static_cast<void>(static_cast<PairRow>(bytes.Slice(0, 1, 9).Reshape({1, 8}))),
+                 util::Error);
+    EXPECT_THROW(static_cast<void>(static_cast<IntegerRow>(scalar.Broadcast({int64_t(1) << 32}))),
+                 util::Error);
+    EXPECT_THROW(static_cast<void>(static_cast<ScalarView<1>>(grid)), util::Error);
 }
 
 TEST_F(Views, ScalarViewsConvertAnyDtypeThroughFloat) {
