@@ -59,7 +59,7 @@ struct Device::State {
     State(AdapterInfo info, const DeviceDesc& desc)
         : adapter(std::move(info)), features(adapter.features.Without(desc.withheld)),
           determinism(desc.determinism),
-          backend(backends::FindBackend(adapter.backend).createDevice(adapter)),
+          backend(backends::FindBackend(adapter.backend).createDevice(adapter, health)),
           allocator(*backend),
           kernels(*backend, backends::FindBackend(adapter.backend), desc.determinism),
           initializer(backend->CreateQueue(), features) {}
@@ -67,12 +67,13 @@ struct Device::State {
     AdapterInfo adapter;
     Features features;
     Determinism determinism;
+    DeviceHealth health;
     std::unique_ptr<backends::BackendDevice> backend;
     Allocator allocator;
     KernelCache kernels;
     TrafficCounters traffic;
     ResourceInitializer initializer;
-    DeviceServices services{allocator, kernels, traffic, initializer};
+    DeviceServices services{allocator, kernels, traffic, initializer, health};
     std::mutex mutex;
     std::map<QueueKind, std::vector<std::shared_ptr<CommandQueue>>> queues;
 };

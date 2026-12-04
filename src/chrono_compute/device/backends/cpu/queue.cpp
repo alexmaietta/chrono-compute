@@ -59,7 +59,7 @@ void Execute(const GraphCommand& graph) {
 
 } // namespace
 
-CpuQueue::CpuQueue() : m_worker([this] { Run(); }) {}
+CpuQueue::CpuQueue(DeviceHealth& health) : m_health(health), m_worker([this] { Run(); }) {}
 
 CpuQueue::~CpuQueue() {
     {
@@ -78,7 +78,7 @@ uint64_t CpuQueue::Submit(CommandList commands, std::vector<TimelinePoint> waits
     uint64_t value = 0;
     {
         const std::lock_guard<std::mutex> lock(m_mutex);
-        ThrowIfFailed();
+        m_health.ThrowIfLost();
         value = ++m_submitted;
         m_pending.push_back({value, std::move(commands), std::move(waits)});
     }
@@ -87,7 +87,7 @@ uint64_t CpuQueue::Submit(CommandList commands, std::vector<TimelinePoint> waits
 }
 
 uint64_t CpuQueue::Completed() const {
-    ThrowIfFailed();
+    m_health.ThrowIfLost();
     return m_completed.load(std::memory_order_acquire);
 }
 
@@ -138,8 +138,7 @@ void CpuQueue::RunFront(std::unique_lock<std::mutex>& lock) {
     lock.lock();
     m_executing = false;
     if (failure) {
-        m_failure = std::move(*failure);
-        m_failed.store(true, std::memory_order_release);
+        m_health.Lose(std::move(*failure));
         m_pending.clear();
     } else {
         m_completed.store(value, std::memory_order_release);
@@ -153,12 +152,6 @@ void CpuQueue::RunSubmission(Submission& submission) {
     }
     for (Command& command : submission.commands) {
         std::visit([](auto& recorded) { Execute(recorded); }, command);
-    }
-}
-
-void CpuQueue::ThrowIfFailed() const {
-    if (m_failed.load(std::memory_order_acquire)) {
-        throw util::DeviceLostError(m_failure);
     }
 }
 

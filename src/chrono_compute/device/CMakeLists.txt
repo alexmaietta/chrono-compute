@@ -46,6 +46,8 @@ chrono_compute_library(
         memory/resource.h
         ref.cpp
         runtime.cpp
+        sync/device_health.cpp
+        sync/device_health.h
     PUBLIC_HEADERS
         adapter.h
         device.h

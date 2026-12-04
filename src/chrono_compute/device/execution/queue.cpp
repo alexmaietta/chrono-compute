@@ -27,6 +27,11 @@ struct CommandQueue::State {
         : services(deviceServices), arena(device, deviceServices.allocator),
           sink(std::move(submissionSink)) {}
 
+    std::unique_lock<std::mutex> LockToRecord() {
+        services.health.ThrowIfLost();
+        return std::unique_lock<std::mutex>(mutex);
+    }
+
     uint64_t Pending() const {
         return open.Empty() ? sink->Submitted() : sink->Submitted() + 1;
     }
@@ -87,7 +92,7 @@ Operation CommandQueue::Copy(const BufferRange& destination, const BufferRange& 
         throw util::Error("Copy source and destination overlap");
     }
 
-    const std::lock_guard<std::mutex> lock(m_state->mutex);
+    const std::unique_lock<std::mutex> lock = m_state->LockToRecord();
     if (bytes > 0) {
         m_state->open.RecordCopy(destination, source);
         m_state->services.traffic.copiedBytes += bytes;
@@ -103,7 +108,7 @@ Operation CommandQueue::Fill(const BufferRange& destination, uint32_t value) {
         throw util::Error(fmt::format("Fill needs a range aligned to {} bytes", sizeof(value)));
     }
 
-    const std::lock_guard<std::mutex> lock(m_state->mutex);
+    const std::unique_lock<std::mutex> lock = m_state->LockToRecord();
     if (bytes > 0) {
         m_state->open.RecordFill(destination, value);
     }
@@ -111,7 +116,7 @@ Operation CommandQueue::Fill(const BufferRange& destination, uint32_t value) {
 }
 
 BufferRange CommandQueue::Upload(util::Span<const std::byte> bytes) {
-    const std::lock_guard<std::mutex> lock(m_state->mutex);
+    const std::unique_lock<std::mutex> lock = m_state->LockToRecord();
     const BufferRange staged = m_state->arena.Take(bytes.size(), MemoryType::Upload);
     std::copy(bytes.begin(), bytes.end(), staged.HostView().begin());
     m_state->services.traffic.uploadedBytes += bytes.size();
@@ -119,7 +124,7 @@ BufferRange CommandQueue::Upload(util::Span<const std::byte> bytes) {
 }
 
 BufferRange CommandQueue::Scratch(uint64_t bytes) {
-    const std::lock_guard<std::mutex> lock(m_state->mutex);
+    const std::unique_lock<std::mutex> lock = m_state->LockToRecord();
     return m_state->arena.Take(bytes, MemoryType::Device);
 }
 
@@ -135,7 +140,7 @@ Download CommandQueue::ReadAsync(util::Span<const BufferRange> sources) {
         total += source.Bytes();
     }
 
-    const std::lock_guard<std::mutex> lock(m_state->mutex);
+    const std::unique_lock<std::mutex> lock = m_state->LockToRecord();
     const BufferRange staged = m_state->arena.Take(total, MemoryType::Readback);
     uint64_t offset = 0;
     for (const BufferRange& source : sources) {
@@ -166,7 +171,7 @@ Operation CommandQueue::ReadAsync(const BufferRange& source, util::Span<std::byt
         return Copy(m_device.Borrow(destination, {}, "readback")->All(), source);
     }
 
-    const std::lock_guard<std::mutex> lock(m_state->mutex);
+    const std::unique_lock<std::mutex> lock = m_state->LockToRecord();
     const BufferRange staged = m_state->arena.Take(destination.size(), MemoryType::Readback);
     m_state->open.RecordCopy(staged, source);
     m_state->services.traffic.downloadedBytes += destination.size();
@@ -195,7 +200,7 @@ Operation CommandQueue::Launch(const EntryPointInfo& entry, const Extent& extent
     LaunchCommand launch{
         m_state->services.kernels.Load(entry), groups, {params.begin(), params.end()}};
 
-    const std::lock_guard<std::mutex> lock(m_state->mutex);
+    const std::unique_lock<std::mutex> lock = m_state->LockToRecord();
     m_state->open.Record(std::move(launch), accesses);
     for (const PointerUse& use : uses) {
         m_state->open.Retain(use.allocation);
@@ -210,7 +215,7 @@ Operation CommandQueue::Launch(const Graph& graph) {
     }
 
     const std::shared_ptr<const CapturedGraph> captured = graph.Share();
-    const std::lock_guard<std::mutex> lock(m_state->mutex);
+    const std::unique_lock<std::mutex> lock = m_state->LockToRecord();
     m_state->open.RecordGraph(captured);
     return Operation(shared_from_this(), m_state->Pending());
 }
@@ -237,7 +242,7 @@ void CommandQueue::Follow(const Operation& operation) {
     }
 
     const backends::TimelinePoint point = other.FlushThrough(operation.Value());
-    const std::lock_guard<std::mutex> lock(m_state->mutex);
+    const std::unique_lock<std::mutex> lock = m_state->LockToRecord();
     m_state->open.Follow(point);
 }
 

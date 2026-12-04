@@ -39,15 +39,22 @@ std::string CatchLoss(const std::function<void()>& run) {
     return "nothing was lost";
 }
 
-TEST(Failure, FailedLaunchLosesItsQueueForGood) {
+TEST(Failure, FailedLaunchLosesItsDeviceForGood) {
     const Ref<Device> device = CreateDevice();
     CommandQueue& queue = device->GetQueue();
+    CommandQueue& other = device->CreateQueue();
+    const Ref<Buffer> buffer = device->CreateBuffer({4});
     const Operation launched = queue.Launch(kExplode, Threads(kGroupThreads));
 
     EXPECT_EQ(CatchLoss([&] { launched.Wait(); }), kFailure);
     EXPECT_EQ(CatchLoss([&] { launched.Ready(); }), kFailure);
-    queue.Fill(device->CreateBuffer({4})->All(), 0);
-    EXPECT_EQ(CatchLoss([&] { queue.Flush(); }), kFailure);
+    EXPECT_EQ(CatchLoss([&] { queue.Fill(buffer->All(), 0); }), kFailure);
+    EXPECT_EQ(CatchLoss([&] { other.Fill(buffer->All(), 0); }), kFailure);
+    EXPECT_EQ(CatchLoss([&] {
+                  other.Capture([&](CommandQueue& recorder) { recorder.Fill(buffer->All(), 0); });
+              }),
+              kFailure);
+    EXPECT_EQ(CatchLoss([&] { other.WaitIdle(); }), kFailure);
 }
 
 TEST(Failure, FailuresOnPoolThreadsReachTheWaiter) {
@@ -61,11 +68,14 @@ TEST(Failure, FailuresOnPoolThreadsReachTheWaiter) {
 TEST(Failure, QueuesFollowingAFailedQueueFailWithItsCause) {
     const Ref<Device> device = CreateDevice();
     CommandQueue& following = device->CreateQueue();
+    const Ref<Buffer> buffer = device->CreateBuffer({4});
     following.Follow(device->GetQueue().Launch(kExplode, Threads(kGroupThreads)));
 
-    following.Fill(device->CreateBuffer({4})->All(), 0);
-
-    EXPECT_EQ(CatchLoss([&] { following.WaitIdle(); }), kFailure);
+    EXPECT_EQ(CatchLoss([&] {
+                  following.Fill(buffer->All(), 0);
+                  following.WaitIdle();
+              }),
+              kFailure);
 }
 
 } // namespace

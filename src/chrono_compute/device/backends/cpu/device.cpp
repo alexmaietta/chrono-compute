@@ -106,6 +106,8 @@ class BorrowedAllocation final : public HostAllocation {
 
 class CpuDevice final : public BackendDevice {
   public:
+    explicit CpuDevice(DeviceHealth& health) : m_health(health) {}
+
     std::shared_ptr<const Allocation> Allocate(uint64_t bytes, MemoryType memory) override {
         if (bytes >= kMappedBytes) {
             return std::make_shared<MappedAllocation>(bytes, memory);
@@ -119,13 +121,16 @@ class CpuDevice final : public BackendDevice {
     }
 
     std::unique_ptr<BackendQueue> CreateQueue() override {
-        return std::make_unique<CpuQueue>();
+        return std::make_unique<CpuQueue>(m_health);
     }
 
     std::shared_ptr<const BackendKernel> LoadKernel(const EmbeddedCode& code,
                                                     const EntryPointInfo& entry) override {
         return std::make_shared<CpuKernel>(code.host, entry.GroupSize());
     }
+
+  private:
+    DeviceHealth& m_health;
 };
 
 uint64_t ReadSystemMemory() {
@@ -161,8 +166,8 @@ std::vector<AdapterInfo> ListAdapters() {
     return {adapter};
 }
 
-std::unique_ptr<BackendDevice> CreateDevice(const AdapterInfo&) {
-    return std::make_unique<CpuDevice>();
+std::unique_ptr<BackendDevice> CreateDevice(const AdapterInfo&, DeviceHealth& health) {
+    return std::make_unique<CpuDevice>(health);
 }
 
 } // namespace chrono_compute::device::backends::cpu
