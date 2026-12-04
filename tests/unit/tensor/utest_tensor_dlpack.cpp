@@ -191,6 +191,7 @@ TEST_F(DLPack, CopyPoliciesCopyOnlyWhenAllowed) {
         Produce({m_values.data(), kFloat32, {3}, {2}, 0, DLPACK_FLAG_BITMASK_READ_ONLY}), ifNeeded);
     const Tensor misaligned = FromDLPack(Produce({bytes.data(), kFloat32, {1}, {1}, 1}), ifNeeded);
     const Tensor copied = FromDLPack(Produce({m_values.data(), kInt32, {2}, {1}}), always);
+    m_values[0] = -1.0f;
 
     EXPECT_NE(readOnly.Address(), AddressOf(m_values.data()));
     EXPECT_EQ(Read<float>(readOnly), (std::vector<float>{1.0f, 3.0f, 5.0f}));

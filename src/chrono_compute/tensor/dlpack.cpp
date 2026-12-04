@@ -157,14 +157,15 @@ Tensor CopyImport(device::Device& device, const device::BufferRange& memory, DTy
     const int64_t elementBytes = int64_t(DTypeBytes(type));
     const Tensor copy = Zeros(device, type, layout.shape);
     if (memory.Address() % uint64_t(elementBytes) == 0) {
-        Copy(copy, Tensor(memory, type, layout));
+        Copy(copy, Tensor(memory, type, layout)).Wait();
         return copy;
     }
 
     Axes byteShape = layout.shape;
     byteShape.push_back(elementBytes);
     Copy(Tensor(copy.Storage(), DType::UInt8, byteShape),
-         Tensor(memory, DType::UInt8, SplitIntoBytes(layout, elementBytes)));
+         Tensor(memory, DType::UInt8, SplitIntoBytes(layout, elementBytes)))
+        .Wait();
     return copy;
 }
 
