@@ -33,7 +33,7 @@ TEST(Runtime, ScopedQueueRoutesWork) {
     CommandQueue& side = device->CreateQueue();
     {
         const ScopedQueue routed(side);
-        EXPECT_EQ(Mark().queue, &side);
+        EXPECT_EQ(&Mark().Queue(), &side);
     }
     EXPECT_EQ(&CurrentQueue(), &device->GetQueue());
 }
@@ -54,7 +54,7 @@ TEST(Runtime, FreeFunctionsRunOnTheBuffersDevice) {
     const Ref<Device> other = Device::Create({Backend::Cpu});
     const Ref<Buffer> buffer = other->CreateBuffer({4});
 
-    EXPECT_EQ(Fill(buffer->All(), 7).queue, &other->GetQueue());
+    EXPECT_EQ(&Fill(buffer->All(), 7).Queue(), &other->GetQueue());
     EXPECT_EQ(Read<uint32_t>(buffer->All()), std::vector<uint32_t>{7});
 }
 

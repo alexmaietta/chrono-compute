@@ -4,11 +4,13 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <memory>
 #include <string>
 #include <type_traits>
 #include <vector>
 
 #include "chrono_compute/device/memory/buffer.h"
+#include "chrono_compute/device/ref.h"
 #include "chrono_compute/device_export.h"
 #include "chrono_compute/util/error.h"
 #include "chrono_compute/util/span.h"
@@ -18,19 +20,33 @@ namespace chrono_compute::device {
 enum class QueueKind : uint32_t { Compute, Copy };
 
 class CommandQueue;
+class Device;
 
-struct CHRONO_COMPUTE_DEVICE_API Operation {
-    CommandQueue* queue = nullptr;
-    uint64_t value = 0;
+class CHRONO_COMPUTE_DEVICE_API Operation {
+  public:
+    Operation(const Operation& other);
+    Operation(Operation&& other) noexcept;
+    Operation& operator=(const Operation& other);
+    Operation& operator=(Operation&& other) noexcept;
+    ~Operation();
 
+    CommandQueue& Queue() const;
+    uint64_t Value() const;
     bool Ready() const;
     void Wait() const;
+
+  private:
+    friend class CommandQueue;
+
+    Operation(std::shared_ptr<CommandQueue> queue, uint64_t value);
+
+    Ref<Device> m_device;
+    std::shared_ptr<CommandQueue> m_queue;
+    uint64_t m_value;
 };
 
 class CHRONO_COMPUTE_DEVICE_API Download : public Operation {
   public:
-    Download(Operation operation, BufferRange staging);
-
     util::Span<const std::byte> Bytes() const&;
     util::Span<const std::byte> Bytes() const&& = delete;
 
@@ -48,6 +64,10 @@ class CHRONO_COMPUTE_DEVICE_API Download : public Operation {
     }
 
   private:
+    friend class CommandQueue;
+
+    Download(Operation operation, BufferRange staging);
+
     BufferRange m_staging;
 };
 

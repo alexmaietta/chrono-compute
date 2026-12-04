@@ -10,7 +10,8 @@ namespace chrono_compute::device {
 
 ResourceInitializer::ResourceInitializer(std::unique_ptr<backends::BackendQueue> backend,
                                          const Features& features)
-    : m_hostAddressable(features.Has(Feature::HostMemoryAccess)), m_sink(std::move(backend)) {}
+    : m_hostAddressable(features.Has(Feature::HostMemoryAccess)), m_backend(std::move(backend)),
+      m_timeline(m_backend->Timeline()) {}
 
 void ResourceInitializer::Zero(const std::shared_ptr<const Allocation>& allocation) {
     if (allocation->zeroed || allocation->bytes == 0) {
@@ -28,21 +29,21 @@ void ResourceInitializer::Zero(const std::shared_ptr<const Allocation>& allocati
     }
 }
 
-void ResourceInitializer::Precede(Recording& recording) {
+void ResourceInitializer::Precede(RecordedWork& work) {
     const std::lock_guard<std::mutex> lock(m_mutex);
     if (!m_uncleared.empty()) {
         SubmitClears();
     }
 
-    const uint64_t cleared = m_sink.Submitted();
-    if (m_sink.Completed() < cleared) {
-        recording.Follow({m_sink.Timeline(), cleared});
+    const uint64_t cleared = m_log.Submitted();
+    if (m_timeline.Completed() < cleared) {
+        work.waits.push_back({m_timeline, cleared});
     }
 }
 
 void ResourceInitializer::Retire() {
     const std::lock_guard<std::mutex> lock(m_mutex);
-    m_sink.Retire(m_sink.Completed());
+    m_log.Retire(m_timeline.Completed());
 }
 
 void ResourceInitializer::SubmitClears() {
@@ -58,9 +59,13 @@ void ResourceInitializer::SubmitClears() {
         clears.Retain(allocation);
     }
 
-    if (!clears.Empty()) {
-        m_sink.Submit(clears.Finish());
+    if (clears.Empty()) {
+        return;
     }
+
+    RecordedWork work = clears.Finish();
+    const uint64_t value = m_backend->Submit(std::move(work.commands), {});
+    m_log.Add(value, std::move(work.retained), {});
 }
 
 } // namespace chrono_compute::device

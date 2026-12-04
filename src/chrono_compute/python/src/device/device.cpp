@@ -6,6 +6,7 @@
 #include <utility>
 
 #include <nanobind/stl/optional.h>
+#include <nanobind/stl/shared_ptr.h>
 #include <nanobind/stl/string.h>
 #include <nanobind/stl/string_view.h>
 #include <nanobind/stl/vector.h>
@@ -26,6 +27,7 @@ void BindDeviceClass(nb::module_& module);
 
 void BindDevice(nb::module_& module) {
     BindDeviceEntryPoint(module);
+    BindDeviceGraph(module);
     BindDeviceAdapter(module);
     BindDeviceBuffer(module);
     BindDeviceLaunch(module);
@@ -86,10 +88,18 @@ void BindDeviceClass(nb::module_& module) {
         .def("borrow", &BorrowPythonMemory, "memory"_a, "label"_a = "",
              nb::sig(
                  "def borrow(self, memory: typing_extensions.Buffer, label: str = '') -> Buffer"))
-        .def("get_queue", &Device::GetQueue, "kind"_a = device::QueueKind::Compute,
-             nb::rv_policy::reference_internal)
-        .def("create_queue", &Device::CreateQueue, "kind"_a = device::QueueKind::Compute,
-             nb::rv_policy::reference_internal)
+        .def(
+            "get_queue",
+            [](Device& device, device::QueueKind kind) {
+                return device.GetQueue(kind).shared_from_this();
+            },
+            "kind"_a = device::QueueKind::Compute, nb::keep_alive<0, 1>())
+        .def(
+            "create_queue",
+            [](Device& device, device::QueueKind kind) {
+                return device.CreateQueue(kind).shared_from_this();
+            },
+            "kind"_a = device::QueueKind::Compute, nb::keep_alive<0, 1>())
         .def("flush", &Device::Flush)
         .def("synchronize", &Device::Synchronize, nb::call_guard<nb::gil_scoped_release>())
         .def("memory_usage", &Device::MemoryUsage)

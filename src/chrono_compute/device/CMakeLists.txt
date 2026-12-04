@@ -20,21 +20,19 @@ chrono_compute_library(
         backends/registry.h
         device.cpp
         execution/commands.h
-        execution/hazards.cpp
-        execution/hazards.h
-        execution/kernel_cache.cpp
-        execution/kernel_cache.h
+        execution/graph.cpp
+        execution/kernels.cpp
+        execution/kernels.h
         execution/launch.cpp
         execution/operation.cpp
         execution/queue.cpp
-        execution/queue_sink.cpp
-        execution/queue_sink.h
         execution/recording.cpp
         execution/recording.h
         execution/resource_initializer.cpp
         execution/resource_initializer.h
         execution/services.h
-        execution/traffic.h
+        execution/sinks.cpp
+        execution/sinks.h
         execution/transient_arena.cpp
         execution/transient_arena.h
         memory/alignment.h
@@ -51,6 +49,7 @@ chrono_compute_library(
     PUBLIC_HEADERS
         adapter.h
         device.h
+        execution/graph.h
         execution/launch.h
         execution/operation.h
         execution/queue.h

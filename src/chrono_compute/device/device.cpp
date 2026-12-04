@@ -8,10 +8,9 @@
 #include <fmt/format.h>
 
 #include "chrono_compute/device/backends/registry.h"
-#include "chrono_compute/device/execution/kernel_cache.h"
 #include "chrono_compute/device/execution/resource_initializer.h"
 #include "chrono_compute/device/execution/services.h"
-#include "chrono_compute/device/execution/traffic.h"
+#include "chrono_compute/device/execution/sinks.h"
 #include "chrono_compute/device/memory/allocator.h"
 #include "chrono_compute/util/environment.h"
 #include "chrono_compute/util/error.h"
@@ -75,7 +74,7 @@ struct Device::State {
     ResourceInitializer initializer;
     DeviceServices services{allocator, kernels, traffic, initializer};
     std::mutex mutex;
-    std::map<QueueKind, std::vector<std::unique_ptr<CommandQueue>>> queues;
+    std::map<QueueKind, std::vector<std::shared_ptr<CommandQueue>>> queues;
 };
 
 std::vector<AdapterInfo> EnumerateAdapters(std::optional<Backend> backend) {
@@ -165,7 +164,7 @@ Ref<Buffer> Device::Borrow(util::Span<std::byte> memory, std::shared_ptr<void> k
 
 CommandQueue& Device::GetQueue(QueueKind kind) {
     const std::lock_guard<std::mutex> lock(m_state->mutex);
-    const std::vector<std::unique_ptr<CommandQueue>>& queues = m_state->queues[kind];
+    const std::vector<std::shared_ptr<CommandQueue>>& queues = m_state->queues[kind];
     return queues.empty() ? AddQueue(kind) : *queues.front();
 }
 
@@ -199,17 +198,19 @@ TrafficStats Device::Traffic() const {
 }
 
 CommandQueue& Device::AddQueue(QueueKind kind) {
-    std::vector<std::unique_ptr<CommandQueue>>& queues = m_state->queues[kind];
-    queues.push_back(std::make_unique<CommandQueue>(*this, kind, m_state->backend->CreateQueue(),
-                                                    m_state->services));
-    return *queues.back();
+    auto sink = std::make_unique<QueueSink>(m_state->backend->CreateQueue(), m_state->initializer,
+                                            m_state->traffic);
+    const std::shared_ptr<CommandQueue> queue(
+        new CommandQueue(*this, kind, std::move(sink), m_state->services));
+    m_state->queues[kind].push_back(queue);
+    return *queue;
 }
 
 std::vector<CommandQueue*> Device::ListQueues() const {
     const std::lock_guard<std::mutex> lock(m_state->mutex);
     std::vector<CommandQueue*> listed;
     for (const auto& kind : m_state->queues) {
-        for (const std::unique_ptr<CommandQueue>& queue : kind.second) {
+        for (const std::shared_ptr<CommandQueue>& queue : kind.second) {
             listed.push_back(queue.get());
         }
     }

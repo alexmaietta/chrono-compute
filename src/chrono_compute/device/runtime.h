@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "chrono_compute/device/device.h"
+#include "chrono_compute/device/execution/graph.h"
 #include "chrono_compute/device/execution/launch.h"
 #include "chrono_compute/device/execution/operation.h"
 #include "chrono_compute/device/execution/queue.h"
@@ -91,6 +92,10 @@ Operation Launch(const EntryPoint<P>& entry, const Extent& extent,
 inline Operation Launch(const EntryPoint<NoParams>& entry, const Extent& extent) {
     return Launch(entry, extent, NoParams{});
 }
+
+CHRONO_COMPUTE_DEVICE_API Operation Launch(const Graph& graph);
+
+CHRONO_COMPUTE_DEVICE_API Ref<Graph> Capture(const std::function<void()>& record);
 
 CHRONO_COMPUTE_DEVICE_API void Follow(const Operation& operation);
 

@@ -3,8 +3,10 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <memory>
 
+#include "chrono_compute/device/execution/graph.h"
 #include "chrono_compute/device/execution/launch.h"
 #include "chrono_compute/device/execution/operation.h"
 #include "chrono_compute/device/memory/buffer.h"
@@ -15,9 +17,9 @@
 namespace chrono_compute::device {
 
 struct DeviceServices;
+class SubmissionSink;
 
 namespace backends {
-class BackendQueue;
 struct TimelinePoint;
 } // namespace backends
 
@@ -28,10 +30,8 @@ struct TrafficStats {
     uint64_t barriers = 0;
 };
 
-class CHRONO_COMPUTE_DEVICE_API CommandQueue {
+class CHRONO_COMPUTE_DEVICE_API CommandQueue : public std::enable_shared_from_this<CommandQueue> {
   public:
-    CommandQueue(Device& device, QueueKind kind, std::unique_ptr<backends::BackendQueue> backend,
-                 const DeviceServices& services);
     CommandQueue(const CommandQueue&) = delete;
     CommandQueue& operator=(const CommandQueue&) = delete;
     ~CommandQueue();
@@ -61,6 +61,9 @@ class CHRONO_COMPUTE_DEVICE_API CommandQueue {
         return Launch(entry, extent, NoParams{});
     }
 
+    Operation Launch(const Graph& graph);
+    Ref<Graph> Capture(const std::function<void(CommandQueue&)>& record);
+
     void Follow(const Operation& operation);
     Operation Mark();
     Operation Flush();
@@ -70,7 +73,11 @@ class CHRONO_COMPUTE_DEVICE_API CommandQueue {
     uint64_t Completed();
 
   private:
+    friend class Device;
     struct State;
+
+    CommandQueue(Device& device, QueueKind kind, std::unique_ptr<SubmissionSink> sink,
+                 const DeviceServices& services);
 
     void RequireOwned(const BufferRange& range) const;
     backends::TimelinePoint FlushThrough(uint64_t value);

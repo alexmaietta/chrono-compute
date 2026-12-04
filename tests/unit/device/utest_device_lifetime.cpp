@@ -59,6 +59,13 @@ std::vector<QueueOperation> ListQueueOperations() {
          [](CommandQueue& queue, const BufferRange& target) {
              queue.Launch(AddScalar, Threads(kFloats), {target, kFloats, 1.0f});
          }},
+        {"LaunchGraph",
+         [](CommandQueue& queue, const BufferRange& target) {
+             const Ref<Graph> graph = queue.Capture([&target](CommandQueue& recorder) {
+                 recorder.Launch(AddScalar, Threads(kFloats), {target, kFloats, 1.0f});
+             });
+             queue.Launch(*graph);
+         }},
     };
 }
 

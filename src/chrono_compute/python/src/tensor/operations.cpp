@@ -55,10 +55,8 @@ device::Operation FillOnItsQueue(const Tensor& destination, T value) {
 }
 
 template <auto FillValue, class T> void BindFillValue(nb::module_& module) {
-    module.def("fill", FillValue, "queue"_a, "destination"_a, "value"_a,
-               nb::call_policy<KeepQueueAlive>());
-    module.def("fill", &FillOnItsQueue<FillValue, T>, "destination"_a, "value"_a,
-               nb::call_policy<KeepQueueAlive>());
+    module.def("fill", FillValue, "queue"_a, "destination"_a, "value"_a);
+    module.def("fill", &FillOnItsQueue<FillValue, T>, "destination"_a, "value"_a);
 }
 
 nb::bytes ReadBytes(const Tensor& source) {
@@ -123,39 +121,34 @@ void BindTensorOperations(nb::module_& module) {
                nb::sig("def borrow(dtype: DType, memory: typing_extensions.Buffer, layout: Layout) "
                        "-> Tensor"));
 
-    const auto keepQueue = nb::call_policy<KeepQueueAlive>();
-
     module.def("write", static_cast<QueuedBytes>(&tensor::Write), "queue"_a, "destination"_a,
-               "data"_a, keepQueue);
-    module.def("write", static_cast<CurrentBytes>(&tensor::Write), "destination"_a, "data"_a,
-               keepQueue);
+               "data"_a);
+    module.def("write", static_cast<CurrentBytes>(&tensor::Write), "destination"_a, "data"_a);
     module.def("read_async", nb::overload_cast<CommandQueue&, const Tensor&>(&tensor::ReadAsync),
-               "queue"_a, "source"_a, keepQueue);
-    module.def("read_async", nb::overload_cast<const Tensor&>(&tensor::ReadAsync), "source"_a,
-               keepQueue);
+               "queue"_a, "source"_a);
+    module.def("read_async", nb::overload_cast<const Tensor&>(&tensor::ReadAsync), "source"_a);
     module.def("read_async",
                nb::overload_cast<CommandQueue&, const Tensor&, Memory>(&tensor::ReadAsync),
-               "queue"_a, "source"_a, "destination"_a, keepQueue, nb::keep_alive<0, 3>());
+               "queue"_a, "source"_a, "destination"_a, nb::keep_alive<0, 3>());
     module.def("read_async", nb::overload_cast<const Tensor&, Memory>(&tensor::ReadAsync),
-               "source"_a, "destination"_a, keepQueue, nb::keep_alive<0, 2>());
+               "source"_a, "destination"_a, nb::keep_alive<0, 2>());
     module.def("read", &ReadBytes, "source"_a);
     module.def("copy",
                nb::overload_cast<CommandQueue&, const Tensor&, const Tensor&>(&tensor::Copy),
-               "queue"_a, "destination"_a, "source"_a, keepQueue);
+               "queue"_a, "destination"_a, "source"_a);
     module.def("copy", nb::overload_cast<const Tensor&, const Tensor&>(&tensor::Copy),
-               "destination"_a, "source"_a, keepQueue);
+               "destination"_a, "source"_a);
     module.def("fill", static_cast<QueuedBytes>(&tensor::Fill), "queue"_a, "destination"_a,
-               "element"_a, keepQueue);
-    module.def("fill", static_cast<CurrentBytes>(&tensor::Fill), "destination"_a, "element"_a,
-               keepQueue);
+               "element"_a);
+    module.def("fill", static_cast<CurrentBytes>(&tensor::Fill), "destination"_a, "element"_a);
     BindFillValue<&FillElement<bool>, bool>(module);
     BindFillValue<&FillInteger, const nb::int_&>(module);
     BindFillValue<&FillElement<double>, double>(module);
     module.def("convert",
                nb::overload_cast<CommandQueue&, const Tensor&, const Tensor&>(&tensor::Convert),
-               "queue"_a, "destination"_a, "source"_a, keepQueue);
+               "queue"_a, "destination"_a, "source"_a);
     module.def("convert", nb::overload_cast<const Tensor&, const Tensor&>(&tensor::Convert),
-               "destination"_a, "source"_a, keepQueue);
+               "destination"_a, "source"_a);
     module.def("as_type",
                nb::overload_cast<CommandQueue&, const Tensor&, tensor::DType>(&tensor::AsType),
                "queue"_a, "source"_a, "dtype"_a);

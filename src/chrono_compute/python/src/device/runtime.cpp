@@ -87,19 +87,16 @@ void BindDeviceRuntime(nb::module_& module) {
         },
         "memory"_a, "label"_a = "",
         nb::sig("def borrow(memory: typing_extensions.Buffer, label: str = '') -> Buffer"));
-    module.def("write", &device::Write, "destination"_a, "bytes"_a,
-               nb::call_policy<KeepQueueAlive>());
-    module.def("copy", &device::Copy, "destination"_a, "source"_a,
-               nb::call_policy<KeepQueueAlive>());
-    module.def("fill", &device::Fill, "destination"_a, "value"_a,
-               nb::call_policy<KeepQueueAlive>());
+    module.def("write", &device::Write, "destination"_a, "bytes"_a);
+    module.def("copy", &device::Copy, "destination"_a, "source"_a);
+    module.def("fill", &device::Fill, "destination"_a, "value"_a);
     module.def("upload", &device::Upload, "bytes"_a);
     module.def("read_async", nb::overload_cast<const device::BufferRange&>(&device::ReadAsync),
-               "source"_a, nb::call_policy<KeepQueueAlive>());
+               "source"_a);
     module.def(
         "read_async",
         nb::overload_cast<const device::BufferRange&, util::Span<std::byte>>(&device::ReadAsync),
-        "source"_a, "destination"_a, nb::call_policy<KeepQueueAlive>(), nb::keep_alive<0, 2>());
+        "source"_a, "destination"_a, nb::keep_alive<0, 2>());
     module.def(
         "read",
         [](const device::BufferRange& source) {
@@ -112,10 +109,16 @@ void BindDeviceRuntime(nb::module_& module) {
         "launch",
         [](const device::EntryPointInfo& entry, const device::Extent& extent,
            util::Span<const std::byte> params) { return device::Launch(entry, extent, params); },
-        "entry"_a, "extent"_a, "params"_a = nb::bytes("", 0), nb::call_policy<KeepQueueAlive>());
+        "entry"_a, "extent"_a, "params"_a = nb::bytes("", 0));
+    module.def(
+        "launch", [](const device::Graph& graph) { return device::Launch(graph); }, "graph"_a);
+    module.def(
+        "capture",
+        [](const nb::callable& record) { return device::Capture([&record] { record(); }); },
+        "record"_a, nb::sig("def capture(record: collections.abc.Callable[[], object]) -> Graph"));
     module.def("follow", &device::Follow, "operation"_a);
-    module.def("mark", &device::Mark, nb::call_policy<KeepQueueAlive>());
-    module.def("flush", &device::Flush, nb::call_policy<KeepQueueAlive>());
+    module.def("mark", &device::Mark);
+    module.def("flush", &device::Flush);
     module.def("synchronize", &device::Synchronize, nb::call_guard<nb::gil_scoped_release>());
 }
 

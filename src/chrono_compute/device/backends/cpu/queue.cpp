@@ -40,6 +40,23 @@ void Execute(LaunchCommand& launch) {
 
 void Execute(const BarrierCommand&) {}
 
+void Execute(const GraphCommand& graph);
+
+void Replay(const LaunchCommand& launch) {
+    LaunchCommand replayed = launch;
+    Execute(replayed);
+}
+
+template <class C> void Replay(const C& command) {
+    Execute(command);
+}
+
+void Execute(const GraphCommand& graph) {
+    for (const Command& command : graph.graph.get().commands) {
+        std::visit([](const auto& recorded) { Replay(recorded); }, command);
+    }
+}
+
 } // namespace
 
 CpuQueue::CpuQueue() : m_worker([this] { Run(); }) {}

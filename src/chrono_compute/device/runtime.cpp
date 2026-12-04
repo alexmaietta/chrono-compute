@@ -109,6 +109,17 @@ void Follow(const Operation& operation) {
     CurrentQueue().Follow(operation);
 }
 
+Operation Launch(const Graph& graph) {
+    return CurrentQueue().Launch(graph);
+}
+
+Ref<Graph> Capture(const std::function<void()>& record) {
+    return CurrentQueue().Capture([&record](CommandQueue& recorder) {
+        const ScopedQueue scope(recorder);
+        record();
+    });
+}
+
 Operation Mark() {
     return CurrentQueue().Mark();
 }

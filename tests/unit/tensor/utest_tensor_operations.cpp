@@ -210,7 +210,7 @@ TEST_F(Operations, FreeFunctionsRunOnTheTensorsDevice) {
     const device::Ref<device::Device> other = device::Device::Create({device::Backend::Cpu});
     const Tensor elsewhere = Zeros(*other, DType::Int32, {3});
 
-    EXPECT_EQ(Write(elsewhere, std::vector<int32_t>{4, 5, 6}).queue, &other->GetQueue());
+    EXPECT_EQ(&Write(elsewhere, std::vector<int32_t>{4, 5, 6}).Queue(), &other->GetQueue());
     EXPECT_EQ(Read<int32_t>(elsewhere), (std::vector<int32_t>{4, 5, 6}));
 }
 

@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 #include "chrono_compute/device/execution/transient_arena.h"
 
-#include <atomic>
-
 #include "chrono_compute/device/device.h"
 #include "chrono_compute/device/memory/alignment.h"
 #include "chrono_compute/device/memory/block_pool.h"
@@ -12,12 +10,6 @@ namespace {
 
 constexpr uint64_t kChunkBytes = kPooledBytesLimit;
 constexpr size_t kReservedChunks = 2;
-
-bool IsReleased(const std::shared_ptr<const Allocation>& allocation) {
-    const bool released = allocation.use_count() == 1;
-    std::atomic_thread_fence(std::memory_order_acquire);
-    return released;
-}
 
 } // namespace
 
@@ -50,7 +42,7 @@ BufferRange TransientArena::Take(uint64_t bytes, MemoryType memory) {
 void TransientArena::Recycle(std::vector<Chunk>& chunks) {
     size_t released = 0;
     for (size_t index = 0; index < chunks.size();) {
-        if (!IsReleased(chunks[index].allocation)) {
+        if (!IsSoleOwner(chunks[index].allocation)) {
             ++index;
             continue;
         }

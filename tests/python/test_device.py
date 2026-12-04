@@ -109,6 +109,36 @@ def test_queue_fills_and_copies_ranges() -> None:
     assert gpu.traffic().copied_bytes == 2 * WORD
 
 
+def test_queue_captures_work_that_runs_on_each_launch() -> None:
+    gpu = create_cpu_device()
+    queue = gpu.get_queue()
+    target = gpu.create_buffer(device.BufferDesc(WORD))
+
+    graph = queue.capture(lambda recorder: recorder.fill(target.all(), 0x07070707))
+    assert bytes(queue.read_async(target.all()).bytes()) == bytes(WORD)
+
+    queue.launch(graph)
+    assert bytes(queue.read_async(target.all()).bytes()) == b"\x07" * WORD
+    assert graph.get_device() is gpu
+
+
+def test_runtime_captures_work_on_the_current_queue() -> None:
+    with device.ScopedDevice(create_cpu_device()):
+        target = device.create_buffer(bytes(WORD))
+        graph = device.capture(lambda: device.fill(target.all(), 0x03030303))
+
+        device.launch(graph)
+        assert device.read(target.all()) == b"\x03" * WORD
+
+
+def test_captures_refuse_reads() -> None:
+    gpu = create_cpu_device()
+    target = gpu.create_buffer(device.BufferDesc(WORD))
+
+    with pytest.raises(util.UnsupportedError):
+        gpu.get_queue().capture(lambda recorder: recorder.read_async(target.all()))
+
+
 def test_queue_reads_ranges_into_one_download() -> None:
     gpu = create_cpu_device()
     queue = gpu.get_queue()
@@ -199,7 +229,6 @@ def test_operations_keep_their_device_alive() -> None:
     operation.wait()
 
     assert operation.ready()
-    assert operation.queue is not None
     assert operation.queue.completed() >= operation.value
 
 
@@ -281,7 +310,7 @@ def test_runtime_operations_keep_their_queue_alive() -> None:
 
     operation.wait()
 
-    assert operation.queue is not None
+    assert operation.queue.completed() >= operation.value
 
 
 def test_groups_cover_the_threads() -> None:

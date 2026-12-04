@@ -212,15 +212,15 @@ TEST(Queue, ReusesReadbackStagingForRepeatedReads) {
 TEST(Queue, TracksSubmissions) {
     const Ref<Device> device = Device::Create({Backend::Cpu});
     CommandQueue& queue = device->GetQueue();
-    EXPECT_EQ(queue.Mark().value, 0u);
+    EXPECT_EQ(queue.Mark().Value(), 0u);
     EXPECT_TRUE(queue.Mark().Ready());
 
     const Operation fill = queue.Fill(device->CreateBuffer({4})->All(), 1);
-    EXPECT_EQ(fill.value, 1u);
+    EXPECT_EQ(fill.Value(), 1u);
     EXPECT_EQ(queue.Submitted(), 0u);
 
-    EXPECT_EQ(queue.Flush().value, 1u);
-    EXPECT_EQ(queue.Flush().value, 1u);
+    EXPECT_EQ(queue.Flush().Value(), 1u);
+    EXPECT_EQ(queue.Flush().Value(), 1u);
     fill.Wait();
     EXPECT_TRUE(fill.Ready());
     EXPECT_EQ(queue.Completed(), 1u);
@@ -241,14 +241,6 @@ TEST(Queue, FollowsWorkOnAnotherQueue) {
     reader.Follow(written);
     EXPECT_EQ(writer.Submitted(), 1u);
     EXPECT_EQ(reader.ReadAsync(buffer->All()).Values<uint32_t>(), (std::vector<uint32_t>{3}));
-}
-
-TEST(Queue, RefusesToFollowUnrecordedWork) {
-    const Ref<Device> device = Device::Create({Backend::Cpu});
-    CommandQueue& leader = device->GetQueue();
-    CommandQueue& follower = device->CreateQueue();
-
-    EXPECT_THROW(follower.Follow(Operation{&leader, leader.Submitted() + 1}), util::Error);
 }
 
 TEST(Queue, FollowsOnlyItsOwnDevice) {

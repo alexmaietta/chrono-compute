@@ -70,6 +70,24 @@ def test_runtime_launches_on_the_current_queue() -> None:
         assert struct.unpack("<f", device.read(values.all())) == (2.0,)
 
 
+def test_graph_updates_change_kernel_params() -> None:
+    gpu = create_cpu_device()
+    queue = gpu.get_queue()
+    values = gpu.create_buffer(device.BufferDesc(4))
+    graph = queue.capture(
+        lambda recorder: recorder.launch(
+            chrono_compute_consumer.add_scalar,
+            device.Threads(1),
+            ADD_PARAMS.pack(values.address, 1, 1.0),
+        )
+    )
+
+    graph.update(chrono_compute_consumer.add_scalar, ADD_PARAMS.pack(values.address, 1, 5.0))
+    queue.launch(graph)
+
+    assert struct.unpack("<f", queue.read_async(values.all()).bytes()) == (5.0,)
+
+
 def test_launches_refuse_params_of_the_wrong_size() -> None:
     queue = create_cpu_device().get_queue()
 

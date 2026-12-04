@@ -13,14 +13,11 @@ void BindDeviceOperation(nb::module_& module) {
         .value("COPY", device::QueueKind::Copy);
 
     nb::class_<device::Operation>(module, "Operation")
-        .def(nb::init<>())
         .def_prop_ro(
             "queue",
-            [](const device::Operation& operation) {
-                return operation.queue ? CastQueue(*operation.queue) : nb::none();
-            },
-            nb::sig("def queue(self, /) -> CommandQueue | None"))
-        .def_ro("value", &device::Operation::value)
+            [](const device::Operation& operation) { return CastQueue(operation.Queue()); },
+            nb::sig("def queue(self, /) -> CommandQueue"))
+        .def_prop_ro("value", &device::Operation::Value)
         .def("ready", &device::Operation::Ready)
         .def("wait", &device::Operation::Wait, nb::call_guard<nb::gil_scoped_release>());
 

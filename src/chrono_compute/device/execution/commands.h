@@ -9,6 +9,7 @@
 
 #include "chrono_compute/device/execution/launch.h"
 #include "chrono_compute/device/memory/allocation.h"
+#include "chrono_compute/device/memory/resource.h"
 
 namespace chrono_compute::device {
 
@@ -36,8 +37,18 @@ struct LaunchCommand {
 
 struct BarrierCommand {};
 
-using Command = std::variant<CopyCommand, FillCommand, LaunchCommand, BarrierCommand>;
+struct RecordedGraph;
+
+struct GraphCommand {
+    std::reference_wrapper<const RecordedGraph> graph;
+};
+
+using Command = std::variant<CopyCommand, FillCommand, LaunchCommand, BarrierCommand, GraphCommand>;
 
 using CommandList = std::vector<Command>;
+
+struct RecordedGraph : Resource {
+    CommandList commands;
+};
 
 } // namespace chrono_compute::device

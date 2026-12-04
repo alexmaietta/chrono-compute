@@ -112,7 +112,7 @@ TEST(Launch, ZeroThreadsRecordNothing) {
 
     const Operation launched = queue.Launch(AddScalar, Threads(0), {Ptr<float>(), 0, 1.0f});
 
-    EXPECT_EQ(launched.value, queue.Submitted());
+    EXPECT_EQ(launched.Value(), queue.Submitted());
 }
 
 TEST(Launch, FindsBuffersWhoseMemoryWasBorrowed) {
@@ -162,7 +162,8 @@ TEST(Launch, RuntimeLaunchesOnTheCurrentQueue) {
     const ScopedDevice scope(device);
     const Ref<Buffer> values = CreateBuffer(std::vector<float>{1.0f});
 
-    EXPECT_EQ(Launch(AddScalar, Threads(1), {values->All(), 1, 1.0f}).queue, &device->GetQueue());
+    EXPECT_EQ(&Launch(AddScalar, Threads(1), {values->All(), 1, 1.0f}).Queue(),
+              &device->GetQueue());
     EXPECT_EQ(Read<float>(values->All()), std::vector<float>{2.0f});
 }
 
