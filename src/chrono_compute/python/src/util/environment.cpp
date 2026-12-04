@@ -32,4 +32,4 @@ void BindUtilEnvironment(nb::module_& module) {
     module.def("throw_unknown_choice", &util::ThrowUnknownChoice, "name"_a, "value"_a, "names"_a);
 }
 
-}
+} // namespace chrono_compute::python

@@ -12,7 +12,7 @@ namespace {
 constexpr uint64_t kFnvOffsetBasis = 0xcbf29ce484222325ull;
 constexpr uint64_t kFnvPrime = 0x100000001b3ull;
 
-}
+} // namespace
 
 std::string FormatCount(uint64_t count, std::string_view noun) {
     return fmt::format("{} {}{}", count, noun, count == 1 ? "" : "s");
@@ -74,4 +74,4 @@ std::string Digest(std::string_view bytes) {
     return fmt::format("{:016x}", hash);
 }
 
-}
+} // namespace chrono_compute::util

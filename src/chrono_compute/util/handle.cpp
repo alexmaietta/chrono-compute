@@ -70,4 +70,4 @@ void ReleaseHandles(const std::vector<intptr_t>& handles) {
     }
 }
 
-}
+} // namespace chrono_compute::util

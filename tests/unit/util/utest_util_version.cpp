@@ -39,5 +39,5 @@ TEST(VersionTest, BuildInfoMatchesTheProject) {
     EXPECT_EQ(&GetBuildInfo(), &build);
 }
 
-}
-}
+} // namespace
+} // namespace chrono_compute::util

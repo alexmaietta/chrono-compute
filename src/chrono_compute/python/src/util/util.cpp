@@ -16,4 +16,4 @@ void BindUtil(nb::module_& module) {
     BindUtilMessage(module);
 }
 
-}
+} // namespace chrono_compute::python

@@ -116,4 +116,4 @@ uint64_t Retirement::OldestInUse() const {
     return oldest;
 }
 
-}
+} // namespace chrono_compute::util

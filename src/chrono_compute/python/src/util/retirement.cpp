@@ -25,4 +25,4 @@ void BindUtilRetirement(nb::module_& module) {
         .def_prop_ro("deferred_count", &util::Retirement::DeferredCount, Unlocked());
 }
 
-}
+} // namespace chrono_compute::python

@@ -55,7 +55,7 @@ std::optional<std::string> ReadEntry(const std::filesystem::path& path, std::str
     return bytes;
 }
 
-}
+} // namespace
 
 DiskCache::DiskCache(std::filesystem::path directory,
                      std::vector<std::filesystem::path> shippedDirectories)
@@ -126,4 +126,4 @@ std::filesystem::path UserCacheDirectory() {
     return std::filesystem::temp_directory_path() / "chrono_compute-cache";
 }
 
-}
+} // namespace chrono_compute::util

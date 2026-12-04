@@ -140,5 +140,5 @@ TEST_F(LogEnvironmentTest, ColorsCapturedOutputOnlyWhenForced) {
         testing::ExitedWithCode(0), "^chrono_compute: error: x");
 }
 
-}
-}
+} // namespace
+} // namespace chrono_compute::util

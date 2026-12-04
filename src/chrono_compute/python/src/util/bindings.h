@@ -25,4 +25,4 @@ void BindUtilHandle(nb::module_& module);
 
 void BindUtilMessage(nb::module_& module);
 
-}
+} // namespace chrono_compute::python

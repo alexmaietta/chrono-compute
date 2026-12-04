@@ -116,5 +116,5 @@ TEST(UserCacheDirectoryTest, DefaultsToAPerUserDirectory) {
     EXPECT_FALSE(UserCacheDirectory().empty());
 }
 
-}
-}
+} // namespace
+} // namespace chrono_compute::util

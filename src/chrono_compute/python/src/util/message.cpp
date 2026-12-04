@@ -32,4 +32,4 @@ void BindUtilMessage(nb::module_& module) {
         .def("adopt", &util::Message::Adopt, "handles"_a, nb::rv_policy::reference_internal);
 }
 
-}
+} // namespace chrono_compute::python

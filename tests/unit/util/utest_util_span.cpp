@@ -78,5 +78,5 @@ TEST(SpanTest, SlicesFromEitherEnd) {
     EXPECT_EQ(span.subspan(1, 2).back(), 3);
 }
 
-}
-}
+} // namespace
+} // namespace chrono_compute::util

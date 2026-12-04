@@ -10,7 +10,7 @@ ReferenceAlignment: Left
 AllowShortFunctionsOnASingleLine: Empty
 AllowShortLambdasOnASingleLine: All
 AlwaysBreakTemplateDeclarations: MultiLine
-FixNamespaceComments: false
+FixNamespaceComments: true
 SortIncludes: CaseSensitive
 IncludeBlocks: Regroup
 IncludeCategories:

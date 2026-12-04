@@ -97,5 +97,5 @@ TEST(CApiTest, ReportsTheFullVersionAndCompilesAsC) {
     EXPECT_EQ(chrono_compute_c_check_util(), 1);
 }
 
-}
-}
+} // namespace
+} // namespace chrono_compute::capi

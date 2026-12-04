@@ -199,5 +199,5 @@ TEST(SoleCopyDeathTest, AbortsWhenAnotherModuleHoldsTheClaim) {
 }
 #endif
 
-}
-}
+} // namespace
+} // namespace chrono_compute::util

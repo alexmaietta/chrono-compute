@@ -66,7 +66,7 @@ void SetPythonLogSink(nb::object callable) {
     util::SetLogSink(std::move(sink));
 }
 
-}
+} // namespace
 
 void BindUtilLog(nb::module_& module) {
     nb::enum_<util::LogLevel>(module, "LogLevel")
@@ -98,4 +98,4 @@ void BindUtilLog(nb::module_& module) {
     }));
 }
 
-}
+} // namespace chrono_compute::python

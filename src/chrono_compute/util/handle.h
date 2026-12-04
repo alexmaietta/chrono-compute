@@ -16,4 +16,4 @@ CHRONO_COMPUTE_UTIL_API void ReleaseHandle(intptr_t handle);
 
 CHRONO_COMPUTE_UTIL_API void ReleaseHandles(const std::vector<intptr_t>& handles);
 
-}
+} // namespace chrono_compute::util

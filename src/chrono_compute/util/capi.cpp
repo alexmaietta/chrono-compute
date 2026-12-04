@@ -25,7 +25,7 @@ const char* LastError() noexcept {
     return t_lastError.c_str();
 }
 
-}
+} // namespace chrono_compute::capi
 
 extern "C" {
 

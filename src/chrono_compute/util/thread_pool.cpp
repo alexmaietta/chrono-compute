@@ -28,7 +28,7 @@ template <class Ready> void SpinBrieflyUntil(const Ready& ready) {
     }
 }
 
-}
+} // namespace
 
 ThreadPool::ThreadPool(unsigned threads) : m_size(std::max(threads, 1u)) {}
 
@@ -125,4 +125,4 @@ void ThreadPool::RunWorker() {
     }
 }
 
-}
+} // namespace chrono_compute::util

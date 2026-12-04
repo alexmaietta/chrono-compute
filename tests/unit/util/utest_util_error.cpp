@@ -19,5 +19,5 @@ TEST(ErrorTest, SpecializedErrorsAreErrors) {
     EXPECT_STREQ(UnsupportedError("a feature is missing").what(), "a feature is missing");
 }
 
-}
-}
+} // namespace
+} // namespace chrono_compute::util

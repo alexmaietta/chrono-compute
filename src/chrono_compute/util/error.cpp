@@ -13,4 +13,4 @@ DeviceLostError::~DeviceLostError() = default;
 
 OutOfMemoryError::~OutOfMemoryError() = default;
 
-}
+} // namespace chrono_compute::util

@@ -52,4 +52,4 @@ struct BuildInfo {
 
 CHRONO_COMPUTE_UTIL_API const BuildInfo& GetBuildInfo();
 
-}
+} // namespace chrono_compute::util

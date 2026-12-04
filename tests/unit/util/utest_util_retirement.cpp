@@ -136,5 +136,5 @@ TEST(RetirementTest, LogsReleasesThatThrowAndRunsTheRest) {
     EXPECT_NE(log.Messages()[1].second.find("broken deferred release"), std::string::npos);
 }
 
-}
-}
+} // namespace
+} // namespace chrono_compute::util

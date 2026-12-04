@@ -87,5 +87,5 @@ TEST_F(HandleTest, AdoptedHandlesCloseWithTheLastCopy) {
 }
 #endif
 
-}
-}
+} // namespace
+} // namespace chrono_compute::util

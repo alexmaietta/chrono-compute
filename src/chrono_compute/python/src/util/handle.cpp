@@ -16,4 +16,4 @@ void BindUtilHandle(nb::module_& module) {
     module.def("release_handles", &util::ReleaseHandles, "handles"_a);
 }
 
-}
+} // namespace chrono_compute::python

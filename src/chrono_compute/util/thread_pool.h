@@ -81,4 +81,4 @@ class CHRONO_COMPUTE_UTIL_API ThreadPool {
     bool m_stopping = false;
 };
 
-}
+} // namespace chrono_compute::util

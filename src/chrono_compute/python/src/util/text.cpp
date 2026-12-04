@@ -30,4 +30,4 @@ void BindUtilText(nb::module_& module) {
         "bytes"_a);
 }
 
-}
+} // namespace chrono_compute::python

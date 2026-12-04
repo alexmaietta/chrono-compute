@@ -91,4 +91,4 @@ struct CHRONO_COMPUTE_UTIL_API SoleCopy {
     explicit SoleCopy(std::string_view layer, const void* anchor = nullptr);
 };
 
-}
+} // namespace chrono_compute::util

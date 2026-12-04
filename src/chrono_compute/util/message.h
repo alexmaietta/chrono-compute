@@ -30,4 +30,4 @@ class CHRONO_COMPUTE_UTIL_API Message {
     std::shared_ptr<const std::vector<intptr_t>> m_handles;
 };
 
-}
+} // namespace chrono_compute::util

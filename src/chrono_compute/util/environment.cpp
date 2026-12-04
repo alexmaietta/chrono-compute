@@ -33,4 +33,4 @@ void ThrowUnknownChoice(const char* name, std::string_view value,
     throw Error(fmt::format("{} is \"{}\"; it may be {}", name, value, alternatives));
 }
 
-}
+} // namespace chrono_compute::util

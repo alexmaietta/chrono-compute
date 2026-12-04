@@ -32,4 +32,4 @@ class CHRONO_COMPUTE_UTIL_API OutOfMemoryError : public Error {
     ~OutOfMemoryError() override;
 };
 
-}
+} // namespace chrono_compute::util

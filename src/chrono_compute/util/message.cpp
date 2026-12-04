@@ -37,4 +37,4 @@ Message& Message::Adopt(std::vector<intptr_t> handles) {
     return *this;
 }
 
-}
+} // namespace chrono_compute::util

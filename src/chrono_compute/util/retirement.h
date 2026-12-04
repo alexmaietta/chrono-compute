@@ -54,4 +54,4 @@ class CHRONO_COMPUTE_UTIL_API Retirement {
     std::deque<Deferred> m_deferred;
 };
 
-}
+} // namespace chrono_compute::util

@@ -69,5 +69,5 @@ TEST(TextTest, DigestsAreStableHexFnv1a) {
     EXPECT_NE(Digest("kernel a"), Digest("kernel b"));
 }
 
-}
-}
+} // namespace
+} // namespace chrono_compute::util

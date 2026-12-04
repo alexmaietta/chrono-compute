@@ -7,7 +7,7 @@ These apply to C++, Slang, Python and CMake alike.
 ### Comments
 
 - No code comments. If code needs one, rename or restructure it instead.
-- Exceptions are SPDX license headers and tool directives such as `NOLINT` or `# noqa`.
+- Exceptions are SPDX license headers, closing namespace comments such as `} // namespace chrono_compute::util`, which clang-format maintains, and tool directives such as `NOLINT` or `# noqa`.
 - No commented-out code.
 
 ### Whitespace and Layout

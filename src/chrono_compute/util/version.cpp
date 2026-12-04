@@ -25,4 +25,4 @@ const BuildInfo& GetBuildInfo() {
     return info;
 }
 
-}
+} // namespace chrono_compute::util

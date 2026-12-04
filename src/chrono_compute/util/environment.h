@@ -41,4 +41,4 @@ auto ReadEnvironmentChoice(const char* name, const Choices& choices)
     ThrowUnknownChoice(name, value, names);
 }
 
-}
+} // namespace chrono_compute::util

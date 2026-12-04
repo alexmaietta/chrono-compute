@@ -61,5 +61,5 @@ TEST(EnvironmentTest, UnknownChoicesListTheAlternatives) {
     }
 }
 
-}
-}
+} // namespace
+} // namespace chrono_compute::util

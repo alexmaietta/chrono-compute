@@ -29,4 +29,4 @@ class CHRONO_COMPUTE_UTIL_API DiskCache {
 
 CHRONO_COMPUTE_UTIL_API std::filesystem::path UserCacheDirectory();
 
-}
+} // namespace chrono_compute::util

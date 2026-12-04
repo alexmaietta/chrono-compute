@@ -115,4 +115,4 @@ template <class T, size_t N> Span(const std::array<T, N>&) -> Span<const T>;
 template <class Container>
 Span(Container&) -> Span<std::remove_pointer_t<decltype(std::data(std::declval<Container&>()))>>;
 
-}
+} // namespace chrono_compute::util

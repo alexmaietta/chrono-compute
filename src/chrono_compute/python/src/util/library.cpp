@@ -35,4 +35,4 @@ void BindUtilLibrary(nb::module_& module) {
             "name"_a);
 }
 
-}
+} // namespace chrono_compute::python

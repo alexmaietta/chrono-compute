@@ -104,7 +104,7 @@ bool ShouldColor(const LogState& state) {
     return color == LogColor::Always;
 }
 
-}
+} // namespace
 
 LogLevel GetLogLevel() {
     return State().level.load(std::memory_order_relaxed);
@@ -156,4 +156,4 @@ void RunLoggingExceptions(std::string_view task, const std::function<void()>& ru
     }
 }
 
-}
+} // namespace chrono_compute::util

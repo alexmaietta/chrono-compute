@@ -50,4 +50,4 @@ void BindUtilVersion(nb::module_& module) {
     module.def("get_build_info", &util::GetBuildInfo, nb::rv_policy::reference);
 }
 
-}
+} // namespace chrono_compute::python

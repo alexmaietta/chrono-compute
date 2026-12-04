@@ -177,5 +177,5 @@ TEST(ThreadPoolTest, SharesOnePoolSizedToTheMachine) {
     WaitFor([&ran] { return ran.load(); });
 }
 
-}
-}
+} // namespace
+} // namespace chrono_compute::util

@@ -27,4 +27,4 @@ CHRONO_COMPUTE_UTIL_API bool IsIdentifier(std::string_view text);
 
 CHRONO_COMPUTE_UTIL_API std::string Digest(std::string_view bytes);
 
-}
+} // namespace chrono_compute::util

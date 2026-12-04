@@ -12,4 +12,4 @@ void BindUtilError(nb::module_& module) {
     nb::exception<util::OutOfMemoryError>(module, "OutOfMemoryError", error);
 }
 
-}
+} // namespace chrono_compute::python

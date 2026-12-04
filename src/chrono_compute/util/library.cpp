@@ -89,7 +89,7 @@ std::vector<std::string> FilesInDirectories(const std::vector<std::string_view>&
     return files;
 }
 
-}
+} // namespace
 
 Library Library::Load(const std::vector<std::string>& names,
                       const std::vector<std::string>& fallbackDirectories) {
@@ -216,7 +216,7 @@ void WriteEnvironmentVariable(const std::string& name, const std::string& value)
 #endif
 }
 
-}
+} // namespace
 
 SoleCopy::SoleCopy(std::string_view layer, const void* anchor) {
     const void* resident = anchor != nullptr ? anchor : this;
@@ -250,4 +250,4 @@ SoleCopy::SoleCopy(std::string_view layer, const void* anchor) {
         variable, fmt::format("{}|{}|{:x}", self, version, reinterpret_cast<uintptr_t>(resident)));
 }
 
-}
+} // namespace chrono_compute::util

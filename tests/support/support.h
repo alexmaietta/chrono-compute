@@ -122,4 +122,4 @@ class TemporaryDirectory {
     std::filesystem::path m_path;
 };
 
-}
+} // namespace chrono_compute::test

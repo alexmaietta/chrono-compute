@@ -109,4 +109,4 @@ inline std::string_view RequireText(const char* text, const char* what) {
     return text;
 }
 
-}
+} // namespace chrono_compute::capi
