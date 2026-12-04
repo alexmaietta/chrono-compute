@@ -37,7 +37,7 @@ Ref<Device> CreateDevice(Determinism determinism = Determinism::None) {
 
 Ref<Buffer> CreateValues(Device& device, const std::vector<float>& values) {
     const Ref<Buffer> buffer = device.CreateBuffer({values.size() * sizeof(float)});
-    device.GetQueue().Write(buffer->All(), util::AsBytes(values));
+    device.GetQueue().Write(buffer->All(), values);
     return buffer;
 }
 
@@ -144,7 +144,7 @@ TEST(Launch, BarriersOnlySeparateLaunchesSharingABuffer) {
 TEST(Launch, RuntimeLaunchesOnTheCurrentQueue) {
     const Ref<Device> device = CreateDevice();
     const ScopedDevice scope(device);
-    const Ref<Buffer> values = CreateBuffer(util::AsBytes(std::vector<float>{1.0f}));
+    const Ref<Buffer> values = CreateBuffer(std::vector<float>{1.0f});
 
     EXPECT_EQ(Launch(AddScalar, Threads(1), {values->All(), 1, 1.0f}).queue, &device->GetQueue());
     EXPECT_EQ(Read<float>(values->All()), std::vector<float>{2.0f});

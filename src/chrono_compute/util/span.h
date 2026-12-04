@@ -20,6 +20,15 @@ template <class T> class Span {
         std::is_convertible_v<Element<Container> (*)[], T (*)[]> &&
         std::is_convertible_v<decltype(std::size(std::declval<Container&>())), size_t>>;
 
+    template <class Container>
+    using BytesFromContainer =
+        std::enable_if_t<std::is_same_v<std::remove_const_t<T>, std::byte> &&
+                             !std::is_convertible_v<Element<Container> (*)[], T (*)[]> &&
+                             std::is_trivially_copyable_v<Element<Container>> &&
+                             (std::is_lvalue_reference_v<Container> || std::is_const_v<T>) &&
+                             (std::is_const_v<T> || !std::is_const_v<Element<Container>>),
+                         int>;
+
   public:
     using element_type = T;
     using value_type = std::remove_cv_t<T>;
@@ -44,6 +53,11 @@ template <class T> class Span {
     template <class Container, class = FromContainer<Container>>
     constexpr Span(Container&& container) noexcept(noexcept(std::data(container)))
         : m_data(std::data(container)), m_size(std::size(container)) {}
+
+    template <class Container, BytesFromContainer<Container> = 0>
+    Span(Container&& container) noexcept
+        : m_data(reinterpret_cast<T*>(std::data(container))),
+          m_size(std::size(container) * sizeof(Element<Container>)) {}
 
     template <class U, class = std::enable_if_t<std::is_convertible_v<U (*)[], T (*)[]>>>
     constexpr Span(Span<U> other) noexcept : m_data(other.data()), m_size(other.size()) {}
@@ -114,12 +128,5 @@ template <class T, size_t N> Span(std::array<T, N>&) -> Span<T>;
 template <class T, size_t N> Span(const std::array<T, N>&) -> Span<const T>;
 template <class Container>
 Span(Container&) -> Span<std::remove_pointer_t<decltype(std::data(std::declval<Container&>()))>>;
-
-template <class Container> Span<const std::byte> AsBytes(const Container& values) noexcept {
-    using Element = std::remove_pointer_t<decltype(std::data(values))>;
-    static_assert(std::is_trivially_copyable_v<Element>, "AsBytes views trivially copyable values");
-    return {reinterpret_cast<const std::byte*>(std::data(values)),
-            std::size(values) * sizeof(Element)};
-}
 
 } // namespace chrono_compute::util

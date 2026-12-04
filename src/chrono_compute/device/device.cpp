@@ -141,6 +141,12 @@ Ref<Buffer> Device::CreateBuffer(const BufferDesc& desc) {
                            m_state->allocator.Allocate(desc.bytes, desc.memory), 0);
 }
 
+Ref<Buffer> Device::CreateBuffer(util::Span<const std::byte> contents, std::string label) {
+    Ref<Buffer> buffer = CreateBuffer({contents.size(), MemoryType::Device, std::move(label)});
+    GetQueue().Write(buffer->All(), contents);
+    return buffer;
+}
+
 Ref<Buffer> Device::Borrow(util::Span<std::byte> memory, std::shared_ptr<void> keep,
                            std::string label) {
     if (!Has(Feature::HostMemoryAccess)) {

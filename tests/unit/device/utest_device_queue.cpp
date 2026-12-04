@@ -34,7 +34,7 @@ TEST(Queue, WritesAndReadsBack) {
     const Ref<Buffer> buffer = device->CreateBuffer({12});
     const std::vector<uint32_t> written = {1, 2, 3};
 
-    queue.Write(buffer->All(), util::AsBytes(written));
+    queue.Write(buffer->All(), written);
     EXPECT_EQ(queue.ReadAsync(buffer->All()).Values<uint32_t>(), written);
 }
 
@@ -45,7 +45,7 @@ TEST(Queue, CopiesBetweenBuffers) {
     const Ref<Buffer> destination = device->CreateBuffer({8});
     const std::vector<uint32_t> written = {5, 6};
 
-    queue.Write(source->All(), util::AsBytes(written));
+    queue.Write(source->All(), written);
     queue.Copy(destination->Slice(4, 4), source->Slice(0, 4));
     EXPECT_EQ(queue.ReadAsync(destination->All()).Values<uint32_t>(),
               (std::vector<uint32_t>{0, 5}));
@@ -82,7 +82,7 @@ TEST(Queue, ReadsSeveralRangesIntoOneDownload) {
     const Ref<Device> device = Device::Create({Backend::Cpu});
     CommandQueue& queue = device->GetQueue();
     const Ref<Buffer> buffer = device->CreateBuffer({12});
-    queue.Write(buffer->All(), util::AsBytes(std::vector<uint32_t>{1, 2, 3}));
+    queue.Write(buffer->All(), std::vector<uint32_t>{1, 2, 3});
 
     const BufferRange ranges[] = {buffer->Slice(8, 4), buffer->Slice(0, 4)};
     EXPECT_EQ(queue.ReadAsync(ranges).Values<uint32_t>(), (std::vector<uint32_t>{3, 1}));
@@ -98,7 +98,7 @@ TEST(Queue, ReadsDirectlyIntoCallerMemory) {
     const Ref<Device> device = Device::Create({Backend::Cpu});
     CommandQueue& queue = device->GetQueue();
     const Ref<Buffer> buffer = device->CreateBuffer({8});
-    queue.Write(buffer->All(), util::AsBytes(std::vector<uint32_t>{4, 8}));
+    queue.Write(buffer->All(), std::vector<uint32_t>{4, 8});
 
     std::vector<uint32_t> host(2);
     queue.ReadAsync(buffer->All(), {reinterpret_cast<std::byte*>(host.data()), 8}).Wait();
@@ -109,7 +109,7 @@ TEST(Queue, StagesReadsWithoutHostMemoryAccess) {
     const Ref<Device> device = CreateDeviceWithout(Feature::HostMemoryAccess);
     CommandQueue& queue = device->GetQueue();
     const Ref<Buffer> buffer = device->CreateBuffer({8});
-    queue.Write(buffer->All(), util::AsBytes(std::vector<uint32_t>{4, 8}));
+    queue.Write(buffer->All(), std::vector<uint32_t>{4, 8});
 
     std::vector<uint32_t> host(2);
     const Operation read =

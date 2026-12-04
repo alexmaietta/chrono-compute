@@ -27,15 +27,9 @@ Ref<Device> CreateDevice() {
     return Device::Create(desc);
 }
 
-template <class T> Ref<Buffer> Upload(Device& device, const std::vector<T>& values) {
-    const Ref<Buffer> buffer = device.CreateBuffer({values.size() * sizeof(T)});
-    device.GetQueue().Write(buffer->All(), util::AsBytes(values));
-    return buffer;
-}
-
 TEST(Atomics, AddsCountEveryThread) {
     const Ref<Device> device = CreateDevice();
-    const Ref<Buffer> slots = Upload(*device, std::vector<uint32_t>(kSlots, 0));
+    const Ref<Buffer> slots = device->CreateBuffer(std::vector<uint32_t>(kSlots, 0));
     AtomicParams params{};
     params.words = slots->All();
     params.count = kParallelThreads;
@@ -49,10 +43,9 @@ TEST(Atomics, AddsCountEveryThread) {
 
 TEST(Atomics, MinMaxAndWideAddSeeEveryValue) {
     const Ref<Device> device = CreateDevice();
-    const Ref<Buffer> extremes =
-        Upload(*device, std::vector<int32_t>{std::numeric_limits<int32_t>::max(),
-                                             std::numeric_limits<int32_t>::min()});
-    const Ref<Buffer> total = Upload(*device, std::vector<uint64_t>{0});
+    const Ref<Buffer> extremes = device->CreateBuffer(std::vector<int32_t>{
+        std::numeric_limits<int32_t>::max(), std::numeric_limits<int32_t>::min()});
+    const Ref<Buffer> total = device->CreateBuffer(std::vector<uint64_t>{0});
     AtomicParams params{};
     params.ints = extremes->All();
     params.wide = total->All();
@@ -69,8 +62,8 @@ TEST(Atomics, MinMaxAndWideAddSeeEveryValue) {
 
 TEST(Atomics, CompareExchangeLetsOneThreadClaimEachSlot) {
     const Ref<Device> device = CreateDevice();
-    const Ref<Buffer> owners = Upload(*device, std::vector<uint32_t>(kClaimedSlots, 0));
-    const Ref<Buffer> claims = Upload(*device, std::vector<int32_t>{0});
+    const Ref<Buffer> owners = device->CreateBuffer(std::vector<uint32_t>(kClaimedSlots, 0));
+    const Ref<Buffer> claims = device->CreateBuffer(std::vector<int32_t>{0});
     AtomicParams params{};
     params.words = owners->All();
     params.ints = claims->All();
@@ -91,7 +84,7 @@ TEST(Atomics, CompareExchangeLetsOneThreadClaimEachSlot) {
 
 TEST(Atomics, FloatAddsCountExactlyWhileSumsStayExact) {
     const Ref<Device> device = CreateDevice();
-    const Ref<Buffer> total = Upload(*device, std::vector<float>{0.0f});
+    const Ref<Buffer> total = device->CreateBuffer(std::vector<float>{0.0f});
     AtomicParams params{};
     params.floats = total->All();
     params.count = kParallelThreads;
@@ -105,7 +98,8 @@ TEST(Atomics, FloatAddsCountExactlyWhileSumsStayExact) {
 TEST(Atomics, GroupSharedCountersWorkAcrossLanes) {
     const Ref<Device> device = CreateDevice();
     const uint32_t bins = test::kernels::kGroupBins;
-    const Ref<Buffer> counts = Upload(*device, std::vector<uint32_t>(kCountedGroups * bins, 0));
+    const Ref<Buffer> counts =
+        device->CreateBuffer(std::vector<uint32_t>(kCountedGroups * bins, 0));
     AtomicParams params{};
     params.words = counts->All();
 
@@ -118,8 +112,9 @@ TEST(Atomics, GroupSharedCountersWorkAcrossLanes) {
 TEST(Waves, CpuWavesHoldOneLane) {
     const Ref<Device> device = CreateDevice();
     const uint32_t factCount = test::kernels::kWaveFacts;
-    const Ref<Buffer> facts = Upload(*device, std::vector<uint32_t>(kWaveThreads * factCount, 0));
-    const Ref<Buffer> sums = Upload(*device, std::vector<float>(kWaveThreads, 0.0f));
+    const Ref<Buffer> facts =
+        device->CreateBuffer(std::vector<uint32_t>(kWaveThreads * factCount, 0));
+    const Ref<Buffer> sums = device->CreateBuffer(std::vector<float>(kWaveThreads, 0.0f));
 
     device->GetQueue().Launch(test::kernels::DescribeWaves, Threads(kWaveThreads),
                               WaveParams{facts->All(), sums->All(), kWaveThreads, 0});

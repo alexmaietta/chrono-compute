@@ -73,7 +73,11 @@ void BindDeviceClass(nb::module_& module) {
         .def_prop_ro("adapter", &Device::Adapter, nb::rv_policy::reference_internal)
         .def("has", &Device::Has, "feature"_a)
         .def_prop_ro("determinism", &Device::GetDeterminism)
-        .def("create_buffer", &Device::CreateBuffer, "desc"_a)
+        .def("create_buffer", nb::overload_cast<const device::BufferDesc&>(&Device::CreateBuffer),
+             "desc"_a)
+        .def("create_buffer",
+             nb::overload_cast<util::Span<const std::byte>, std::string>(&Device::CreateBuffer),
+             "data"_a, "label"_a = "")
         .def("borrow", &BorrowPythonMemory, "memory"_a, "label"_a = "",
              nb::sig("def borrow(self, memory: collections.abc.Buffer, label: str = '') -> Buffer"))
         .def("get_queue", &Device::GetQueue, "kind"_a = device::QueueKind::Compute,

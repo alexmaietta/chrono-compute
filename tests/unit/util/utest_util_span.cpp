@@ -2,6 +2,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <string>
 #include <type_traits>
 #include <vector>
 
@@ -80,12 +81,22 @@ TEST(SpanTest, SlicesFromEitherEnd) {
     EXPECT_EQ(span.subspan(1, 2).back(), 3);
 }
 
-TEST(SpanTest, ViewsContainersAsBytes) {
+TEST(SpanTest, ByteSpansViewTrivialValues) {
     const std::vector<uint32_t> values{0x01020304u, 0x05060708u};
-    const Span<const std::byte> bytes = AsBytes(values);
+    const Span<const std::byte> bytes = values;
     EXPECT_EQ(static_cast<const void*>(bytes.data()), static_cast<const void*>(values.data()));
     EXPECT_EQ(bytes.size(), 8u);
-    EXPECT_TRUE(AsBytes(std::vector<double>{}).empty());
+
+    std::vector<double> written(2);
+    const Span<std::byte> writable = written;
+    EXPECT_EQ(writable.size(), 16u);
+    EXPECT_TRUE(Span<const std::byte>(std::vector<double>{}).empty());
+}
+
+TEST(SpanTest, WritableByteSpansRefuseConstAndTemporaryValues) {
+    static_assert(!std::is_convertible_v<const std::vector<float>&, Span<std::byte>>);
+    static_assert(!std::is_convertible_v<std::vector<float>, Span<std::byte>>);
+    static_assert(!std::is_convertible_v<std::vector<std::string>, Span<const std::byte>>);
 }
 
 } // namespace

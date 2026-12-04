@@ -42,6 +42,7 @@ class CHRONO_COMPUTE_DEVICE_API Device : public RefCounted {
     Determinism GetDeterminism() const;
 
     Ref<Buffer> CreateBuffer(const BufferDesc& desc);
+    Ref<Buffer> CreateBuffer(util::Span<const std::byte> contents, std::string label = {});
     Ref<Buffer> Borrow(util::Span<std::byte> memory, std::shared_ptr<void> keep = {},
                        std::string label = {});
 

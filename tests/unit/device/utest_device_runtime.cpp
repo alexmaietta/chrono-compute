@@ -75,20 +75,20 @@ TEST(Runtime, FreeFunctionsWorkOnTheCurrentDevice) {
     const ScopedDevice scope(device);
     const std::vector<uint32_t> values = {1, 2};
 
-    const Ref<Buffer> source = CreateBuffer(util::AsBytes(values), "source");
+    const Ref<Buffer> source = CreateBuffer(values, "source");
     const Ref<Buffer> target = CreateBuffer(8);
     Copy(target->All(), source->All());
     EXPECT_EQ(Read<uint32_t>(target->All()), values);
 
     Fill(target->Slice(0, 4), 9);
-    Write(target->Slice(4, 4), util::AsBytes(std::vector<uint32_t>{8}));
+    Write(target->Slice(4, 4), std::vector<uint32_t>{8});
     std::vector<uint32_t> host(2);
     const Operation read = ReadAsync(target->All(), {reinterpret_cast<std::byte*>(host.data()), 8});
     Flush();
     read.Wait();
     EXPECT_EQ(host, (std::vector<uint32_t>{9, 8}));
 
-    const BufferRange staged = Upload(util::AsBytes(values));
+    const BufferRange staged = Upload(values);
     Follow(device->CreateQueue().Copy(target->All(), staged));
     Synchronize();
     EXPECT_EQ(ReadAsync(target->All()).Values<uint32_t>(), values);

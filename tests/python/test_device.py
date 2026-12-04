@@ -77,6 +77,15 @@ def test_queue_round_trips_bytes() -> None:
     assert buffer.get_device() is gpu
 
 
+def test_device_creates_buffers_holding_data() -> None:
+    gpu = create_cpu_device()
+
+    buffer = gpu.create_buffer(b"chrono!!", "held")
+
+    assert bytes(gpu.get_queue().read_async(buffer.all()).bytes()) == b"chrono!!"
+    assert buffer.label == "held"
+
+
 def test_queue_fills_and_copies_ranges() -> None:
     gpu = create_cpu_device()
     queue = gpu.get_queue(device.QueueKind.COPY)

@@ -68,6 +68,16 @@ TEST(Device, GetQueueReturnsTheDefaultAndCreateQueueAnother) {
     EXPECT_EQ(&copy.GetDevice(), device.Get());
 }
 
+TEST(Device, CreatesBuffersHoldingValues) {
+    const Ref<Device> device = Device::Create({Backend::Cpu});
+    const std::vector<float> values = {1.5f, -2.0f};
+
+    const Ref<Buffer> buffer = device->CreateBuffer(values, "values");
+
+    EXPECT_EQ(buffer->Label(), "values");
+    EXPECT_EQ(device->GetQueue().ReadAsync(buffer->All()).Values<float>(), values);
+}
+
 TEST(Device, BuffersKeepTheirDeviceAlive) {
     Ref<Device> device = Device::Create({Backend::Cpu});
     const Ref<Buffer> buffer = device->CreateBuffer({4});
@@ -75,7 +85,7 @@ TEST(Device, BuffersKeepTheirDeviceAlive) {
 
     const std::vector<uint32_t> written = {7};
     CommandQueue& queue = buffer->GetDevice().GetQueue();
-    queue.Write(buffer->All(), util::AsBytes(written));
+    queue.Write(buffer->All(), written);
     EXPECT_EQ(queue.ReadAsync(buffer->All()).Values<uint32_t>(), written);
 }
 

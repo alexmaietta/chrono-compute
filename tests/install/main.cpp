@@ -38,8 +38,7 @@ int main() {
 
     const std::vector<uint32_t> words = {7, 11};
     const device::ScopedDevice cpu(device::Device::Create({device::Backend::Cpu}));
-    const bool roundTrips =
-        device::Read<uint32_t>(device::CreateBuffer(util::AsBytes(words))->All()) == words;
+    const bool roundTrips = device::Read<uint32_t>(device::CreateBuffer(words)->All()) == words;
 
     const bool kernels =
         install::kernels::Twice.ParamBytes() == sizeof(install::kernels::TwiceParams) &&
