@@ -14,13 +14,13 @@ Chrono Compute is a cross-platform, vendor-agnostic GPU compute and render hardw
 - **Supported Platforms** - Linux, Windows and macOS on x86_64 and aarch64.
 - **Supported Hardware** - NVIDIA, AMD, Intel and Apple GPUs through Vulkan, Metal, CUDA and HIP, with a CPU fallback.
 
-Chrono Compute is generally broken up into the following modules:
+Chrono Compute is roughly broken up into the following modules:
 
 - **Util** - Logging, errors, thread pool, disk cache and a C API layer.
 - **Device** - Adapters, devices, memory, kernels and interop with CUDA, HIP, Metal, Vulkan and DLPack.
 - **Graphics** - Ray tracing and raster pipelines, acceleration structures, micromaps and surfaces.
 - **Profiler** - CPU and GPU zones, frames, tracks and trace export.
-- **Math** - Vectors, matrices, quaternions, transforms and geometric primitives shared between C++ and Slang.
+- **Math** - Vectors, matrices, quaternions, decompositions, splines, quadrature, inertia and geometry.
 - **Noise** - Perlin, simplex, value and Worley noise with fractals, curl and analytic derivatives.
 - **Random** - Counter-based Philox generators, distributions and low-discrepancy sequences.
 - **Parallel** - Scan, sort, select, segmented and deterministic reductions, and GPU hash maps.
