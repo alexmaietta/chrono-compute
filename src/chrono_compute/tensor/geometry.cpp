@@ -7,7 +7,7 @@
 
 #include <fmt/format.h>
 
-#include "chrono_compute/tensor/format.h"
+#include "chrono_compute/tensor/tensor.h"
 #include "chrono_compute/util/error.h"
 
 namespace chrono_compute::tensor {

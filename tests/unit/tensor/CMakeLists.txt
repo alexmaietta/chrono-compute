@@ -4,8 +4,7 @@ chrono_compute_test(
     LINK
         chrono_compute::tensor
     SOURCES
-        utest_tensor_copy.cpp
-        utest_tensor_creation.cpp
         utest_tensor_dtype.cpp
+        utest_tensor_operations.cpp
         utest_tensor_tensor.cpp
 )

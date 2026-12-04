@@ -10,7 +10,6 @@
 
 #include <fmt/format.h>
 
-#include "chrono_compute/tensor/format.h"
 #include "chrono_compute/util/error.h"
 #include "geometry.h"
 

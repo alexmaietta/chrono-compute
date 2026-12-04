@@ -11,8 +11,6 @@ void BindTensorDType(nb::module_& module);
 
 void BindTensorClass(nb::module_& module);
 
-void BindTensorCreation(nb::module_& module);
-
-void BindTensorCopy(nb::module_& module);
+void BindTensorOperations(nb::module_& module);
 
 } // namespace chrono_compute::python

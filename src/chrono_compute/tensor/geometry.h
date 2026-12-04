@@ -4,8 +4,7 @@
 #include <cstdint>
 #include <optional>
 
-#include "chrono_compute/tensor/axes.h"
-#include "chrono_compute/tensor/layout.h"
+#include "chrono_compute/tensor/tensor.h"
 
 namespace chrono_compute::tensor {
 

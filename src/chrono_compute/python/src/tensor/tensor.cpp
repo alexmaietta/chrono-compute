@@ -14,7 +14,6 @@
 #include "chrono_compute/device/device.h"
 #include "chrono_compute/nanobind/axes.h"
 #include "chrono_compute/nanobind/casters.h"
-#include "chrono_compute/tensor/format.h"
 
 namespace chrono_compute::python {
 
@@ -23,8 +22,7 @@ using namespace nb::literals;
 void BindTensor(nb::module_& module) {
     BindTensorDType(module);
     BindTensorClass(module);
-    BindTensorCreation(module);
-    BindTensorCopy(module);
+    BindTensorOperations(module);
 }
 
 void BindTensorClass(nb::module_& module) {

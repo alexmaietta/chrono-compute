@@ -8,14 +8,116 @@
 
 #include "chrono_compute/device/device.h"
 #include "chrono_compute/device/runtime.h"
-#include "chrono_compute/tensor/copy.h"
-#include "chrono_compute/tensor/creation.h"
+#include "chrono_compute/tensor/dtype.h"
+#include "chrono_compute/tensor/operations.h"
 #include "chrono_compute/util/error.h"
 
 namespace chrono_compute::tensor {
 namespace {
 
-class Transfers : public ::testing::Test {
+struct Vertex {
+    float position[3];
+    uint16_t material;
+    uint16_t flags;
+};
+
+device::Ref<device::Device> CreateDevice() {
+    return device::Device::Create({device::Backend::Cpu});
+}
+
+TEST(Creation, FromHostKeepsTypedValues) {
+    const std::vector<int16_t> values = {3, -1, 7};
+
+    const Tensor tensor = FromHost(*CreateDevice(), values, "values");
+
+    EXPECT_EQ(tensor.Type(), DType::Int16);
+    EXPECT_EQ(tensor.Shape(), (Axes{3}));
+    EXPECT_EQ(tensor.Storage().GetBuffer().Label(), "values");
+    EXPECT_EQ(Read<int16_t>(tensor), values);
+}
+
+TEST(Creation, FromHostStoresStructsAsByteRecords) {
+    const std::vector<Vertex> vertices(5);
+
+    const Tensor tensor = FromHost(*CreateDevice(), vertices);
+
+    EXPECT_EQ(tensor.Type(), DType::UInt8);
+    EXPECT_EQ(tensor.Shape(), (Axes{5, int64_t(sizeof(Vertex))}));
+    EXPECT_NO_THROW(static_cast<void>(device::Ptr<Vertex>(tensor)));
+}
+
+TEST(Creation, FromHostNeedsTheShapesBytes) {
+    const std::vector<float> values(5);
+
+    EXPECT_THROW(FromHost(*CreateDevice(), DType::Float32, values, {2, 3}), util::Error);
+}
+
+TEST(Creation, ZerosAndFromHostUseTheCurrentDevice) {
+    const device::Ref<device::Device> device = CreateDevice();
+    const device::ScopedDevice scope(device);
+
+    EXPECT_EQ(&Zeros(DType::Bool, {4}).GetDevice(), device.Get());
+    EXPECT_EQ(&FromHost(std::vector<double>{1.0}).GetDevice(), device.Get());
+    EXPECT_THROW(Zeros(DType::Bool, {-4}), util::Error);
+}
+
+TEST(Creation, ZerosLikeMatchesTypeShapeAndDevice) {
+    const device::Ref<device::Device> device = CreateDevice();
+    const Tensor strided = Zeros(*device, DType::Int16, {4, 6}).Slice(1, 0, 6, 3);
+
+    const Tensor zeros = ZerosLike(strided);
+
+    EXPECT_EQ(zeros.Type(), DType::Int16);
+    EXPECT_EQ(zeros.Shape(), (Axes{4, 2}));
+    EXPECT_TRUE(zeros.IsContiguous());
+    EXPECT_EQ(&zeros.GetDevice(), device.Get());
+    EXPECT_EQ(Read<int16_t>(zeros), std::vector<int16_t>(8, 0));
+}
+
+TEST(Creation, BorrowsInterleavedCallerMemory) {
+    std::vector<Vertex> vertices(4);
+    const device::Ref<device::Device> device = CreateDevice();
+    const int64_t vertexFloats = sizeof(Vertex) / sizeof(float);
+    const int64_t vertexShorts = sizeof(Vertex) / sizeof(uint16_t);
+
+    const Tensor positions =
+        Borrow(*device, DType::Float32, vertices, Layout{{4, 3}, {vertexFloats, 1}});
+    const Tensor materials = Borrow(*device, DType::UInt16, vertices,
+                                    Layout{{4}, {vertexShorts}, offsetof(Vertex, material) / 2});
+
+    EXPECT_EQ(positions.Storage().HostView().data(), reinterpret_cast<std::byte*>(vertices.data()));
+    EXPECT_EQ(positions.Storage().Bytes(), 3 * sizeof(Vertex) + 12);
+    EXPECT_EQ(materials.Address(), reinterpret_cast<uintptr_t>(&vertices[0].material));
+    EXPECT_THROW(Borrow(*device, DType::Float32, vertices, Layout{{5, 3}, {vertexFloats, 1}}),
+                 util::Error);
+}
+
+TEST(Creation, BorrowsFlippedMemoryFromItsOrigin) {
+    std::vector<float> values(4);
+    const device::Ref<device::Device> device = CreateDevice();
+
+    const Tensor reversed = Borrow(*device, DType::Float32, values, Layout{{4}, {-1}, 3});
+
+    EXPECT_EQ(reversed.Address(), reinterpret_cast<uintptr_t>(&values[3]));
+    EXPECT_EQ(reversed.Storage().HostView().data(), reinterpret_cast<std::byte*>(values.data()));
+    EXPECT_EQ(reversed.Storage().Bytes(), 16u);
+    EXPECT_THROW(Borrow(*device, DType::Float32, values, Layout{{4}, {-1}}), util::Error);
+}
+
+TEST(Creation, BorrowRefusesOverlapAndMisalignment) {
+    std::vector<float> values(16);
+    const device::Ref<device::Device> device = CreateDevice();
+    const util::Span<std::byte> shifted{reinterpret_cast<std::byte*>(values.data()) + 2, 8};
+
+    EXPECT_THROW(Borrow(*device, DType::Float32, values, Layout{{4, 4}, {1, 1}}), util::Error);
+    EXPECT_THROW(Borrow(*device, DType::Float32, values, Layout{{4, 2}, {0, 1}}), util::Error);
+    EXPECT_THROW(Borrow(*device, DType::Float32, shifted, {2}), util::Error);
+    EXPECT_EQ(Borrow(*device, DType::Float32, values, Layout{{2, 2}, {3, 2}}).Elements(), 4);
+    EXPECT_EQ(Borrow(*device, DType::Float32, values, {4, 4}).Strides(), (Axes{4, 1}));
+    EXPECT_EQ(Borrow(*device, DType::Float32, values, {0, 4}).Elements(), 0);
+}
+
+class Operations : public ::testing::Test {
   protected:
     template <class T> Tensor Count(Axes shape) {
         std::vector<T> values(size_t(Zeros(*m_device, TensorElement<T>::type, shape).Elements()));
@@ -31,7 +133,7 @@ class Transfers : public ::testing::Test {
     device::ScopedDevice m_scope{m_device};
 };
 
-TEST_F(Transfers, ReadsViewsInLogicalOrder) {
+TEST_F(Operations, ReadsViewsInLogicalOrder) {
     const Tensor grid = Count<int32_t>({3, 4});
 
     EXPECT_EQ(Read<int32_t>(grid.Slice(1, 1, 3)), (std::vector<int32_t>{2, 3, 6, 7, 10, 11}));
@@ -43,7 +145,7 @@ TEST_F(Transfers, ReadsViewsInLogicalOrder) {
               (std::vector<int32_t>{5, 6, 7, 8, 5, 6, 7, 8}));
 }
 
-TEST_F(Transfers, ReadsIntoCallerMemory) {
+TEST_F(Operations, ReadsIntoCallerMemory) {
     const Tensor grid = Count<uint16_t>({2, 3});
     std::vector<uint16_t> columns(4);
 
@@ -52,7 +154,7 @@ TEST_F(Transfers, ReadsIntoCallerMemory) {
     EXPECT_EQ(columns, (std::vector<uint16_t>{1, 3, 4, 6}));
 }
 
-TEST_F(Transfers, StridedWritesLeaveGapsAlone) {
+TEST_F(Operations, StridedWritesLeaveGapsAlone) {
     const Tensor grid = Count<float>({2, 4});
 
     Write(grid.Slice(1, 3, -1, -2), std::vector<float>{-1, -2, -3, -4}).Wait();
@@ -60,7 +162,7 @@ TEST_F(Transfers, StridedWritesLeaveGapsAlone) {
     EXPECT_EQ(ReadStorage<float>(grid), (std::vector<float>{1, -2, 3, -1, 5, -4, 7, -3}));
 }
 
-TEST_F(Transfers, TypedTransfersCheckTheElement) {
+TEST_F(Operations, TypedTransfersCheckTheElement) {
     const Tensor floats = Zeros(DType::Float32, {2});
 
     EXPECT_THROW(Write(floats, std::vector<int32_t>{1, 2}), util::Error);
@@ -69,7 +171,7 @@ TEST_F(Transfers, TypedTransfersCheckTheElement) {
     EXPECT_NO_THROW(Write(floats, std::vector<std::byte>(8)));
 }
 
-TEST_F(Transfers, CopiesEveryElementSizeBetweenLayouts) {
+TEST_F(Operations, CopiesEveryElementSizeBetweenLayouts) {
     const auto transposes = [this](auto zero) {
         using T = decltype(zero);
         const Tensor source = Count<T>({3, 37});
@@ -87,7 +189,7 @@ TEST_F(Transfers, CopiesEveryElementSizeBetweenLayouts) {
     transposes(double());
 }
 
-TEST_F(Transfers, CopyRefusesMismatchesAndAliasing) {
+TEST_F(Operations, CopyRefusesMismatchesAndAliasing) {
     const Tensor grid = Count<int32_t>({4, 4});
 
     EXPECT_THROW(Copy(Zeros(DType::Int32, {4, 3}), grid), util::Error);
@@ -100,7 +202,7 @@ TEST_F(Transfers, CopyRefusesMismatchesAndAliasing) {
     EXPECT_THROW(Copy(grid, Zeros(*other, DType::Int32, {4, 4})), util::Error);
 }
 
-TEST_F(Transfers, FreeFunctionsRunOnTheTensorsDevice) {
+TEST_F(Operations, FreeFunctionsRunOnTheTensorsDevice) {
     const device::Ref<device::Device> other = device::Device::Create({device::Backend::Cpu});
     const Tensor elsewhere = Zeros(*other, DType::Int32, {3});
 
@@ -108,7 +210,7 @@ TEST_F(Transfers, FreeFunctionsRunOnTheTensorsDevice) {
     EXPECT_EQ(Read<int32_t>(elsewhere), (std::vector<int32_t>{4, 5, 6}));
 }
 
-TEST_F(Transfers, FillsPackedAndStridedTensors) {
+TEST_F(Operations, FillsPackedAndStridedTensors) {
     const Tensor bytes = Zeros(DType::UInt8, {3});
     const Tensor doubles = Zeros(DType::Float64, {2});
     const Tensor grid = Zeros(DType::Float32, {2, 3});
@@ -124,7 +226,7 @@ TEST_F(Transfers, FillsPackedAndStridedTensors) {
     EXPECT_THROW(Fill(grid, 1), util::Error);
 }
 
-TEST_F(Transfers, ContiguousCopiesOnlyWhenItMust) {
+TEST_F(Operations, ContiguousCopiesOnlyWhenItMust) {
     const Tensor grid = Count<int32_t>({2, 3});
 
     EXPECT_EQ(Contiguous(grid).Address(), grid.Address());
@@ -137,7 +239,7 @@ TEST_F(Transfers, ContiguousCopiesOnlyWhenItMust) {
     EXPECT_EQ(Read<int32_t>(clone), Read<int32_t>(grid));
 }
 
-TEST_F(Transfers, EmptyTensorsTransferNothing) {
+TEST_F(Operations, EmptyTensorsTransferNothing) {
     const Tensor empty = Zeros(DType::Float32, {0, 3}).Slice(1, 0, 3, 2);
 
     EXPECT_TRUE(Read<float>(empty).empty());

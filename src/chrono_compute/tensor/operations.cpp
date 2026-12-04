@@ -1,25 +1,24 @@
 // SPDX-License-Identifier: BSD-3-Clause
-#include "chrono_compute/tensor/copy.h"
+#include "chrono_compute/tensor/operations.h"
 
 #include <algorithm>
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
+#include <utility>
 
 #include <fmt/format.h>
 
 #include "chrono_compute/device/device.h"
 #include "chrono_compute/device/runtime.h"
-#include "chrono_compute/tensor/creation.h"
-#include "chrono_compute/tensor/format.h"
 #include "chrono_compute/util/error.h"
-#include "chrono_compute_tensor/strided_copy.h"
+#include "chrono_compute_tensor/strided.h"
 #include "geometry.h"
 
 namespace chrono_compute::tensor {
 namespace {
 
-constexpr uint64_t kMaxCopyThreads = uint64_t(kernels::kCopyThreads) * 65535;
+constexpr uint64_t kMaxWalkThreads = uint64_t(kernels::kWalkThreads) * 65535;
 
 struct CopyPlan {
     Axes shape;
@@ -61,7 +60,7 @@ bool IsByteCopy(const CopyPlan& plan) {
     return plan.shape.size() == 1 && stride == plan.sourceStrides[0] && std::abs(stride) == 1;
 }
 
-const device::EntryPoint<kernels::StridedCopyParams>& SelectCopyKernel(DType type) {
+const device::EntryPoint<kernels::StridedWalk>& SelectCopyKernel(DType type) {
     switch (DTypeBytes(type)) {
         case 1:
             return kernels::CopyStrided8;
@@ -74,25 +73,25 @@ const device::EntryPoint<kernels::StridedCopyParams>& SelectCopyKernel(DType typ
     }
 }
 
-device::Operation LaunchStridedCopy(device::CommandQueue& queue, const Tensor& destination,
-                                    const Tensor& source, const CopyPlan& plan) {
-    const int64_t elementBytes = int64_t(DTypeBytes(destination.Type()));
+kernels::StridedWalk PlanWalk(const Tensor& destination, const Tensor& source,
+                              const CopyPlan& plan) {
+    const int64_t sourceBytes = int64_t(DTypeBytes(source.Type()));
+    const int64_t destinationBytes = int64_t(DTypeBytes(destination.Type()));
     const size_t axes = plan.shape.size();
-    kernels::StridedCopyParams params{};
-    params.source = device::Ptr<uint8_t>(source.Address());
-    params.destination = device::Ptr<uint8_t>(destination.Address());
+    kernels::StridedWalk walk{};
+    walk.source = device::Ptr<uint8_t>(source.Address());
+    walk.destination = device::Ptr<uint8_t>(destination.Address());
     for (size_t axis = 0; axis < axes; ++axis) {
-        params.sourceStrides[axis] = plan.sourceStrides[axis] * elementBytes;
-        params.destinationStrides[axis] = plan.destinationStrides[axis] * elementBytes;
-        params.shape[axis] = uint64_t(plan.shape[axis]);
+        walk.sourceStrides[axis] = plan.sourceStrides[axis] * sourceBytes;
+        walk.destinationStrides[axis] = plan.destinationStrides[axis] * destinationBytes;
+        walk.shape[axis] = uint64_t(plan.shape[axis]);
     }
 
-    params.axes = uint32_t(axes);
-    params.rowRuns = (params.shape[axes - 1] + kernels::kCopyRun - 1) / kernels::kCopyRun;
-    params.runs = uint64_t(CountElements(plan.shape)) / params.shape[axes - 1] * params.rowRuns;
-    params.threads = std::min(params.runs, kMaxCopyThreads);
-    return queue.Launch(SelectCopyKernel(destination.Type()), device::Threads(params.threads),
-                        params);
+    walk.axes = uint32_t(axes);
+    walk.rowRuns = (walk.shape[axes - 1] + kernels::kWalkRun - 1) / kernels::kWalkRun;
+    walk.runs = uint64_t(CountElements(plan.shape)) / walk.shape[axes - 1] * walk.rowRuns;
+    walk.threads = std::min(walk.runs, kMaxWalkThreads);
+    return walk;
 }
 
 void RequireSameDevice(const device::CommandQueue& queue, const Tensor& tensor) {
@@ -109,12 +108,12 @@ bool SharesMemory(const Tensor& first, const Tensor& second) {
            secondBegin < firstBegin + first.Storage().Bytes();
 }
 
-void RequireCopy(const device::CommandQueue& queue, const Tensor& destination,
-                 const Tensor& source) {
+void RequireTransfer(const device::CommandQueue& queue, const Tensor& destination,
+                     const Tensor& source) {
     RequireSameDevice(queue, destination);
     RequireSameDevice(queue, source);
-    if (destination.Type() != source.Type() || destination.Shape() != source.Shape()) {
-        throw util::Error(fmt::format("can't copy a {} tensor {} into a {} tensor {}",
+    if (destination.Shape() != source.Shape()) {
+        throw util::Error(fmt::format("can't move a {} tensor {} into a {} tensor {}",
                                       source.Type(), source.Shape(), destination.Type(),
                                       destination.Shape()));
     }
@@ -149,6 +148,60 @@ uint32_t RepeatPattern(util::Span<const std::byte> element) {
 }
 
 } // namespace
+
+Tensor Zeros(device::Device& device, DType type, Axes shape, std::string label) {
+    RequireShape(shape);
+    const uint64_t bytes = uint64_t(CountElements(shape)) * DTypeBytes(type);
+    return Tensor(device.CreateBuffer({bytes, device::MemoryType::Device, std::move(label)})->All(),
+                  type, shape);
+}
+
+Tensor Zeros(DType type, Axes shape, std::string label) {
+    return Zeros(device::CurrentDevice(), type, shape, std::move(label));
+}
+
+Tensor ZerosLike(const Tensor& tensor, std::string label) {
+    return Zeros(tensor.GetDevice(), tensor.Type(), tensor.Shape(), std::move(label));
+}
+
+Tensor FromHost(device::Device& device, DType type, util::Span<const std::byte> bytes, Axes shape,
+                std::string label) {
+    RequireShape(shape);
+    const uint64_t expected = uint64_t(CountElements(shape)) * DTypeBytes(type);
+    if (bytes.size() != expected) {
+        throw util::Error(fmt::format("a {} tensor {} holds {} bytes, not {}", type, shape,
+                                      expected, bytes.size()));
+    }
+    return Tensor(device.CreateBuffer(bytes, std::move(label))->All(), type, shape);
+}
+
+Tensor FromHost(DType type, util::Span<const std::byte> bytes, Axes shape, std::string label) {
+    return FromHost(device::CurrentDevice(), type, bytes, shape, std::move(label));
+}
+
+Tensor Borrow(device::Device& device, DType type, util::Span<std::byte> memory, Axes shape,
+              std::shared_ptr<void> keep) {
+    return Borrow(device, type, memory, Layout{shape, PackedStrides(shape)}, std::move(keep));
+}
+
+Tensor Borrow(device::Device& device, DType type, util::Span<std::byte> memory, Layout layout,
+              std::shared_ptr<void> keep) {
+    RequireLayout(layout);
+    if (StridesOverlap(layout.shape, layout.strides)) {
+        throw util::Error(fmt::format("a borrowed {} tensor {} with strides {} has elements that "
+                                      "overlap",
+                                      type, layout.shape, layout.strides));
+    }
+    return Tensor(device.Borrow(memory, std::move(keep))->All(), type, std::move(layout));
+}
+
+Tensor Borrow(DType type, util::Span<std::byte> memory, Axes shape, std::shared_ptr<void> keep) {
+    return Borrow(device::CurrentDevice(), type, memory, shape, std::move(keep));
+}
+
+Tensor Borrow(DType type, util::Span<std::byte> memory, Layout layout, std::shared_ptr<void> keep) {
+    return Borrow(device::CurrentDevice(), type, memory, std::move(layout), std::move(keep));
+}
 
 device::Operation Write(device::CommandQueue& queue, const Tensor& destination,
                         util::Span<const std::byte> bytes) {
@@ -193,7 +246,11 @@ device::Operation ReadAsync(const Tensor& source, util::Span<std::byte> destinat
 
 device::Operation Copy(device::CommandQueue& queue, const Tensor& destination,
                        const Tensor& source) {
-    RequireCopy(queue, destination, source);
+    RequireTransfer(queue, destination, source);
+    if (destination.Type() != source.Type()) {
+        throw util::Error(fmt::format("can't copy a {} tensor into a {} tensor", source.Type(),
+                                      destination.Type()));
+    }
     if (destination.Elements() == 0) {
         return queue.Mark();
     }
@@ -202,7 +259,8 @@ device::Operation Copy(device::CommandQueue& queue, const Tensor& destination,
     if (IsByteCopy(plan)) {
         return queue.Copy(destination.Storage(), source.Storage());
     }
-    return LaunchStridedCopy(queue, destination, source, plan);
+    const kernels::StridedWalk walk = PlanWalk(destination, source, plan);
+    return queue.Launch(SelectCopyKernel(destination.Type()), device::Threads(walk.threads), walk);
 }
 
 device::Operation Copy(const Tensor& destination, const Tensor& source) {

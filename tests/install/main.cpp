@@ -7,7 +7,7 @@
 #include "chrono_compute/device/runtime.h"
 #include "chrono_compute/profiler/frame.h"
 #include "chrono_compute/profiler/record.h"
-#include "chrono_compute/tensor/creation.h"
+#include "chrono_compute/tensor/operations.h"
 #include "chrono_compute/util/environment.h"
 #include "chrono_compute/util/error.h"
 #include "chrono_compute/util/log.h"

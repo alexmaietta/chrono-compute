@@ -2,20 +2,15 @@
 chrono_compute_library(
     tensor
     SOURCES
-        copy.cpp
-        creation.cpp
         dtype.cpp
         geometry.cpp
         geometry.h
+        operations.cpp
         tensor.cpp
     PUBLIC_HEADERS
-        axes.h
-        copy.h
-        creation.h
         dtype.h
-        element.h
-        format.h
-        layout.h
+        kernels/elements.h
+        operations.h
         tensor.h
     PUBLIC_DEPENDS
         device
@@ -26,5 +21,5 @@ chrono_compute_target_kernels(
     chrono_compute_tensor
     NAMESPACE chrono_compute::tensor::kernels
     SOURCES
-        kernels/strided_copy.slang
+        kernels/strided.slang
 )

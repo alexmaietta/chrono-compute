@@ -5,7 +5,7 @@
 
 #include <nanobind/nanobind.h>
 
-#include "chrono_compute/tensor/axes.h"
+#include "chrono_compute/tensor/tensor.h"
 
 namespace nanobind::detail {
 

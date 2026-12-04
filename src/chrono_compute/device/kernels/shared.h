@@ -4,6 +4,7 @@
 #ifdef __SLANG__
 
 #define CHRONO_COMPUTE_SHARED
+#define CHRONO_COMPUTE_CONSTEXPR
 #define CHRONO_COMPUTE_CONSTANT static const
 #define CHRONO_COMPUTE_DEFAULT(value)
 #define CHRONO_COMPUTE_CHECK_SIZE(type, bytes)
@@ -23,6 +24,7 @@
 #include <cstdint>
 
 #define CHRONO_COMPUTE_SHARED inline
+#define CHRONO_COMPUTE_CONSTEXPR constexpr
 #define CHRONO_COMPUTE_CONSTANT inline constexpr
 #define CHRONO_COMPUTE_DEFAULT(value) = value
 #define CHRONO_COMPUTE_CHECK_SIZE(type, bytes)                                                     \

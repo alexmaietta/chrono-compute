@@ -6,7 +6,7 @@
 #include <gtest/gtest.h>
 
 #include "chrono_compute/device/device.h"
-#include "chrono_compute/tensor/creation.h"
+#include "chrono_compute/tensor/operations.h"
 #include "chrono_compute/tensor/tensor.h"
 #include "chrono_compute/util/error.h"
 
