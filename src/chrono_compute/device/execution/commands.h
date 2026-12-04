@@ -16,11 +16,6 @@ namespace backends {
 class BackendKernel;
 } // namespace backends
 
-struct Location {
-    std::shared_ptr<const Allocation> allocation;
-    uint64_t offset = 0;
-};
-
 struct CopyCommand {
     Location destination;
     Location source;

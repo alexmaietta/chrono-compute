@@ -23,8 +23,7 @@ class Allocator {
     explicit Allocator(backends::BackendDevice& backend);
 
     std::shared_ptr<const Allocation> Allocate(uint64_t bytes, MemoryType memory);
-    std::shared_ptr<const Allocation> Borrow(util::Span<std::byte> memory,
-                                             std::shared_ptr<void> keep);
+    Location Borrow(util::Span<std::byte> memory, std::shared_ptr<void> keep);
 
     std::shared_ptr<const Allocation> Find(uint64_t address) const;
     MemoryStats Stats() const;

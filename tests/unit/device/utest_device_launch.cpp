@@ -115,6 +115,22 @@ TEST(Launch, ZeroThreadsRecordNothing) {
     EXPECT_EQ(launched.value, queue.Submitted());
 }
 
+TEST(Launch, FindsBuffersWhoseMemoryWasBorrowed) {
+    const Ref<Device> device = CreateDevice();
+    CommandQueue& queue = device->GetQueue();
+    const Ref<Buffer> values = CreateValues(*device, {2.0f, 4.0f});
+    queue.WaitIdle();
+
+    Ref<Buffer> borrowed = device->Borrow(
+        {reinterpret_cast<std::byte*>(static_cast<uintptr_t>(values->Address())), sizeof(float)});
+    EXPECT_EQ(borrowed->Storage(), values->Storage());
+    EXPECT_EQ(borrowed->Memory(), MemoryType::Device);
+    borrowed.Reset();
+
+    queue.Launch(test::kernels::Scale, Threads(2), {values->All(), 2, 3.0f});
+    EXPECT_EQ(queue.ReadAsync(values->All()).Values<float>(), (std::vector<float>{6.0f, 12.0f}));
+}
+
 TEST(Launch, NeedsCodeAsDeterministicAsTheDevice) {
     const Ref<Device> device = CreateDevice(Determinism::CrossBackend);
     CommandQueue& queue = device->GetQueue();
