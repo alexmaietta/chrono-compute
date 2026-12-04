@@ -58,6 +58,16 @@ TEST(Runtime, FreeFunctionsRunOnTheBuffersDevice) {
     EXPECT_EQ(Read<uint32_t>(buffer->All()), std::vector<uint32_t>{7});
 }
 
+TEST(Runtime, SelectsTheCurrentQueueOnlyForItsOwnDevice) {
+    const Ref<Device> device = Device::Create({Backend::Cpu});
+    const Ref<Device> other = Device::Create({Backend::Cpu});
+    CommandQueue& copies = device->GetQueue(QueueKind::Copy);
+    const ScopedQueue scope(copies);
+
+    EXPECT_EQ(&SelectQueue(device->CreateBuffer({4})->All()), &copies);
+    EXPECT_EQ(&SelectQueue(other->CreateBuffer({4})->All()), &other->GetQueue());
+}
+
 TEST(Runtime, BorrowsOnTheCurrentDevice) {
     const Ref<Device> device = Device::Create({Backend::Cpu});
     const ScopedDevice scope(device);

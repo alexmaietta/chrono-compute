@@ -73,6 +73,10 @@ void BindDeviceRuntime(nb::module_& module) {
     module.def(
         "current_queue", [] { return CastQueue(device::CurrentQueue()); },
         nb::sig("def current_queue() -> CommandQueue"));
+    module.def(
+        "select_queue",
+        [](const device::BufferRange& range) { return CastQueue(device::SelectQueue(range)); },
+        "range"_a, nb::sig("def select_queue(range: BufferRange) -> CommandQueue"));
 
     nb::class_<DeviceScope> deviceScope(module, "ScopedDevice");
     deviceScope.def(nb::init<device::Ref<device::Device>>(), "device"_a);

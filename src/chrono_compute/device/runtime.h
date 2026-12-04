@@ -27,6 +27,8 @@ CHRONO_COMPUTE_DEVICE_API void SetDevice(Ref<Device> device);
 
 CHRONO_COMPUTE_DEVICE_API CommandQueue& CurrentQueue();
 
+CHRONO_COMPUTE_DEVICE_API CommandQueue& SelectQueue(const BufferRange& range);
+
 class CHRONO_COMPUTE_DEVICE_API ThreadScope {
   public:
     ThreadScope(const ThreadScope&) = delete;

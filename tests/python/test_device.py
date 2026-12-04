@@ -241,6 +241,18 @@ def test_runtime_runs_on_the_buffers_device() -> None:
         assert device.fill(buffer.all(), 0).queue is other.get_queue()
 
 
+def test_select_queue_prefers_the_current_queue_on_its_device() -> None:
+    gpu = create_cpu_device()
+    other = create_cpu_device()
+    copies = gpu.get_queue(device.QueueKind.COPY)
+
+    with device.ScopedQueue(copies):
+        assert device.select_queue(gpu.create_buffer(device.BufferDesc(WORD)).all()) is copies
+        assert device.select_queue(other.create_buffer(device.BufferDesc(WORD)).all()) is (
+            other.get_queue()
+        )
+
+
 def test_scoped_queue_makes_its_device_current() -> None:
     other = create_cpu_device()
 

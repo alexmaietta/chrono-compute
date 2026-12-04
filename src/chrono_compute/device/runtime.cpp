@@ -16,13 +16,13 @@ ThreadState& GetThreadState() {
     return state;
 }
 
-CommandQueue& QueueFor(const BufferRange& range) {
+} // namespace
+
+CommandQueue& SelectQueue(const BufferRange& range) {
     Device& device = range.GetBuffer().GetDevice();
     const bool current = GetThreadState().device.Get() == &device;
     return current ? CurrentQueue() : device.GetQueue();
 }
-
-} // namespace
 
 Device& CurrentDevice() {
     ThreadState& state = GetThreadState();
@@ -77,15 +77,15 @@ Ref<Buffer> Borrow(util::Span<std::byte> memory, std::shared_ptr<void> keep, std
 }
 
 Operation Write(const BufferRange& destination, util::Span<const std::byte> bytes) {
-    return QueueFor(destination).Write(destination, bytes);
+    return SelectQueue(destination).Write(destination, bytes);
 }
 
 Operation Copy(const BufferRange& destination, const BufferRange& source) {
-    return QueueFor(destination).Copy(destination, source);
+    return SelectQueue(destination).Copy(destination, source);
 }
 
 Operation Fill(const BufferRange& destination, uint32_t value) {
-    return QueueFor(destination).Fill(destination, value);
+    return SelectQueue(destination).Fill(destination, value);
 }
 
 BufferRange Upload(util::Span<const std::byte> bytes) {
@@ -93,11 +93,11 @@ BufferRange Upload(util::Span<const std::byte> bytes) {
 }
 
 Download ReadAsync(const BufferRange& source) {
-    return QueueFor(source).ReadAsync(source);
+    return SelectQueue(source).ReadAsync(source);
 }
 
 Operation ReadAsync(const BufferRange& source, util::Span<std::byte> destination) {
-    return QueueFor(source).ReadAsync(source, destination);
+    return SelectQueue(source).ReadAsync(source, destination);
 }
 
 Operation Launch(const EntryPointInfo& entry, const Extent& extent,
