@@ -22,6 +22,18 @@ TEST(Buffer, MayBeEmpty) {
     EXPECT_TRUE(download.Bytes().empty());
 }
 
+TEST(Buffer, StartsZeroedAtEverySize) {
+    const Ref<Device> device = Device::Create({Backend::Cpu});
+    constexpr uint64_t kSizes[] = {12, (uint64_t(1) << 18) + 12};
+
+    for (const uint64_t bytes : kSizes) {
+        const Ref<Buffer> buffer = device->CreateBuffer({bytes});
+        const std::vector<std::byte> read =
+            device->GetQueue().ReadAsync(buffer->All()).Values<std::byte>();
+        EXPECT_EQ(read, std::vector<std::byte>(bytes)) << bytes << " bytes";
+    }
+}
+
 TEST(Buffer, ShowsOnlyHostVisibleMemoryToTheHost) {
     const Ref<Device> device = Device::Create({Backend::Cpu});
     const Ref<Buffer> upload = device->CreateBuffer({16, MemoryType::Upload});

@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: BSD-3-Clause
-#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -9,6 +8,7 @@
 #ifdef _WIN32
 #include <windows.h>
 #else
+#include <sys/mman.h>
 #include <unistd.h>
 #endif
 
@@ -23,47 +23,82 @@ namespace chrono_compute::device::backends::cpu {
 namespace {
 
 constexpr std::align_val_t kAlignment{256};
+constexpr uint64_t kMappedBytes = uint64_t(1) << 18;
 
-class HostAllocation final : public Allocation {
-  public:
-    HostAllocation(uint64_t size, MemoryType memory) : m_memory(Reserve(size)) {
-        address = static_cast<uint64_t>(reinterpret_cast<uintptr_t>(m_memory));
-        bytes = size;
-        if (memory != MemoryType::Device) {
-            host = {m_memory, size_t(size)};
-        }
+std::byte* RequireMemory(void* memory, uint64_t size) {
+    if (!memory) {
+        throw util::OutOfMemoryError(fmt::format("the host has no {} bytes to spare", size));
     }
+    return static_cast<std::byte*>(memory);
+}
 
+std::byte* AllocateZeroedHeap(uint64_t size) {
+    std::byte* memory = RequireMemory(::operator new(size_t(size), kAlignment, std::nothrow), size);
+    std::memset(memory, 0, size_t(size));
+    return memory;
+}
+
+std::byte* MapZeroedPages(uint64_t size) {
+#ifdef _WIN32
+    void* memory = VirtualAlloc(nullptr, size_t(size), MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+#else
+    void* memory =
+        mmap(nullptr, size_t(size), PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    if (memory == MAP_FAILED) {
+        memory = nullptr;
+    }
+#endif
+    return RequireMemory(memory, size);
+}
+
+class HostAllocation : public Allocation {
+  public:
     HostAllocation(const HostAllocation&) = delete;
     HostAllocation& operator=(const HostAllocation&) = delete;
 
-    ~HostAllocation() override {
-        ::operator delete(m_memory, kAlignment);
-    }
-
-  private:
-    static std::byte* Reserve(uint64_t size) {
-        const size_t reserved = std::max<size_t>(size_t(size), 1);
-        try {
-            auto* memory = static_cast<std::byte*>(::operator new(reserved, kAlignment));
-            std::memset(memory, 0, reserved);
-            return memory;
-        } catch (const std::bad_alloc&) {
-            throw util::OutOfMemoryError(fmt::format("the host has no {} bytes to spare", size));
+  protected:
+    HostAllocation(std::byte* memory, uint64_t size, MemoryType type) {
+        address = static_cast<uint64_t>(reinterpret_cast<uintptr_t>(memory));
+        bytes = size;
+        if (type != MemoryType::Device) {
+            host = {memory, size_t(size)};
         }
     }
 
-    std::byte* m_memory;
+    std::byte* Memory() const {
+        return reinterpret_cast<std::byte*>(static_cast<uintptr_t>(address));
+    }
 };
 
-class BorrowedAllocation final : public Allocation {
+class HeapAllocation final : public HostAllocation {
+  public:
+    HeapAllocation(uint64_t size, MemoryType type)
+        : HostAllocation(AllocateZeroedHeap(size), size, type) {}
+
+    ~HeapAllocation() override {
+        ::operator delete(Memory(), kAlignment);
+    }
+};
+
+class MappedAllocation final : public HostAllocation {
+  public:
+    MappedAllocation(uint64_t size, MemoryType type)
+        : HostAllocation(MapZeroedPages(size), size, type) {}
+
+    ~MappedAllocation() override {
+#ifdef _WIN32
+        VirtualFree(Memory(), 0, MEM_RELEASE);
+#else
+        munmap(Memory(), size_t(bytes));
+#endif
+    }
+};
+
+class BorrowedAllocation final : public HostAllocation {
   public:
     BorrowedAllocation(util::Span<std::byte> memory, std::shared_ptr<void> keep)
-        : m_keep(std::move(keep)) {
-        address = static_cast<uint64_t>(reinterpret_cast<uintptr_t>(memory.data()));
-        bytes = memory.size();
-        host = memory;
-    }
+        : HostAllocation(memory.data(), memory.size(), MemoryType::Shared),
+          m_keep(std::move(keep)) {}
 
   private:
     std::shared_ptr<void> m_keep;
@@ -72,7 +107,10 @@ class BorrowedAllocation final : public Allocation {
 class CpuDevice final : public BackendDevice {
   public:
     std::shared_ptr<const Allocation> Allocate(uint64_t bytes, MemoryType memory) override {
-        return std::make_shared<HostAllocation>(bytes, memory);
+        if (bytes >= kMappedBytes) {
+            return std::make_shared<MappedAllocation>(bytes, memory);
+        }
+        return std::make_shared<HeapAllocation>(bytes, memory);
     }
 
     std::shared_ptr<const Allocation> Borrow(util::Span<std::byte> memory,
