@@ -69,7 +69,7 @@ TEST(KernelCompilerEmit, ModuleCodeGetsARowPerEntry) {
     EXPECT_TRUE(Contains(source, "\"Second\", {kCode0, sizeof(kCode0)}")) << source;
 }
 
-TEST(KernelCompilerEmit, HostCodeWrapsEachEntryAndSchedulesBarriersCooperatively) {
+TEST(KernelCompilerEmit, HostRowsAdaptEachEntryAndScheduleBarriersCooperatively) {
     const CompiledModule compiled{{{KernelTarget::Cpu,
                                     Determinism::None,
                                     "void Sync() { HostGroupBarrier(); }",
@@ -79,11 +79,14 @@ TEST(KernelCompilerEmit, HostCodeWrapsEachEntryAndSchedulesBarriersCooperatively
     const std::string source = FormatSource(DescribeRequest("reflected.slang"), compiled);
     const std::string host = FormatHostCode(compiled);
 
-    EXPECT_TRUE(Contains(source, "\"Sync\", {}, {&cpu0::RunGroups_Sync, &cpu0::RunThread_Sync, "
-                                 "::chrono_compute::device::LaneSchedule::Cooperative}"))
+    EXPECT_TRUE(Contains(source,
+                         "\"Sync\", {}, {&::chrono_compute::device::RunHostGroups<&cpu0::Sync>, "
+                         "&::chrono_compute::device::RunHostThread<&cpu0::Sync_Thread>, "
+                         "::chrono_compute::device::LaneSchedule::Cooperative}"))
         << source;
+    EXPECT_TRUE(Contains(host, "#include \"chrono_compute/device/kernels/host_prelude.h\""))
+        << host;
     EXPECT_TRUE(Contains(host, "namespace cpu0 {\n\nvoid Sync() { HostGroupBarrier(); }")) << host;
-    EXPECT_TRUE(Contains(host, "void RunGroups_Sync(")) << host;
 }
 
 } // namespace

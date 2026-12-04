@@ -45,6 +45,7 @@ chrono_compute_library(
         execution/operation.h
         execution/queue.h
         kernels/group.h
+        kernels/host_prelude.h
         kernels/host_runtime.h
         kernels/ptr.h
         kernels/shared.h
