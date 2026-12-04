@@ -25,13 +25,9 @@
 namespace chrono_compute::device {
 namespace {
 
-bool IsEmpty(const Groups& groups) {
-    return groups.x == 0 || groups.y == 0 || groups.z == 0;
-}
-
 struct PointerUses {
     std::vector<Access> accesses;
-    Retained retained;
+    std::vector<std::shared_ptr<const Allocation>> allocations;
 };
 
 PointerUses FindPointerUses(const EntryPointInfo& entry, util::Span<const std::byte> params,
@@ -51,9 +47,8 @@ PointerUses FindPointerUses(const EntryPointInfo& entry, util::Span<const std::b
                                           entry.Name(), offset, address));
         }
         const uint64_t start = address - allocation->address;
-        uses.accesses.push_back(
-            {allocation.get(), start, allocation->bytes - start, AccessMode::Write});
-        uses.retained.push_back(std::move(allocation));
+        uses.accesses.push_back({*allocation, start, allocation->bytes - start, AccessMode::Write});
+        uses.allocations.push_back(std::move(allocation));
     }
     return uses;
 }
@@ -62,9 +57,9 @@ PointerUses FindPointerUses(const EntryPointInfo& entry, util::Span<const std::b
 
 struct CommandQueue::State {
     State(Device& device, std::unique_ptr<backends::BackendQueue> backend,
-          const DeviceServices& services)
-        : traffic(services.traffic), initializer(services.initializer),
-          arena(device, services.allocator), open(services.traffic), sink(std::move(backend)) {}
+          const DeviceServices& deviceServices)
+        : services(deviceServices), arena(device, deviceServices.allocator),
+          sink(std::move(backend)) {}
 
     uint64_t Pending() const {
         return open.Empty() ? sink.Submitted() : sink.Submitted() + 1;
@@ -75,17 +70,18 @@ struct CommandQueue::State {
             return sink.Submitted();
         }
 
-        initializer.Precede(open);
-        return sink.Submit(open.Finish());
+        services.initializer.Precede(open);
+        RecordedWork work = open.Finish();
+        services.traffic.barriers += work.barriers;
+        return sink.Submit(std::move(work));
     }
 
     void Retire(uint64_t completed) {
         sink.Retire(completed);
-        initializer.Retire();
+        services.initializer.Retire();
     }
 
-    TrafficCounters& traffic;
-    ResourceInitializer& initializer;
+    const DeviceServices& services;
     TransientArena arena;
     Recording open;
     QueueSink sink;
@@ -95,7 +91,7 @@ struct CommandQueue::State {
 CommandQueue::CommandQueue(Device& device, QueueKind kind,
                            std::unique_ptr<backends::BackendQueue> backend,
                            const DeviceServices& services)
-    : m_device(device), m_kind(kind), m_services(services),
+    : m_device(device), m_kind(kind),
       m_state(std::make_unique<State>(device, std::move(backend), services)) {}
 
 CommandQueue::~CommandQueue() = default;
@@ -137,7 +133,7 @@ Operation CommandQueue::Copy(const BufferRange& destination, const BufferRange& 
     const std::lock_guard<std::mutex> lock(m_state->mutex);
     if (bytes > 0) {
         m_state->open.RecordCopy(destination, source);
-        m_state->traffic.copiedBytes += bytes;
+        m_state->services.traffic.copiedBytes += bytes;
     }
     return {this, m_state->Pending()};
 }
@@ -161,7 +157,7 @@ BufferRange CommandQueue::Upload(util::Span<const std::byte> bytes) {
     const std::lock_guard<std::mutex> lock(m_state->mutex);
     const BufferRange staged = m_state->arena.Take(bytes.size(), MemoryType::Upload);
     std::copy(bytes.begin(), bytes.end(), staged.HostView().begin());
-    m_state->traffic.uploadedBytes += bytes.size();
+    m_state->services.traffic.uploadedBytes += bytes.size();
     return staged;
 }
 
@@ -190,7 +186,7 @@ Download CommandQueue::ReadAsync(util::Span<const BufferRange> sources) {
         }
         offset += source.Bytes();
     }
-    m_state->traffic.downloadedBytes += total;
+    m_state->services.traffic.downloadedBytes += total;
     return Download({this, m_state->Pending()}, staged);
 }
 
@@ -207,16 +203,15 @@ Operation CommandQueue::ReadAsync(const BufferRange& source, util::Span<std::byt
     const bool borrowsDestination =
         m_device.Has(Feature::HostMemoryAccess) && m_device.Has(Feature::HostMemoryImport);
     if (borrowsDestination) {
-        m_state->traffic.downloadedBytes += destination.size();
+        m_state->services.traffic.downloadedBytes += destination.size();
         return Copy(m_device.Borrow(destination, {}, "readback")->All(), source);
     }
 
     const std::lock_guard<std::mutex> lock(m_state->mutex);
     const BufferRange staged = m_state->arena.Take(destination.size(), MemoryType::Readback);
     m_state->open.RecordCopy(staged, source);
-    m_state->traffic.downloadedBytes += destination.size();
-    m_state->open.RunWhenComplete([staged, destination] {
-        const util::Span<const std::byte> host = staged.HostView();
+    m_state->services.traffic.downloadedBytes += destination.size();
+    m_state->open.RunWhenComplete([host = staged.HostView(), destination] {
         std::copy(host.begin(), host.end(), destination.begin());
     });
     return {this, m_state->Pending()};
@@ -229,15 +224,20 @@ Operation CommandQueue::Launch(const EntryPointInfo& entry, const Extent& extent
                                       entry.ParamBytes(), params.size()));
     }
     const Groups groups = CountGroups(entry.GroupSize(), extent);
-    if (IsEmpty(groups)) {
+    const bool noThreads = groups.x == 0 || groups.y == 0 || groups.z == 0;
+    if (noThreads) {
         return Mark();
     }
 
-    PointerUses uses = FindPointerUses(entry, params, m_services.allocator);
-    LaunchCommand launch{m_services.kernels.Load(entry), groups, {params.begin(), params.end()}};
+    PointerUses uses = FindPointerUses(entry, params, m_state->services.allocator);
+    LaunchCommand launch{
+        m_state->services.kernels.Load(entry), groups, {params.begin(), params.end()}};
 
     const std::lock_guard<std::mutex> lock(m_state->mutex);
-    m_state->open.Record(std::move(launch), uses.accesses, std::move(uses.retained));
+    m_state->open.Record(std::move(launch), uses.accesses);
+    for (const std::shared_ptr<const Allocation>& allocation : uses.allocations) {
+        m_state->open.Retain(allocation);
+    }
     return {this, m_state->Pending()};
 }
 
@@ -250,12 +250,9 @@ void CommandQueue::Follow(const Operation& operation) {
     if (&other.m_device != &m_device) {
         throw util::UnsupportedError("a queue follows only queues of its own device");
     }
-    if (operation.value > other.Submitted()) {
-        other.Flush();
-    }
-
+    const backends::TimelinePoint point = other.FlushThrough(operation.value);
     const std::lock_guard<std::mutex> lock(m_state->mutex);
-    m_state->open.Follow({other.m_state->sink.Timeline(), operation.value});
+    m_state->open.Follow(point);
 }
 
 Operation CommandQueue::Mark() {
@@ -269,18 +266,7 @@ Operation CommandQueue::Flush() {
 }
 
 void CommandQueue::Wait(uint64_t value) {
-    {
-        const std::lock_guard<std::mutex> lock(m_state->mutex);
-        if (value > m_state->sink.Submitted()) {
-            m_state->Submit();
-        }
-        if (value > m_state->sink.Submitted()) {
-            throw util::Error(fmt::format("waiting on submission {} of a queue that has made {}",
-                                          value, m_state->sink.Submitted()));
-        }
-    }
-
-    m_state->sink.Timeline().Wait(value);
+    FlushThrough(value).timeline.get().Wait(value);
     const std::lock_guard<std::mutex> lock(m_state->mutex);
     m_state->Retire(m_state->sink.Completed());
 }
@@ -307,6 +293,18 @@ void CommandQueue::RequireOwned(const BufferRange& range) const {
         throw util::Error(
             fmt::format("buffer \"{}\" belongs to another device than its queue", buffer.Label()));
     }
+}
+
+backends::TimelinePoint CommandQueue::FlushThrough(uint64_t value) {
+    const std::lock_guard<std::mutex> lock(m_state->mutex);
+    if (value > m_state->Pending()) {
+        throw util::Error(fmt::format("submission {} is beyond the {} a queue has recorded", value,
+                                      m_state->Pending()));
+    }
+    if (value > m_state->sink.Submitted()) {
+        m_state->Submit();
+    }
+    return {m_state->sink.Timeline(), value};
 }
 
 } // namespace chrono_compute::device

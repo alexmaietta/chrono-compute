@@ -46,6 +46,7 @@ class Allocator {
         uint64_t reservedBytes = 0;
     };
 
+    void Count(Counted counted);
     std::shared_ptr<const Allocation> Track(std::shared_ptr<const Allocation> allocation,
                                             Counted counted);
 

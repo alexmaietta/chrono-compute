@@ -37,6 +37,7 @@ chrono_compute_library(
         execution/traffic.h
         execution/transient_arena.cpp
         execution/transient_arena.h
+        memory/alignment.h
         memory/allocation.h
         memory/allocator.cpp
         memory/allocator.h

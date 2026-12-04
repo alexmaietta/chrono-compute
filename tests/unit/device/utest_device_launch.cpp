@@ -151,9 +151,9 @@ TEST(Launch, BarriersOnlySeparateLaunchesSharingABuffer) {
 
     queue.Launch(AddScalar, Threads(1), {first->All(), 1, 1.0f});
     queue.Launch(AddScalar, Threads(1), {second->All(), 1, 1.0f});
-    EXPECT_EQ(device->Traffic().barriers, 0u);
-
     queue.Launch(AddScalar, Threads(1), {first->All(), 1, 1.0f});
+    queue.Flush();
+
     EXPECT_EQ(device->Traffic().barriers, 1u);
 }
 

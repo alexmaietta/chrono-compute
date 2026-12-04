@@ -11,6 +11,7 @@ chrono_compute_test(
         utest_device_failure.cpp
         utest_device_kernels.cpp
         utest_device_launch.cpp
+        utest_device_lifetime.cpp
         utest_device_queue.cpp
         utest_device_runtime.cpp
 )

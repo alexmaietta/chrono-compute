@@ -6,35 +6,26 @@
 
 #include "chrono_compute/device/backends/backend.h"
 #include "chrono_compute/device/device.h"
+#include "chrono_compute/device/memory/alignment.h"
 
 namespace chrono_compute::device {
 namespace {
 
 constexpr uint64_t kWordBytes = 4;
 
-uint64_t RoundUpToWords(uint64_t bytes) {
-    return (bytes + kWordBytes - 1) / kWordBytes * kWordBytes;
-}
-
 } // namespace
 
 Allocator::Allocator(backends::BackendDevice& backend) : m_backend(backend), m_pool(backend) {}
 
 std::shared_ptr<const Allocation> Allocator::Allocate(uint64_t bytes, MemoryType memory) {
-    ++m_ledger->allocations;
-    const uint64_t allocated = m_ledger->allocatedBytes.fetch_add(bytes) + bytes;
-    uint64_t peak = m_ledger->peakBytes.load();
-    while (allocated > peak && !m_ledger->peakBytes.compare_exchange_weak(peak, allocated)) {
-    }
+    const bool pooled = bytes < kPooledBytesLimit;
+    std::shared_ptr<const Allocation> allocation =
+        pooled ? m_pool.Allocate(bytes, memory)
+               : m_backend.Allocate(RoundUp(bytes, kWordBytes), memory);
 
-    if (bytes < kPooledBytesLimit) {
-        return Track(m_pool.Allocate(bytes, memory), {bytes, 0});
-    }
-
-    std::shared_ptr<const Allocation> dedicated = m_backend.Allocate(RoundUpToWords(bytes), memory);
-    const uint64_t reserved = dedicated->bytes;
-    m_ledger->reservedBytes += reserved;
-    return Track(std::move(dedicated), {bytes, reserved});
+    const Counted counted{bytes, pooled ? 0 : allocation->bytes};
+    Count(counted);
+    return Track(std::move(allocation), counted);
 }
 
 Ref<Buffer> Allocator::Borrow(Device& device, util::Span<std::byte> memory,
@@ -71,6 +62,16 @@ MemoryStats Allocator::Stats() const {
     stats.allocations = m_ledger->allocations;
     stats.reservedBytes = m_ledger->reservedBytes + m_pool.ReservedBytes();
     return stats;
+}
+
+void Allocator::Count(Counted counted) {
+    ++m_ledger->allocations;
+    m_ledger->reservedBytes += counted.reservedBytes;
+    const uint64_t allocated =
+        m_ledger->allocatedBytes.fetch_add(counted.allocatedBytes) + counted.allocatedBytes;
+    uint64_t peak = m_ledger->peakBytes.load();
+    while (allocated > peak && !m_ledger->peakBytes.compare_exchange_weak(peak, allocated)) {
+    }
 }
 
 std::shared_ptr<const Allocation> Allocator::Track(std::shared_ptr<const Allocation> allocation,

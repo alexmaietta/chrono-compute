@@ -243,6 +243,14 @@ TEST(Queue, FollowsWorkOnAnotherQueue) {
     EXPECT_EQ(reader.ReadAsync(buffer->All()).Values<uint32_t>(), (std::vector<uint32_t>{3}));
 }
 
+TEST(Queue, RefusesToFollowUnrecordedWork) {
+    const Ref<Device> device = Device::Create({Backend::Cpu});
+    CommandQueue& leader = device->GetQueue();
+    CommandQueue& follower = device->CreateQueue();
+
+    EXPECT_THROW(follower.Follow(Operation{&leader, leader.Submitted() + 1}), util::Error);
+}
+
 TEST(Queue, FollowsOnlyItsOwnDevice) {
     const Ref<Device> device = Device::Create({Backend::Cpu});
     const Ref<Device> other = Device::Create({Backend::Cpu});
@@ -316,13 +324,11 @@ TEST(Queue, InsertsBarriersOnlyBetweenConflictingAccesses) {
 
     queue.Copy(target->Slice(0, 8), source->Slice(0, 8));
     queue.Copy(target->Slice(8, 8), source->Slice(0, 8));
-    EXPECT_EQ(device->Traffic().barriers, 0u);
-
     queue.Copy(source->Slice(8, 8), target->Slice(4, 8));
-    EXPECT_EQ(device->Traffic().barriers, 1u);
-
     queue.Fill(target->Slice(0, 4), 0);
     queue.Fill(target->Slice(0, 4), 1);
+    queue.Flush();
+
     EXPECT_EQ(device->Traffic().barriers, 2u);
 
     queue.Flush();

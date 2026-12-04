@@ -9,9 +9,8 @@
 namespace chrono_compute::device {
 
 ResourceInitializer::ResourceInitializer(std::unique_ptr<backends::BackendQueue> backend,
-                                         const Features& features, TrafficCounters& traffic)
-    : m_hostAddressable(features.Has(Feature::HostMemoryAccess)), m_traffic(traffic),
-      m_sink(std::move(backend)) {}
+                                         const Features& features)
+    : m_hostAddressable(features.Has(Feature::HostMemoryAccess)), m_sink(std::move(backend)) {}
 
 void ResourceInitializer::Zero(const std::shared_ptr<const Allocation>& allocation) {
     if (allocation->zeroed || allocation->bytes == 0) {
@@ -31,7 +30,10 @@ void ResourceInitializer::Zero(const std::shared_ptr<const Allocation>& allocati
 
 void ResourceInitializer::Precede(Recording& recording) {
     const std::lock_guard<std::mutex> lock(m_mutex);
-    SubmitClears();
+    if (!m_uncleared.empty()) {
+        SubmitClears();
+    }
+
     const uint64_t cleared = m_sink.Submitted();
     if (m_sink.Completed() < cleared) {
         recording.Follow({m_sink.Timeline(), cleared});
@@ -44,16 +46,16 @@ void ResourceInitializer::Retire() {
 }
 
 void ResourceInitializer::SubmitClears() {
-    Recording clears(m_traffic);
+    Recording clears;
     for (const std::weak_ptr<const Allocation>& uncleared : std::exchange(m_uncleared, {})) {
         std::shared_ptr<const Allocation> allocation = uncleared.lock();
         if (!allocation) {
             continue;
         }
 
-        const Access access{allocation.get(), 0, allocation->bytes, AccessMode::Write};
-        const FillCommand clear{{*allocation, 0}, allocation->bytes, 0};
-        clears.Record(clear, {&access, 1}, {std::move(allocation)});
+        const Access access{*allocation, 0, allocation->bytes, AccessMode::Write};
+        clears.Record(FillCommand{{*allocation, 0}, allocation->bytes, 0}, {&access, 1});
+        clears.Retain(allocation);
     }
 
     if (!clears.Empty()) {

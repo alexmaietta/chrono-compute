@@ -5,13 +5,14 @@
 
 #include <fmt/format.h>
 
+#include "chrono_compute/device/memory/alignment.h"
 #include "chrono_compute/util/error.h"
 
 namespace chrono_compute::device {
 namespace {
 
 uint32_t CountAxis(uint64_t threads, uint32_t groupSize) {
-    const uint64_t groups = (threads + groupSize - 1) / groupSize;
+    const uint64_t groups = DivideRoundingUp(threads, groupSize);
     if (groups > std::numeric_limits<uint32_t>::max()) {
         throw util::Error(fmt::format("{} threads in groups of {} need more than 2^32 groups on "
                                       "one axis",

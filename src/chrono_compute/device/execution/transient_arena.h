@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 #pragma once
 
+#include <array>
 #include <cstdint>
 #include <memory>
 #include <vector>
@@ -19,13 +20,16 @@ class TransientArena {
   private:
     struct Chunk {
         std::shared_ptr<const Allocation> allocation;
-        MemoryType memory = MemoryType::Device;
         uint64_t used = 0;
     };
 
+    static constexpr size_t kMemoryTypes = size_t(MemoryType::Shared) + 1;
+
+    static void Recycle(std::vector<Chunk>& chunks);
+
     Device& m_device;
     Allocator& m_allocator;
-    std::vector<Chunk> m_chunks;
+    std::array<std::vector<Chunk>, kMemoryTypes> m_chunks;
 };
 
 } // namespace chrono_compute::device

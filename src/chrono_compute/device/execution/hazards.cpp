@@ -13,7 +13,7 @@ bool HazardTracker::Conflicts(util::Span<const Access> accesses) const {
 
 void HazardTracker::Add(util::Span<const Access> accesses) {
     for (const Access& access : accesses) {
-        Touched& touched = m_touched[access.resource];
+        Touched& touched = m_touched[&access.resource.get()];
         ByteRanges& ranges = access.mode == AccessMode::Read ? touched.reads : touched.writes;
         ranges.Add(access.offset, access.offset + access.bytes);
     }
@@ -24,7 +24,7 @@ void HazardTracker::Clear() {
 }
 
 bool HazardTracker::Conflicts(const Access& access) const {
-    const auto found = m_touched.find(access.resource);
+    const auto found = m_touched.find(&access.resource.get());
     if (found == m_touched.end()) {
         return false;
     }

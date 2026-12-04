@@ -2,6 +2,7 @@
 #pragma once
 
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <unordered_map>
 
@@ -13,7 +14,7 @@ namespace chrono_compute::device {
 enum class AccessMode : uint32_t { Read, Write };
 
 struct Access {
-    const Resource* resource = nullptr;
+    std::reference_wrapper<const Resource> resource;
     uint64_t offset = 0;
     uint64_t bytes = 0;
     AccessMode mode = AccessMode::Read;

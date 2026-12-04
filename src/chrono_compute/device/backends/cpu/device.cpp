@@ -16,12 +16,13 @@
 #include "chrono_compute/device/backends/cpu/cpu.h"
 #include "chrono_compute/device/backends/cpu/kernel.h"
 #include "chrono_compute/device/backends/cpu/queue.h"
+#include "chrono_compute/device/memory/alignment.h"
 #include "chrono_compute/util/error.h"
 
 namespace chrono_compute::device::backends::cpu {
 namespace {
 
-constexpr std::align_val_t kAlignment{256};
+constexpr std::align_val_t kAlignment{kAllocationAlignment};
 constexpr uint64_t kMappedBytes = uint64_t(1) << 18;
 
 std::byte* RequireMemory(void* memory, uint64_t size) {

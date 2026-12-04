@@ -18,6 +18,7 @@ struct DeviceServices;
 
 namespace backends {
 class BackendQueue;
+struct TimelinePoint;
 } // namespace backends
 
 struct TrafficStats {
@@ -72,10 +73,10 @@ class CHRONO_COMPUTE_DEVICE_API CommandQueue {
     struct State;
 
     void RequireOwned(const BufferRange& range) const;
+    backends::TimelinePoint FlushThrough(uint64_t value);
 
     Device& m_device;
     QueueKind m_kind;
-    const DeviceServices& m_services;
     std::unique_ptr<State> m_state;
 };
 

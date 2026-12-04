@@ -63,7 +63,7 @@ struct Device::State {
           backend(backends::FindBackend(adapter.backend).createDevice(adapter)),
           allocator(*backend),
           kernels(*backend, backends::FindBackend(adapter.backend), desc.determinism),
-          initializer(backend->CreateQueue(), features, traffic) {}
+          initializer(backend->CreateQueue(), features) {}
 
     AdapterInfo adapter;
     Features features;

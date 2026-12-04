@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <array>
+#include <iterator>
 #include <map>
 #include <mutex>
 #include <optional>
@@ -11,35 +12,14 @@
 #include <vector>
 
 #include "chrono_compute/device/backends/backend.h"
+#include "chrono_compute/device/memory/alignment.h"
 
 namespace chrono_compute::device {
 namespace {
 
-constexpr uint64_t kUnitBytes = 256;
 constexpr uint64_t kBlockBytes = uint64_t(64) << 20;
-constexpr uint32_t kBlockUnits = uint32_t(kBlockBytes / kUnitBytes);
+constexpr uint32_t kBlockUnits = uint32_t(kBlockBytes / kAllocationAlignment);
 constexpr size_t kMemoryTypes = size_t(MemoryType::Shared) + 1;
-
-uint32_t CountUnits(uint64_t bytes) {
-    return uint32_t(std::max<uint64_t>((bytes + kUnitBytes - 1) / kUnitBytes, 1));
-}
-
-uint32_t FindHighestBit(uint32_t bits) {
-    uint32_t highest = 0;
-    while (bits >>= 1) {
-        ++highest;
-    }
-    return highest;
-}
-
-uint32_t FindLowestBit(uint32_t bits) {
-    uint32_t lowest = 0;
-    while ((bits & 1u) == 0) {
-        bits >>= 1;
-        ++lowest;
-    }
-    return lowest;
-}
 
 struct TakenRange {
     uint32_t offset = 0;
@@ -54,9 +34,9 @@ class PoolBlock {
         : m_memory(std::move(memory)), m_type(type) {}
 
     std::optional<TakenRange> Take(uint32_t units) {
-        if (const std::optional<Bin> bin = FindFitting(units)) {
-            const uint32_t offset = *Members(*bin).begin();
-            const uint32_t available = m_free.at(offset);
+        const auto fitting = m_bySize.lower_bound({units, 0});
+        if (fitting != m_bySize.end()) {
+            const auto [available, offset] = *fitting;
             Remove(offset, available);
             if (available > units) {
                 Insert(offset + units, available - units);
@@ -79,15 +59,15 @@ class PoolBlock {
         uint32_t start = offset;
         uint32_t end = offset + units;
 
-        const auto after = m_free.find(end);
-        if (after != m_free.end()) {
+        const auto after = m_byOffset.find(end);
+        if (after != m_byOffset.end()) {
             const uint32_t afterUnits = after->second;
             Remove(end, afterUnits);
             end += afterUnits;
         }
 
-        const auto following = m_free.lower_bound(start);
-        if (following != m_free.begin()) {
+        const auto following = m_byOffset.lower_bound(start);
+        if (following != m_byOffset.begin()) {
             const auto [beforeOffset, beforeUnits] = *std::prev(following);
             if (beforeOffset + beforeUnits == start) {
                 Remove(beforeOffset, beforeUnits);
@@ -111,79 +91,22 @@ class PoolBlock {
     }
 
   private:
-    static constexpr uint32_t kSecondLevelBits = 4;
-    static constexpr uint32_t kSecondLevels = 1u << kSecondLevelBits;
-    static constexpr uint32_t kFirstLevels = 32 - kSecondLevelBits + 1;
-
-    struct Bin {
-        uint32_t first = 0;
-        uint32_t second = 0;
-    };
-
-    static Bin Classify(uint32_t units) {
-        if (units < kSecondLevels) {
-            return {0, units};
-        }
-        const uint32_t highest = FindHighestBit(units);
-        return {highest - kSecondLevelBits + 1,
-                (units >> (highest - kSecondLevelBits)) - kSecondLevels};
-    }
-
-    std::optional<Bin> FindFitting(uint32_t units) const {
-        const uint32_t roundedUp =
-            units < kSecondLevels ? units
-                                  : units + (1u << (FindHighestBit(units) - kSecondLevelBits)) - 1;
-        const Bin smallest = Classify(roundedUp);
-
-        const uint32_t sameFirstLevel =
-            m_secondLevelMaps[smallest.first] & (~0u << smallest.second);
-        if (sameFirstLevel != 0) {
-            return Bin{smallest.first, FindLowestBit(sameFirstLevel)};
-        }
-
-        const uint32_t higherFirstLevels = m_firstLevelMap & (~0u << (smallest.first + 1));
-        if (higherFirstLevels == 0) {
-            return std::nullopt;
-        }
-        const uint32_t first = FindLowestBit(higherFirstLevels);
-        return Bin{first, FindLowestBit(m_secondLevelMaps[first])};
-    }
-
-    std::set<uint32_t>& Members(Bin bin) {
-        return m_bins[bin.first * kSecondLevels + bin.second];
-    }
-
     void Insert(uint32_t offset, uint32_t units) {
-        const Bin bin = Classify(units);
-        m_free.emplace(offset, units);
-        Members(bin).insert(offset);
-        m_secondLevelMaps[bin.first] |= 1u << bin.second;
-        m_firstLevelMap |= 1u << bin.first;
+        m_byOffset.emplace(offset, units);
+        m_bySize.emplace(units, offset);
     }
 
     void Remove(uint32_t offset, uint32_t units) {
-        const Bin bin = Classify(units);
-        m_free.erase(offset);
-        std::set<uint32_t>& members = Members(bin);
-        members.erase(offset);
-        if (!members.empty()) {
-            return;
-        }
-
-        m_secondLevelMaps[bin.first] &= ~(1u << bin.second);
-        if (m_secondLevelMaps[bin.first] == 0) {
-            m_firstLevelMap &= ~(1u << bin.first);
-        }
+        m_byOffset.erase(offset);
+        m_bySize.erase({units, offset});
     }
 
     std::shared_ptr<const Allocation> m_memory;
     MemoryType m_type;
     uint32_t m_untouched = 0;
     uint32_t m_taken = 0;
-    std::map<uint32_t, uint32_t> m_free;
-    std::array<std::set<uint32_t>, kFirstLevels * kSecondLevels> m_bins;
-    uint32_t m_firstLevelMap = 0;
-    std::array<uint32_t, kFirstLevels> m_secondLevelMaps{};
+    std::map<uint32_t, uint32_t> m_byOffset;
+    std::set<std::pair<uint32_t, uint32_t>> m_bySize;
 };
 
 struct PooledBlocks {
@@ -214,10 +137,10 @@ class PooledAllocation final : public Allocation {
     PooledAllocation(std::shared_ptr<PooledBlocks> pool, PoolBlock& block, TakenRange taken,
                      uint32_t units)
         : m_pool(std::move(pool)), m_block(block), m_offset(taken.offset), m_units(units) {
-        const uint64_t start = uint64_t(taken.offset) * kUnitBytes;
+        const uint64_t start = uint64_t(taken.offset) * kAllocationAlignment;
         const Allocation& memory = block.Memory();
         address = memory.address + start;
-        bytes = uint64_t(units) * kUnitBytes;
+        bytes = uint64_t(units) * kAllocationAlignment;
         if (!memory.host.empty()) {
             host = memory.host.subspan(size_t(start), size_t(bytes));
         }
@@ -241,7 +164,8 @@ BlockPool::BlockPool(backends::BackendDevice& backend)
     : m_backend(backend), m_blocks(std::make_shared<PooledBlocks>()) {}
 
 std::shared_ptr<const Allocation> BlockPool::Allocate(uint64_t bytes, MemoryType memory) {
-    const uint32_t units = CountUnits(bytes);
+    const uint32_t units =
+        uint32_t(std::max<uint64_t>(DivideRoundingUp(bytes, kAllocationAlignment), 1));
     const std::lock_guard<std::mutex> lock(m_blocks->mutex);
     std::vector<std::unique_ptr<PoolBlock>>& typed = m_blocks->blocks[size_t(memory)];
     for (const std::unique_ptr<PoolBlock>& block : typed) {
