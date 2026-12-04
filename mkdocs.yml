@@ -1,5 +1,5 @@
 site_name: Chrono Compute
-site_description: "A cross-platform, cross-vendor GPU compute and render hardware interface for simulation and rendering"
+site_description: "A cross-platform, vendor-agnostic GPU compute and render hardware interface for simulation and rendering"
 site_author: Alex Maietta
 site_url: https://alexmaietta.github.io/chrono-compute/
 repo_url: https://github.com/alexmaietta/chrono-compute
