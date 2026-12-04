@@ -60,6 +60,7 @@ find_package(
     REQUIRED
     PATHS
         "${slang_SOURCE_DIR}/lib/cmake/slang"
+        "${slang_SOURCE_DIR}/lib64/cmake/slang"
         "${slang_SOURCE_DIR}/cmake"
     NO_DEFAULT_PATH
     NO_CMAKE_FIND_ROOT_PATH
