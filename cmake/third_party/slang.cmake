@@ -89,3 +89,36 @@ endforeach()
 if(CHRONO_COMPUTE_INSTALL)
     install(FILES ${CHRONO_COMPUTE_SLANG_RUNTIME} DESTINATION "${CHRONO_COMPUTE_SLANG_INSTALL_DIR}")
 endif()
+
+set(chrono_compute_slang_prelude_headers
+    slang-cpp-prelude.h
+    slang-cpp-scalar-intrinsics.h
+    slang-cpp-types-core.h
+    slang-cpp-types.h
+    slang-llvm.h
+)
+add_library(chrono_compute_slang_prelude INTERFACE)
+target_include_directories(
+    chrono_compute_slang_prelude
+    SYSTEM
+    INTERFACE
+        "$<BUILD_INTERFACE:${slang_SOURCE_DIR}/include>"
+        "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/chrono_compute/slang>"
+)
+set_target_properties(
+    chrono_compute_slang_prelude
+    PROPERTIES
+        EXPORT_NAME
+            slang_prelude
+)
+add_library(chrono_compute::slang_prelude ALIAS chrono_compute_slang_prelude)
+
+if(CHRONO_COMPUTE_INSTALL)
+    list(TRANSFORM chrono_compute_slang_prelude_headers PREPEND "${slang_SOURCE_DIR}/include/")
+    install(TARGETS chrono_compute_slang_prelude EXPORT chrono_compute_targets)
+    install(
+        FILES
+            ${chrono_compute_slang_prelude_headers}
+        DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/chrono_compute/slang"
+    )
+endif()

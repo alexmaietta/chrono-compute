@@ -2,8 +2,8 @@
 #include "chrono_compute/device/execution/operation.h"
 
 #include "bindings.h"
-#include "chrono_compute/nanobind/casters.h"
 #include "chrono_compute/device/execution/queue.h"
+#include "chrono_compute/nanobind/casters.h"
 
 namespace chrono_compute::python {
 

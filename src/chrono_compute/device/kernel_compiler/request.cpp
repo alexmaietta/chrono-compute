@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 #include "request.h"
 
+#include <algorithm>
 #include <optional>
 #include <string_view>
 
@@ -15,7 +16,8 @@ namespace {
 
 constexpr std::string_view kUsage =
     "usage: chrono_compute_kernel_compiler <source.slang> --namespace <name> --header <file> "
-    "--output <file> --depfile <file> --targets <spirv;cuda;metal;wgsl> "
+    "--output <file> --depfile <file> --targets <spirv;cuda;metal;wgsl;cpu> "
+    "[--host-code <file>, required with cpu] "
     "[--determinism <None;RunToRun;CrossBackend>] [--include-directories <directories>] "
     "[--extra-headers <headers>] [--warnings-as-errors]";
 
@@ -67,6 +69,8 @@ Request ParseRequest(int count, const char* const* arguments) {
             request.header = value;
         } else if (argument == "--output") {
             request.output = value;
+        } else if (argument == "--host-code") {
+            request.hostCode = value;
         } else if (argument == "--depfile") {
             request.depfile = value;
         } else if (argument == "--targets") {
@@ -96,6 +100,10 @@ Request ParseRequest(int count, const char* const* arguments) {
     RequireSet(!request.output.empty(), "--output");
     RequireSet(!request.depfile.empty(), "--depfile");
     RequireSet(!request.targets.empty(), "--targets");
+    const bool runsOnHost =
+        std::any_of(request.targets.begin(), request.targets.end(),
+                    [](KernelTarget target) { return DescribeTarget(target).runsOnHost; });
+    RequireSet(!runsOnHost || !request.hostCode.empty(), "--host-code");
     if (request.levels.empty()) {
         request.levels.push_back(Determinism::None);
     }

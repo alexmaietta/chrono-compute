@@ -2,11 +2,15 @@
 #pragma once
 
 #include <atomic>
+#include <cstddef>
 #include <cstdint>
+#include <map>
 #include <memory>
+#include <mutex>
 
 #include "chrono_compute/device/memory/allocation.h"
 #include "chrono_compute/device/memory/buffer.h"
+#include "chrono_compute/util/span.h"
 
 namespace chrono_compute::device {
 
@@ -19,18 +23,26 @@ class Allocator {
     explicit Allocator(backends::BackendDevice& backend);
 
     std::shared_ptr<const Allocation> Allocate(uint64_t bytes, MemoryType memory);
+    std::shared_ptr<const Allocation> Borrow(util::Span<std::byte> memory,
+                                             std::shared_ptr<void> keep);
 
+    std::shared_ptr<const Allocation> Find(uint64_t address) const;
     MemoryStats Stats() const;
 
   private:
-    struct Counters {
+    struct Ledger {
         std::atomic<uint64_t> allocatedBytes{0};
         std::atomic<uint64_t> peakBytes{0};
         std::atomic<uint64_t> allocations{0};
+        mutable std::mutex mutex;
+        std::map<uint64_t, std::weak_ptr<const Allocation>> live;
     };
 
+    std::shared_ptr<const Allocation> Track(std::shared_ptr<const Allocation> allocation,
+                                            uint64_t countedBytes);
+
     backends::BackendDevice& m_backend;
-    std::shared_ptr<Counters> m_counters = std::make_shared<Counters>();
+    std::shared_ptr<Ledger> m_ledger = std::make_shared<Ledger>();
 };
 
 } // namespace chrono_compute::device

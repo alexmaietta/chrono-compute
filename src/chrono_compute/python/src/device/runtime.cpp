@@ -6,6 +6,7 @@
 #include <utility>
 
 #include <nanobind/stl/string.h>
+#include <nanobind/stl/variant.h>
 
 #include "bindings.h"
 #include "chrono_compute/nanobind/casters.h"
@@ -114,6 +115,11 @@ void BindDeviceRuntime(nb::module_& module) {
             return nb::bytes(bytes.data(), bytes.size());
         },
         "source"_a);
+    module.def(
+        "launch",
+        [](const device::EntryPointInfo& entry, const device::Extent& extent,
+           util::Span<const std::byte> params) { return device::Launch(entry, extent, params); },
+        "entry"_a, "extent"_a, "params"_a = nb::bytes("", 0), nb::call_policy<KeepQueueAlive>());
     module.def("follow", &device::Follow, "operation"_a);
     module.def("mark", &device::Mark, nb::call_policy<KeepQueueAlive>());
     module.def("flush", &device::Flush, nb::call_policy<KeepQueueAlive>());

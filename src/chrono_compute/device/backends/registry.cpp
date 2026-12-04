@@ -13,7 +13,7 @@ namespace chrono_compute::device::backends {
 namespace {
 
 constexpr BackendEntry kBackends[] = {
-    {Backend::Cpu, &cpu::ListAdapters, &cpu::CreateDevice},
+    {Backend::Cpu, KernelTarget::Cpu, &cpu::ListAdapters, &cpu::CreateDevice},
 };
 
 } // namespace

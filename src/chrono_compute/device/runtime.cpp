@@ -100,6 +100,11 @@ Operation ReadAsync(const BufferRange& source, util::Span<std::byte> destination
     return QueueFor(source).ReadAsync(source, destination);
 }
 
+Operation Launch(const EntryPointInfo& entry, const Extent& extent,
+                 util::Span<const std::byte> params) {
+    return CurrentQueue().Launch(entry, extent, params);
+}
+
 void Follow(const Operation& operation) {
     CurrentQueue().Follow(operation);
 }

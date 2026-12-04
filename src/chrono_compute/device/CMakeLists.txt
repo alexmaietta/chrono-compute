@@ -7,6 +7,13 @@ chrono_compute_library(
         backends/backend.h
         backends/cpu/cpu.h
         backends/cpu/device.cpp
+        backends/cpu/fiber.cpp
+        backends/cpu/fiber.h
+        backends/cpu/kernel.cpp
+        backends/cpu/kernel.h
+        backends/cpu/lanes.cpp
+        backends/cpu/lanes.h
+        backends/cpu/parallel.h
         backends/cpu/queue.cpp
         backends/cpu/queue.h
         backends/registry.cpp
@@ -15,8 +22,12 @@ chrono_compute_library(
         execution/commands.h
         execution/hazards.cpp
         execution/hazards.h
+        execution/kernel_cache.cpp
+        execution/kernel_cache.h
+        execution/launch.cpp
         execution/operation.cpp
         execution/queue.cpp
+        execution/services.h
         execution/staging.cpp
         execution/staging.h
         execution/traffic.h
@@ -30,8 +41,12 @@ chrono_compute_library(
     PUBLIC_HEADERS
         adapter.h
         device.h
+        execution/launch.h
         execution/operation.h
         execution/queue.h
+        kernels/group.h
+        kernels/host_runtime.h
+        kernels/ptr.h
         kernels/shared.h
         memory/buffer.h
         programs/entry_point.h

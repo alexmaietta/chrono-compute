@@ -12,6 +12,7 @@
 #include "chrono_compute/device/execution/operation.h"
 #include "chrono_compute/device/execution/queue.h"
 #include "chrono_compute/device/memory/buffer.h"
+#include "chrono_compute/device/programs/entry_point.h"
 #include "chrono_compute/device/ref.h"
 #include "chrono_compute/device_export.h"
 #include "chrono_compute/util/span.h"
@@ -23,6 +24,7 @@ struct DeviceDesc {
     std::string adapter;
     Features required;
     Features withheld;
+    Determinism determinism = Determinism::None;
 };
 
 CHRONO_COMPUTE_DEVICE_API std::vector<AdapterInfo>
@@ -37,6 +39,7 @@ class CHRONO_COMPUTE_DEVICE_API Device : public RefCounted {
 
     const AdapterInfo& Adapter() const;
     bool Has(Feature feature) const;
+    Determinism GetDeterminism() const;
 
     Ref<Buffer> CreateBuffer(const BufferDesc& desc);
     Ref<Buffer> Borrow(util::Span<std::byte> memory, std::shared_ptr<void> keep = {},
@@ -53,7 +56,7 @@ class CHRONO_COMPUTE_DEVICE_API Device : public RefCounted {
   private:
     struct State;
 
-    Device(const AdapterInfo& adapter, const Features& withheld);
+    Device(const AdapterInfo& adapter, const DeviceDesc& desc);
 
     CommandQueue& AddQueue(QueueKind kind);
     std::vector<CommandQueue*> ListQueues() const;

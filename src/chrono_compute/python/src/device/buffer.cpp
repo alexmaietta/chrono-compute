@@ -5,8 +5,8 @@
 #include <nanobind/stl/string_view.h>
 
 #include "bindings.h"
-#include "chrono_compute/nanobind/casters.h"
 #include "chrono_compute/device/device.h"
+#include "chrono_compute/nanobind/casters.h"
 
 namespace chrono_compute::python {
 
@@ -46,6 +46,7 @@ void BindDeviceBuffer(nb::module_& module) {
         .def_prop_ro("bytes", &device::Buffer::Bytes)
         .def_prop_ro("memory", &device::Buffer::Memory)
         .def_prop_ro("label", &device::Buffer::Label)
+        .def_prop_ro("address", &device::Buffer::Address)
         .def("host_view", &device::Buffer::HostView, nb::keep_alive<0, 1>())
         .def("slice", &device::Buffer::Slice, "offset"_a, "bytes"_a)
         .def("all", &device::Buffer::All);
@@ -59,6 +60,7 @@ void BindDeviceBuffer(nb::module_& module) {
              })
         .def_prop_ro("offset", &device::BufferRange::Offset)
         .def_prop_ro("bytes", &device::BufferRange::Bytes)
+        .def_prop_ro("address", &device::BufferRange::Address)
         .def("host_view", &device::BufferRange::HostView, nb::keep_alive<0, 1>())
         .def("slice", &device::BufferRange::Slice, "offset"_a, "bytes"_a)
         .def("precedes", &device::BufferRange::Precedes, "next"_a)

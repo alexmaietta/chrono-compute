@@ -20,10 +20,12 @@ namespace {
 using Slang::ComPtr;
 
 constexpr const char* kCudaPrelude = "#include \"slang-cuda-prelude.h\"\n";
+constexpr const char* kCppPrelude = "#include \"slang-cpp-prelude.h\"\n";
 
 struct ParamsLayout {
     std::string type;
     size_t bytes = 0;
+    std::vector<uint32_t> pointerOffsets;
 };
 
 std::string ReadBlob(ISlangBlob* blob) {
@@ -58,6 +60,7 @@ ComPtr<slang::IGlobalSession> CreateGlobalSession() {
         throw util::Error("Slang failed to start");
     }
     global->setLanguagePrelude(SLANG_SOURCE_LANGUAGE_CUDA, kCudaPrelude);
+    global->setLanguagePrelude(SLANG_SOURCE_LANGUAGE_CPP, kCppPrelude);
     return global;
 }
 
@@ -220,6 +223,33 @@ std::string QualifiedName(slang::TypeReflection& type) {
     return qualified;
 }
 
+void CollectPointers(slang::TypeLayoutReflection& type, size_t base,
+                     std::vector<uint32_t>& offsets) {
+    using Kind = slang::TypeReflection::Kind;
+    switch (type.getKind()) {
+        case Kind::Pointer:
+            offsets.push_back(uint32_t(base));
+            return;
+        case Kind::Struct:
+            for (unsigned i = 0; i < type.getFieldCount(); ++i) {
+                slang::VariableLayoutReflection* field = type.getFieldByIndex(i);
+                CollectPointers(*field->getTypeLayout(),
+                                base + field->getOffset(slang::ParameterCategory::Uniform),
+                                offsets);
+            }
+            return;
+        case Kind::Array: {
+            const size_t stride = type.getElementStride(SLANG_PARAMETER_CATEGORY_UNIFORM);
+            for (size_t i = 0; i < type.getElementCount(); ++i) {
+                CollectPointers(*type.getElementTypeLayout(), base + i * stride, offsets);
+            }
+            return;
+        }
+        default:
+            return;
+    }
+}
+
 ParamsLayout FindParams(slang::EntryPointReflection& entry) {
     ParamsLayout found;
     for (unsigned i = 0; i < entry.getParameterCount(); ++i) {
@@ -240,9 +270,17 @@ ParamsLayout FindParams(slang::EntryPointReflection& entry) {
         const size_t size = type->getSize(slang::ParameterCategory::Uniform);
         const size_t alignment =
             std::max<size_t>(type->getAlignment(slang::ParameterCategory::Uniform), 1);
-        found = {QualifiedName(*type->getType()), (size + alignment - 1) / alignment * alignment};
+        found = {
+            QualifiedName(*type->getType()), (size + alignment - 1) / alignment * alignment, {}};
+        CollectPointers(*type, 0, found.pointerOffsets);
     }
     return found;
+}
+
+Size3 ReadGroupSize(slang::EntryPointReflection& entry) {
+    SlangUInt sizes[3] = {1, 1, 1};
+    entry.getComputeThreadGroupSize(3, sizes);
+    return {uint32_t(sizes[0]), uint32_t(sizes[1]), uint32_t(sizes[2])};
 }
 
 void MergeParams(slang::ProgramLayout& layout, const TargetTraits& traits,
@@ -254,7 +292,9 @@ void MergeParams(slang::ProgramLayout& layout, const TargetTraits& traits,
         auto found = std::find_if(entries.begin(), entries.end(),
                                   [&](const EntryParams& known) { return known.entry == name; });
         if (found == entries.end()) {
-            found = entries.insert(entries.end(), EntryParams{std::string(name), params.type, {}});
+            found = entries.insert(
+                entries.end(),
+                EntryParams{std::string(name), params.type, ReadGroupSize(*entry), {}, {}});
         }
 
         EntryParams& merged = *found;
@@ -268,6 +308,7 @@ void MergeParams(slang::ProgramLayout& layout, const TargetTraits& traits,
                         [&](const LayoutSize& size) { return size.target == traits.target; });
         if (traits.sharesHostLayout && !params.type.empty() && !sized) {
             merged.sizes.push_back({traits.target, params.bytes});
+            merged.pointerOffsets = params.pointerOffsets;
         }
     }
 }

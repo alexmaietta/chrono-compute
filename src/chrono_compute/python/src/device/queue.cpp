@@ -3,11 +3,12 @@
 
 #include <vector>
 
+#include <nanobind/stl/variant.h>
 #include <nanobind/stl/vector.h>
 
 #include "bindings.h"
-#include "chrono_compute/nanobind/casters.h"
 #include "chrono_compute/device/device.h"
+#include "chrono_compute/nanobind/casters.h"
 
 namespace chrono_compute::python {
 
@@ -52,6 +53,12 @@ void BindDeviceQueue(nb::module_& module) {
              nb::overload_cast<const device::BufferRange&, util::Span<std::byte>>(
                  &CommandQueue::ReadAsync),
              "source"_a, "destination"_a, nb::keep_alive<0, 1>(), nb::keep_alive<0, 3>())
+        .def(
+            "launch",
+            [](CommandQueue& queue, const device::EntryPointInfo& entry,
+               const device::Extent& extent,
+               util::Span<const std::byte> params) { return queue.Launch(entry, extent, params); },
+            "entry"_a, "extent"_a, "params"_a = nb::bytes("", 0), nb::keep_alive<0, 1>())
         .def("follow", &CommandQueue::Follow, "operation"_a)
         .def("mark", &CommandQueue::Mark, nb::keep_alive<0, 1>())
         .def("flush", &CommandQueue::Flush, nb::keep_alive<0, 1>())

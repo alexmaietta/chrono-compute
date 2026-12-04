@@ -5,8 +5,7 @@ namespace test::kernels {
 
 CHRONO_COMPUTE_KERNEL(Scale, ScaleParams, 64) {
     CHRONO_COMPUTE_GUARD(p.count);
-    float* data = (float*)p.data;
-    data[CHRONO_COMPUTE_THREAD] *= p.factor;
+    p.data[CHRONO_COMPUTE_THREAD] *= p.factor;
 }
 
 #ifndef CHRONO_COMPUTE_TARGET_WGSL

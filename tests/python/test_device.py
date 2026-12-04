@@ -15,7 +15,13 @@ def create_cpu_device() -> device.Device:
 
 
 def test_kernel_targets_are_named() -> None:
-    assert [target.name for target in device.KernelTarget] == ["SPIRV", "CUDA", "METAL", "WGSL"]
+    assert [target.name for target in device.KernelTarget] == [
+        "SPIRV",
+        "CUDA",
+        "METAL",
+        "WGSL",
+        "CPU",
+    ]
 
 
 def test_determinism_levels_are_ordered() -> None:
@@ -234,3 +240,25 @@ def test_runtime_operations_keep_their_queue_alive() -> None:
     operation.wait()
 
     assert operation.queue is not None
+
+
+def test_groups_cover_the_threads() -> None:
+    groups = device.count_groups(device.Size3(64, 2), device.Threads(65, 3))
+
+    assert (groups.x, groups.y, groups.z) == (2, 2, 1)
+    assert device.count_groups(device.Size3(64), device.Groups(5)).x == 5
+
+
+def test_buffer_addresses_follow_ranges() -> None:
+    buffer = create_cpu_device().create_buffer(device.BufferDesc(2 * WORD))
+
+    assert buffer.slice(WORD, WORD).address == buffer.address + WORD
+
+
+def test_devices_carry_their_determinism() -> None:
+    desc = device.DeviceDesc()
+    desc.backend = device.Backend.CPU
+    desc.determinism = device.Determinism.RUN_TO_RUN
+
+    assert device.Device.create(desc).determinism == device.Determinism.RUN_TO_RUN
+    assert create_cpu_device().determinism == device.Determinism.NONE

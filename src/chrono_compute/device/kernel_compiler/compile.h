@@ -2,6 +2,7 @@
 #pragma once
 
 #include <cstddef>
+#include <cstdint>
 #include <filesystem>
 #include <set>
 #include <string>
@@ -28,7 +29,9 @@ struct LayoutSize {
 struct EntryParams {
     std::string entry;
     std::string type;
+    Size3 groupSize;
     std::vector<LayoutSize> sizes;
+    std::vector<uint32_t> pointerOffsets;
 };
 
 struct CompiledModule {

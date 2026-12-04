@@ -15,6 +15,7 @@
 #include <fmt/format.h>
 
 #include "chrono_compute/device/backends/cpu/cpu.h"
+#include "chrono_compute/device/backends/cpu/kernel.h"
 #include "chrono_compute/device/backends/cpu/queue.h"
 #include "chrono_compute/util/error.h"
 
@@ -81,6 +82,11 @@ class CpuDevice final : public BackendDevice {
 
     std::unique_ptr<BackendQueue> CreateQueue() override {
         return std::make_unique<CpuQueue>();
+    }
+
+    std::shared_ptr<const BackendKernel> LoadKernel(const EmbeddedCode& code,
+                                                    const EntryPointInfo& entry) override {
+        return std::make_shared<CpuKernel>(code.host, entry.GroupSize());
     }
 };
 

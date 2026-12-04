@@ -10,9 +10,11 @@
 #include <vector>
 
 #include "chrono_compute/device/device.h"
+#include "chrono_compute/device/execution/launch.h"
 #include "chrono_compute/device/execution/operation.h"
 #include "chrono_compute/device/execution/queue.h"
 #include "chrono_compute/device/memory/buffer.h"
+#include "chrono_compute/device/programs/entry_point.h"
 #include "chrono_compute/device/ref.h"
 #include "chrono_compute/device_export.h"
 #include "chrono_compute/util/span.h"
@@ -54,9 +56,8 @@ CHRONO_COMPUTE_DEVICE_API Ref<Buffer> CreateBuffer(uint64_t bytes, std::string l
 CHRONO_COMPUTE_DEVICE_API Ref<Buffer> CreateBuffer(util::Span<const std::byte> bytes,
                                                    std::string label = {});
 
-CHRONO_COMPUTE_DEVICE_API Ref<Buffer> Borrow(util::Span<std::byte> memory,
-                                             std::shared_ptr<void> keep = {},
-                                             std::string label = {});
+CHRONO_COMPUTE_DEVICE_API Ref<Buffer>
+Borrow(util::Span<std::byte> memory, std::shared_ptr<void> keep = {}, std::string label = {});
 
 CHRONO_COMPUTE_DEVICE_API Operation Write(const BufferRange& destination,
                                           util::Span<const std::byte> bytes);
@@ -74,6 +75,19 @@ CHRONO_COMPUTE_DEVICE_API Operation ReadAsync(const BufferRange& source,
 
 template <class T = std::byte> std::vector<T> Read(const BufferRange& source) {
     return ReadAsync(source).Values<T>();
+}
+
+CHRONO_COMPUTE_DEVICE_API Operation Launch(const EntryPointInfo& entry, const Extent& extent,
+                                           util::Span<const std::byte> params);
+
+template <class P>
+Operation Launch(const EntryPoint<P>& entry, const Extent& extent,
+                 const typename EntryPoint<P>::Params& params) {
+    return Launch(entry, extent, AsParamBytes(params));
+}
+
+inline Operation Launch(const EntryPoint<NoParams>& entry, const Extent& extent) {
+    return Launch(entry, extent, NoParams{});
 }
 
 CHRONO_COMPUTE_DEVICE_API void Follow(const Operation& operation);

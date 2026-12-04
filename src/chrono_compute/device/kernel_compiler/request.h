@@ -14,6 +14,7 @@ struct Request {
     std::string kernelNamespace;
     std::filesystem::path header;
     std::filesystem::path output;
+    std::filesystem::path hostCode;
     std::filesystem::path depfile;
     std::vector<KernelTarget> targets;
     std::vector<Determinism> levels;

@@ -1,16 +1,66 @@
 # SPDX-License-Identifier: BSD-3-Clause
-import chrono_compute_consumer
+import struct
 
-from chrono_compute import device
+import chrono_compute_consumer
+import pytest
+
+from chrono_compute import device, util
+
+ADD_PARAMS = struct.Struct("<QIf")
+
+
+def create_cpu_device() -> device.Device:
+    desc = device.DeviceDesc()
+    desc.backend = device.Backend.CPU
+    return device.Device.create(desc)
 
 
 def test_other_modules_share_device_types() -> None:
-    desc = device.DeviceDesc()
-    desc.backend = device.Backend.CPU
-    gpu = device.Device.create(desc)
+    gpu = create_cpu_device()
     buffer = gpu.create_buffer(device.BufferDesc(4, device.MemoryType.SHARED))
 
     chrono_compute_consumer.buffer_view(buffer)[:] = b"seen"
 
     assert chrono_compute_consumer.buffer_device(buffer) is gpu
     assert bytes(buffer.host_view()) == b"seen"
+
+
+def test_entry_points_describe_their_kernels() -> None:
+    entry = chrono_compute_consumer.copy_values
+
+    assert entry.name == "CopyValues"
+    assert entry.module.name == "arithmetic"
+    assert entry.param_bytes == 24
+    assert entry.group_size.x == 64
+    assert entry.pointer_offsets == [8, 16]
+
+
+def test_other_modules_kernels_launch_from_python() -> None:
+    gpu = create_cpu_device()
+    queue = gpu.get_queue()
+    values = gpu.create_buffer(device.BufferDesc(8))
+    queue.write(values.all(), struct.pack("<2f", 1.0, 2.0))
+
+    params = ADD_PARAMS.pack(values.address, 2, 0.5)
+    queue.launch(chrono_compute_consumer.add_scalar, device.Threads(2), params)
+
+    assert struct.unpack("<2f", queue.read_async(values.all()).bytes()) == (1.5, 2.5)
+
+
+def test_runtime_launches_on_the_current_queue() -> None:
+    gpu = create_cpu_device()
+    with device.ScopedDevice(gpu):
+        values = device.create_buffer(struct.pack("<f", 1.0))
+        params = ADD_PARAMS.pack(values.address, 1, 1.0)
+
+        operation = device.launch(chrono_compute_consumer.add_scalar, device.Threads(1), params)
+
+        assert operation.queue is gpu.get_queue()
+        assert struct.unpack("<f", device.read(values.all())) == (2.0,)
+
+
+def test_launches_refuse_params_of_the_wrong_size() -> None:
+    queue = create_cpu_device().get_queue()
+
+    with pytest.raises(util.Error):
+        queue.launch(chrono_compute_consumer.add_scalar, device.Threads(1), b"short")

@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: BSD-3-Clause
 #pragma once
 
-#include "chrono_compute/device/kernels/shared.h"
+#include "chrono_compute/device/kernels/ptr.h"
 
 namespace test::kernels {
 
 struct ScaleParams {
-    uint64_t data;
+    chrono_compute::device::Ptr<float> data;
     uint count;
     float factor;
 };

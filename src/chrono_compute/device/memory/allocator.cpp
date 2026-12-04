@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 #include "chrono_compute/device/memory/allocator.h"
 
+#include <iterator>
 #include <utility>
 
 #include "chrono_compute/device/backends/backend.h"
@@ -10,29 +11,61 @@ namespace chrono_compute::device {
 Allocator::Allocator(backends::BackendDevice& backend) : m_backend(backend) {}
 
 std::shared_ptr<const Allocation> Allocator::Allocate(uint64_t bytes, MemoryType memory) {
-    std::shared_ptr<const Allocation> allocation = m_backend.Allocate(bytes, memory);
-
-    ++m_counters->allocations;
-    const uint64_t allocated = m_counters->allocatedBytes.fetch_add(bytes) + bytes;
-    uint64_t peak = m_counters->peakBytes.load();
-    while (allocated > peak && !m_counters->peakBytes.compare_exchange_weak(peak, allocated)) {
+    ++m_ledger->allocations;
+    const uint64_t allocated = m_ledger->allocatedBytes.fetch_add(bytes) + bytes;
+    uint64_t peak = m_ledger->peakBytes.load();
+    while (allocated > peak && !m_ledger->peakBytes.compare_exchange_weak(peak, allocated)) {
     }
 
-    const Allocation* tracked = allocation.get();
-    return std::shared_ptr<const Allocation>(tracked, [allocation = std::move(allocation),
-                                                       counters = m_counters,
-                                                       bytes](const Allocation*) mutable {
-        allocation.reset();
-        counters->allocatedBytes -= bytes;
-    });
+    return Track(m_backend.Allocate(bytes, memory), bytes);
+}
+
+std::shared_ptr<const Allocation> Allocator::Borrow(util::Span<std::byte> memory,
+                                                    std::shared_ptr<void> keep) {
+    return Track(m_backend.Borrow(memory, std::move(keep)), 0);
+}
+
+std::shared_ptr<const Allocation> Allocator::Find(uint64_t address) const {
+    const std::lock_guard<std::mutex> lock(m_ledger->mutex);
+    auto after = m_ledger->live.upper_bound(address);
+    if (after == m_ledger->live.begin()) {
+        return nullptr;
+    }
+
+    std::shared_ptr<const Allocation> allocation = std::prev(after)->second.lock();
+    const bool inside = allocation && address <= allocation->address + allocation->bytes;
+    return inside ? allocation : nullptr;
 }
 
 MemoryStats Allocator::Stats() const {
     MemoryStats stats;
-    stats.allocatedBytes = m_counters->allocatedBytes;
-    stats.peakBytes = m_counters->peakBytes;
-    stats.allocations = m_counters->allocations;
+    stats.allocatedBytes = m_ledger->allocatedBytes;
+    stats.peakBytes = m_ledger->peakBytes;
+    stats.allocations = m_ledger->allocations;
     return stats;
+}
+
+std::shared_ptr<const Allocation> Allocator::Track(std::shared_ptr<const Allocation> allocation,
+                                                   uint64_t countedBytes) {
+    const Allocation* tracked = allocation.get();
+    const uint64_t address = tracked->address;
+    std::shared_ptr<const Allocation> shared(tracked, [allocation = std::move(allocation),
+                                                       ledger = m_ledger, address,
+                                                       countedBytes](const Allocation*) mutable {
+        {
+            const std::lock_guard<std::mutex> lock(ledger->mutex);
+            const auto found = ledger->live.find(address);
+            if (found != ledger->live.end() && found->second.expired()) {
+                ledger->live.erase(found);
+            }
+        }
+        allocation.reset();
+        ledger->allocatedBytes -= countedBytes;
+    });
+
+    const std::lock_guard<std::mutex> lock(m_ledger->mutex);
+    m_ledger->live[address] = shared;
+    return shared;
 }
 
 } // namespace chrono_compute::device

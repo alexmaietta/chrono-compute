@@ -7,6 +7,8 @@
 #include <utility>
 #include <variant>
 
+#include "chrono_compute/device/backends/cpu/kernel.h"
+
 namespace chrono_compute::device::backends::cpu {
 namespace {
 
@@ -24,6 +26,10 @@ void Execute(const FillCommand& fill) {
     for (uint64_t offset = 0; offset < fill.bytes; offset += sizeof(fill.value)) {
         std::memcpy(words + offset, &fill.value, sizeof(fill.value));
     }
+}
+
+void Execute(LaunchCommand& launch) {
+    static_cast<const CpuKernel&>(*launch.kernel).Run(launch.groups, launch.params.data());
 }
 
 void Execute(const BarrierCommand&) {}
@@ -58,41 +64,48 @@ uint64_t CpuQueue::Completed() const {
 
 void CpuQueue::Wait(uint64_t value) {
     std::unique_lock<std::mutex> lock(m_mutex);
-    m_changed.wait(lock, [&] { return Completed() >= value; });
+    while (Completed() < value) {
+        if (Runnable()) {
+            RunFront(lock);
+        } else {
+            m_changed.wait(lock);
+        }
+    }
 }
 
 void CpuQueue::Run() {
-    while (std::optional<Submission> submission = TakeSubmission()) {
-        for (const QueueValue& wait : submission->waits) {
-            wait.queue.get().Wait(wait.value);
+    std::unique_lock<std::mutex> lock(m_mutex);
+    for (;;) {
+        m_changed.wait(lock, [this] { return m_stopping || Runnable(); });
+        if (!Runnable()) {
+            return;
         }
-        for (const Command& command : submission->commands) {
-            std::visit([](const auto& recorded) { Execute(recorded); }, command);
-        }
-
-        const uint64_t value = submission->value;
-        submission.reset();
-        Finish(value);
+        RunFront(lock);
     }
 }
 
-std::optional<CpuQueue::Submission> CpuQueue::TakeSubmission() {
-    std::unique_lock<std::mutex> lock(m_mutex);
-    m_changed.wait(lock, [this] { return m_stopping || !m_pending.empty(); });
-    if (m_pending.empty()) {
-        return std::nullopt;
-    }
+bool CpuQueue::Runnable() const {
+    return !m_executing && !m_pending.empty();
+}
 
+void CpuQueue::RunFront(std::unique_lock<std::mutex>& lock) {
     Submission submission = std::move(m_pending.front());
     m_pending.pop_front();
-    return submission;
-}
+    m_executing = true;
+    lock.unlock();
 
-void CpuQueue::Finish(uint64_t value) {
-    {
-        const std::lock_guard<std::mutex> lock(m_mutex);
-        m_completed.store(value, std::memory_order_release);
+    for (const QueueValue& wait : submission.waits) {
+        wait.queue.get().Wait(wait.value);
     }
+    for (Command& command : submission.commands) {
+        std::visit([](auto& recorded) { Execute(recorded); }, command);
+    }
+    const uint64_t value = submission.value;
+    submission = {};
+
+    lock.lock();
+    m_executing = false;
+    m_completed.store(value, std::memory_order_release);
     m_changed.notify_all();
 }
 

@@ -6,6 +6,7 @@ target_sources(
         buffer.cpp
         device.cpp
         entry_point.cpp
+        launch.cpp
         operation.cpp
         queue.cpp
         runtime.cpp

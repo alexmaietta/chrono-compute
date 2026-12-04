@@ -34,6 +34,10 @@ std::string_view Buffer::Label() const {
     return m_desc.label;
 }
 
+uint64_t Buffer::Address() const {
+    return m_storage->address + m_storageOffset;
+}
+
 util::Span<std::byte> Buffer::HostView() const {
     if (m_desc.memory == MemoryType::Device) {
         throw util::Error(
@@ -82,6 +86,10 @@ uint64_t BufferRange::Offset() const {
 
 uint64_t BufferRange::Bytes() const {
     return m_bytes;
+}
+
+uint64_t BufferRange::Address() const {
+    return m_buffer->Address() + m_offset;
 }
 
 util::Span<std::byte> BufferRange::HostView() const {

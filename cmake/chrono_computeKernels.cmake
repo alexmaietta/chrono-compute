@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: BSD-3-Clause
 set(CHRONO_COMPUTE_KERNEL_TARGETS
-    "spirv;cuda;metal;wgsl"
+    "spirv;cuda;metal;wgsl;cpu"
     CACHE STRING
-    "Kernel targets to generate code for, out of spirv, cuda, metal and wgsl"
+    "Kernel targets to generate code for, out of spirv, cuda, metal, wgsl and cpu"
 )
 
 function(chrono_compute_target_kernels target)
@@ -37,14 +37,24 @@ function(chrono_compute_target_kernels target)
         get_filename_component(source "${source}" ABSOLUTE)
         get_filename_component(module "${source}" NAME_WE)
         set(prefix "${generated}/${target}/${module}")
+        set(hostCode)
+        set(hostCodeArguments)
+        if("cpu" IN_LIST kinds)
+            set(hostCode "${prefix}.host.h")
+            set(hostCodeArguments
+                --host-code
+                "${hostCode}"
+            )
+        endif()
         add_custom_command(
             OUTPUT
                 "${prefix}.h"
                 "${prefix}.cpp"
+                ${hostCode}
             COMMAND
                 chrono_compute::kernel_compiler "${source}" --namespace ${ARG_NAMESPACE} --header
-                "${prefix}.h" --output "${prefix}.cpp" --depfile "${prefix}.d" --targets "${kinds}"
-                --determinism "${ARG_DETERMINISM}" --include-directories
+                "${prefix}.h" --output "${prefix}.cpp" ${hostCodeArguments} --depfile "${prefix}.d"
+                --targets "${kinds}" --determinism "${ARG_DETERMINISM}" --include-directories
                 "$<TARGET_PROPERTY:${target},INCLUDE_DIRECTORIES>" --extra-headers "${ARG_HEADERS}"
                 ${warnings}
             DEPENDS
@@ -58,10 +68,20 @@ function(chrono_compute_target_kernels target)
             APPEND outputs
             "${prefix}.h"
             "${prefix}.cpp"
+            ${hostCode}
         )
     endforeach()
 
     target_sources(${target} PRIVATE ${outputs})
     target_include_directories(${target} PUBLIC "$<BUILD_INTERFACE:${generated}>")
     target_link_libraries(${target} PUBLIC chrono_compute::device)
+    if("cpu" IN_LIST kinds)
+        target_link_libraries(${target} PRIVATE chrono_compute::slang_prelude)
+        set_source_files_properties(
+            ${outputs}
+            PROPERTIES
+                COMPILE_OPTIONS
+                    "$<IF:$<CXX_COMPILER_ID:MSVC>,/fp:precise,-ffp-contract=off>;$<$<NOT:$<CONFIG:Debug>>:$<IF:$<CXX_COMPILER_ID:MSVC>,/O2,-O3>>"
+        )
+    endif()
 endfunction()

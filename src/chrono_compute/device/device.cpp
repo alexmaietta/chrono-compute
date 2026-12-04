@@ -8,6 +8,8 @@
 #include <fmt/format.h>
 
 #include "chrono_compute/device/backends/registry.h"
+#include "chrono_compute/device/execution/kernel_cache.h"
+#include "chrono_compute/device/execution/services.h"
 #include "chrono_compute/device/execution/traffic.h"
 #include "chrono_compute/device/memory/allocator.h"
 #include "chrono_compute/util/environment.h"
@@ -54,16 +56,21 @@ SharedDevices& GetSharedDevices() {
 } // namespace
 
 struct Device::State {
-    State(AdapterInfo info, Features enabled)
-        : adapter(std::move(info)), features(enabled),
+    State(AdapterInfo info, const DeviceDesc& desc)
+        : adapter(std::move(info)), features(adapter.features.Without(desc.withheld)),
+          determinism(desc.determinism),
           backend(backends::FindBackend(adapter.backend).createDevice(adapter)),
-          allocator(*backend) {}
+          allocator(*backend),
+          kernels(*backend, backends::FindBackend(adapter.backend), desc.determinism) {}
 
     AdapterInfo adapter;
     Features features;
+    Determinism determinism;
     std::unique_ptr<backends::BackendDevice> backend;
     Allocator allocator;
+    KernelCache kernels;
     TrafficCounters traffic;
+    DeviceServices services{allocator, kernels, traffic};
     std::mutex mutex;
     std::map<QueueKind, std::vector<std::unique_ptr<CommandQueue>>> queues;
 };
@@ -80,23 +87,26 @@ std::vector<AdapterInfo> EnumerateAdapters(std::optional<Backend> backend) {
 }
 
 Ref<Device> Device::Create(const DeviceDesc& desc) {
-    return Ref<Device>(new Device(SelectAdapter(desc), desc.withheld));
+    return Ref<Device>(new Device(SelectAdapter(desc), desc));
 }
 
 Ref<Device> Device::Get(std::optional<Backend> backend, std::string_view adapter) {
-    const AdapterInfo selected = SelectAdapter({backend, std::string(adapter)});
+    DeviceDesc desc;
+    desc.backend = backend;
+    desc.adapter = adapter;
+    const AdapterInfo selected = SelectAdapter(desc);
 
     SharedDevices& shared = GetSharedDevices();
     const std::lock_guard<std::mutex> lock(shared.mutex);
     Ref<Device>& device = shared.devices[{selected.backend, selected.alias}];
     if (!device) {
-        device = Ref<Device>(new Device(selected, {}));
+        device = Ref<Device>(new Device(selected, desc));
     }
     return device;
 }
 
-Device::Device(const AdapterInfo& adapter, const Features& withheld)
-    : m_state(std::make_unique<State>(adapter, adapter.features.Without(withheld))) {}
+Device::Device(const AdapterInfo& adapter, const DeviceDesc& desc)
+    : m_state(std::make_unique<State>(adapter, desc)) {}
 
 Device::~Device() {
     Synchronize();
@@ -108,6 +118,10 @@ const AdapterInfo& Device::Adapter() const {
 
 bool Device::Has(Feature feature) const {
     return m_state->features.Has(feature);
+}
+
+Determinism Device::GetDeterminism() const {
+    return m_state->determinism;
 }
 
 Ref<Buffer> Device::CreateBuffer(const BufferDesc& desc) {
@@ -128,7 +142,7 @@ Ref<Buffer> Device::Borrow(util::Span<std::byte> memory, std::shared_ptr<void> k
             fmt::format("{} can't borrow host memory", m_state->adapter.name));
     }
 
-    std::shared_ptr<const Allocation> storage = m_state->backend->Borrow(memory, std::move(keep));
+    std::shared_ptr<const Allocation> storage = m_state->allocator.Borrow(memory, std::move(keep));
     return MakeRef<Buffer>(Ref<Device>(this),
                            BufferDesc{memory.size(), MemoryType::Shared, std::move(label)},
                            std::move(storage), 0);
@@ -172,7 +186,7 @@ TrafficStats Device::Traffic() const {
 CommandQueue& Device::AddQueue(QueueKind kind) {
     std::vector<std::unique_ptr<CommandQueue>>& queues = m_state->queues[kind];
     queues.push_back(std::make_unique<CommandQueue>(*this, kind, m_state->backend->CreateQueue(),
-                                                    m_state->allocator, m_state->traffic));
+                                                    m_state->services));
     return *queues.back();
 }
 

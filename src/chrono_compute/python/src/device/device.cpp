@@ -28,6 +28,7 @@ void BindDevice(nb::module_& module) {
     BindDeviceEntryPoint(module);
     BindDeviceAdapter(module);
     BindDeviceBuffer(module);
+    BindDeviceLaunch(module);
     BindDeviceOperation(module);
     BindDeviceQueue(module);
     BindDeviceClass(module);
@@ -61,7 +62,8 @@ void BindDeviceClass(nb::module_& module) {
         .def_rw("backend", &device::DeviceDesc::backend)
         .def_rw("adapter", &device::DeviceDesc::adapter)
         .def_rw("required", &device::DeviceDesc::required)
-        .def_rw("withheld", &device::DeviceDesc::withheld);
+        .def_rw("withheld", &device::DeviceDesc::withheld)
+        .def_rw("determinism", &device::DeviceDesc::determinism);
 
     module.def("enumerate_adapters", &device::EnumerateAdapters, "backend"_a = nb::none());
 
@@ -70,6 +72,7 @@ void BindDeviceClass(nb::module_& module) {
         .def_static("get", &Device::Get, "backend"_a = nb::none(), "adapter"_a = "")
         .def_prop_ro("adapter", &Device::Adapter, nb::rv_policy::reference_internal)
         .def("has", &Device::Has, "feature"_a)
+        .def_prop_ro("determinism", &Device::GetDeterminism)
         .def("create_buffer", &Device::CreateBuffer, "desc"_a)
         .def("borrow", &BorrowPythonMemory, "memory"_a, "label"_a = "",
              nb::sig("def borrow(self, memory: collections.abc.Buffer, label: str = '') -> Buffer"))

@@ -42,6 +42,9 @@ int main(int count, char** arguments) {
         const CompiledModule compiled = CompileModule(request);
         WriteIfChanged(request.header, FormatHeader(request, compiled));
         WriteIfChanged(request.output, FormatSource(request, compiled));
+        if (!request.hostCode.empty()) {
+            WriteIfChanged(request.hostCode, FormatHostCode(compiled));
+        }
         WriteIfChanged(request.depfile, FormatDepfile(request, compiled));
         return EXIT_SUCCESS;
     } catch (const std::exception& error) {

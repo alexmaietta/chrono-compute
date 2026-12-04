@@ -1,0 +1,54 @@
+// SPDX-License-Identifier: BSD-3-Clause
+#pragma once
+
+#include "chrono_compute/device/kernels/shared.h"
+
+#ifdef __SLANG__
+
+namespace chrono_compute::device {
+
+typealias Ptr<T> = ::Ptr<T>;
+
+bool IsNull<T>(Ptr<T> pointer) {
+    return uint64_t(pointer) == 0;
+}
+
+} // namespace chrono_compute::device
+
+#else
+
+#include <cstdint>
+#include <type_traits>
+#include <utility>
+
+namespace chrono_compute::device {
+
+template <class T> struct Ptr {
+    uint64_t address = 0;
+
+    constexpr Ptr() = default;
+
+    constexpr explicit Ptr(uint64_t value) : address(value) {}
+
+    template <class Range, class = decltype(std::declval<const Range&>().Address())>
+    Ptr(const Range& range) : address(range.Address()) {}
+};
+
+template <class T> constexpr bool IsNull(Ptr<T> pointer) {
+    return pointer.address == 0;
+}
+
+template <class T> T Load(Ptr<T> pointer, uint64_t index) {
+    return reinterpret_cast<const T*>(static_cast<uintptr_t>(pointer.address))[index];
+}
+
+template <class T> void Store(Ptr<T> pointer, uint64_t index, T value) {
+    reinterpret_cast<T*>(static_cast<uintptr_t>(pointer.address))[index] = value;
+}
+
+static_assert(sizeof(Ptr<float>) == 8, "a device pointer is one 64-bit address");
+static_assert(std::is_trivially_copyable_v<Ptr<float>>, "device pointers copy as bytes");
+
+} // namespace chrono_compute::device
+
+#endif

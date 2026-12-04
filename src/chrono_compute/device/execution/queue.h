@@ -5,15 +5,16 @@
 #include <cstdint>
 #include <memory>
 
+#include "chrono_compute/device/execution/launch.h"
 #include "chrono_compute/device/execution/operation.h"
 #include "chrono_compute/device/memory/buffer.h"
+#include "chrono_compute/device/programs/entry_point.h"
 #include "chrono_compute/device_export.h"
 #include "chrono_compute/util/span.h"
 
 namespace chrono_compute::device {
 
-class Allocator;
-struct TrafficCounters;
+struct DeviceServices;
 
 namespace backends {
 class BackendQueue;
@@ -29,7 +30,7 @@ struct TrafficStats {
 class CHRONO_COMPUTE_DEVICE_API CommandQueue {
   public:
     CommandQueue(Device& device, QueueKind kind, std::unique_ptr<backends::BackendQueue> backend,
-                 Allocator& allocator, TrafficCounters& traffic);
+                 const DeviceServices& services);
     CommandQueue(const CommandQueue&) = delete;
     CommandQueue& operator=(const CommandQueue&) = delete;
     ~CommandQueue();
@@ -46,6 +47,19 @@ class CHRONO_COMPUTE_DEVICE_API CommandQueue {
     Download ReadAsync(util::Span<const BufferRange> sources);
     Operation ReadAsync(const BufferRange& source, util::Span<std::byte> destination);
 
+    Operation Launch(const EntryPointInfo& entry, const Extent& extent,
+                     util::Span<const std::byte> params);
+
+    template <class P>
+    Operation Launch(const EntryPoint<P>& entry, const Extent& extent,
+                     const typename EntryPoint<P>::Params& params) {
+        return Launch(entry, extent, AsParamBytes(params));
+    }
+
+    Operation Launch(const EntryPoint<NoParams>& entry, const Extent& extent) {
+        return Launch(entry, extent, NoParams{});
+    }
+
     void Follow(const Operation& operation);
     Operation Mark();
     Operation Flush();
@@ -61,6 +75,7 @@ class CHRONO_COMPUTE_DEVICE_API CommandQueue {
 
     Device& m_device;
     QueueKind m_kind;
+    const DeviceServices& m_services;
     std::unique_ptr<State> m_state;
 };
 

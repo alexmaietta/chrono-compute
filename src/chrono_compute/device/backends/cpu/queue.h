@@ -6,7 +6,6 @@
 #include <cstdint>
 #include <deque>
 #include <mutex>
-#include <optional>
 #include <thread>
 #include <vector>
 
@@ -33,14 +32,15 @@ class CpuQueue final : public BackendQueue {
     };
 
     void Run();
-    std::optional<Submission> TakeSubmission();
-    void Finish(uint64_t value);
+    bool Runnable() const;
+    void RunFront(std::unique_lock<std::mutex>& lock);
 
     std::mutex m_mutex;
     std::condition_variable m_changed;
     std::deque<Submission> m_pending;
     uint64_t m_submitted = 0;
     std::atomic<uint64_t> m_completed{0};
+    bool m_executing = false;
     bool m_stopping = false;
     std::thread m_worker;
 };

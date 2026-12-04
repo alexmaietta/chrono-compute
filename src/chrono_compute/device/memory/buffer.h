@@ -41,6 +41,7 @@ class CHRONO_COMPUTE_DEVICE_API Buffer : public RefCounted {
     uint64_t Bytes() const;
     MemoryType Memory() const;
     std::string_view Label() const;
+    uint64_t Address() const;
     util::Span<std::byte> HostView() const;
 
     BufferRange Slice(uint64_t offset, uint64_t bytes);
@@ -63,6 +64,7 @@ class CHRONO_COMPUTE_DEVICE_API BufferRange {
     Buffer& GetBuffer() const;
     uint64_t Offset() const;
     uint64_t Bytes() const;
+    uint64_t Address() const;
     util::Span<std::byte> HostView() const;
 
     BufferRange Slice(uint64_t offset, uint64_t bytes) const;

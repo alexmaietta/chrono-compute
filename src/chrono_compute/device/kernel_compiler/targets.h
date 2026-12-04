@@ -20,6 +20,7 @@ struct TargetTraits {
     bool compilesPerEntry;
     bool sharesHostLayout;
     bool usesVulkanLayout;
+    bool runsOnHost;
 };
 
 const TargetTraits& DescribeTarget(KernelTarget target);

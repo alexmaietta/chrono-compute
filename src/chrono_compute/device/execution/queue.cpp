@@ -2,9 +2,9 @@
 #include "chrono_compute/device/execution/queue.h"
 
 #include <algorithm>
+#include <cstring>
 #include <deque>
 #include <functional>
-#include <initializer_list>
 #include <mutex>
 #include <utility>
 #include <vector>
@@ -15,8 +15,11 @@
 #include "chrono_compute/device/device.h"
 #include "chrono_compute/device/execution/commands.h"
 #include "chrono_compute/device/execution/hazards.h"
+#include "chrono_compute/device/execution/kernel_cache.h"
+#include "chrono_compute/device/execution/services.h"
 #include "chrono_compute/device/execution/staging.h"
 #include "chrono_compute/device/execution/traffic.h"
+#include "chrono_compute/device/memory/allocator.h"
 #include "chrono_compute/util/error.h"
 
 namespace chrono_compute::device {
@@ -32,15 +35,49 @@ Location Locate(const BufferRange& range) {
     return {buffer.Storage(), buffer.StorageOffset() + range.Offset()};
 }
 
+bool IsEmpty(const Groups& groups) {
+    return groups.x == 0 || groups.y == 0 || groups.z == 0;
+}
+
+struct PointerUses {
+    std::vector<Access> accesses;
+    std::vector<std::shared_ptr<const Allocation>> retained;
+};
+
+PointerUses FindPointerUses(const EntryPointInfo& entry, util::Span<const std::byte> params,
+                            const Allocator& allocator) {
+    PointerUses uses;
+    for (const uint32_t offset : entry.PointerOffsets()) {
+        uint64_t address = 0;
+        std::memcpy(&address, params.data() + offset, sizeof(address));
+        if (address == 0) {
+            continue;
+        }
+
+        std::shared_ptr<const Allocation> allocation = allocator.Find(address);
+        if (!allocation) {
+            throw util::Error(fmt::format("kernel {} has a pointer at params byte {} to {:#x}, "
+                                          "which no buffer of its device holds",
+                                          entry.Name(), offset, address));
+        }
+        const uint64_t start = address - allocation->address;
+        uses.accesses.push_back(
+            {allocation.get(), start, allocation->bytes - start, AccessMode::Write});
+        uses.retained.push_back(std::move(allocation));
+    }
+    return uses;
+}
+
 } // namespace
 
 struct CommandQueue::State {
-    State(std::unique_ptr<backends::BackendQueue> queue, Allocator& allocator,
-          TrafficCounters& counters)
-        : backend(std::move(queue)), traffic(counters), uploads(allocator, MemoryType::Upload),
-          scratch(allocator, MemoryType::Device), readbacks(allocator, MemoryType::Readback) {}
+    State(std::unique_ptr<backends::BackendQueue> queue, const DeviceServices& services)
+        : backend(std::move(queue)), traffic(services.traffic),
+          uploads(services.allocator, MemoryType::Upload),
+          scratch(services.allocator, MemoryType::Device),
+          readbacks(services.allocator, MemoryType::Readback) {}
 
-    void Record(Command command, std::initializer_list<Access> accesses) {
+    void Record(Command command, util::Span<const Access> accesses) {
         if (hazards.Conflicts(accesses)) {
             open.push_back(BarrierCommand{});
             hazards.Clear();
@@ -51,10 +88,10 @@ struct CommandQueue::State {
     }
 
     void RecordCopy(const Location& destination, const Location& source, uint64_t bytes) {
-        Record(
-            CopyCommand{destination, source, bytes},
-            {Access{source.allocation.get(), source.offset, bytes, AccessMode::Read},
-             Access{destination.allocation.get(), destination.offset, bytes, AccessMode::Write}});
+        const Access accesses[] = {
+            {source.allocation.get(), source.offset, bytes, AccessMode::Read},
+            {destination.allocation.get(), destination.offset, bytes, AccessMode::Write}};
+        Record(CopyCommand{destination, source, bytes}, accesses);
     }
 
     uint64_t StageRead(const Location& source, util::Span<std::byte> destination) {
@@ -113,10 +150,10 @@ struct CommandQueue::State {
 };
 
 CommandQueue::CommandQueue(Device& device, QueueKind kind,
-                           std::unique_ptr<backends::BackendQueue> backend, Allocator& allocator,
-                           TrafficCounters& traffic)
-    : m_device(device), m_kind(kind),
-      m_state(std::make_unique<State>(std::move(backend), allocator, traffic)) {}
+                           std::unique_ptr<backends::BackendQueue> backend,
+                           const DeviceServices& services)
+    : m_device(device), m_kind(kind), m_services(services),
+      m_state(std::make_unique<State>(std::move(backend), services)) {}
 
 CommandQueue::~CommandQueue() = default;
 
@@ -172,8 +209,8 @@ Operation CommandQueue::Fill(const BufferRange& destination, uint32_t value) {
 
     const std::lock_guard<std::mutex> lock(m_state->mutex);
     if (bytes > 0) {
-        m_state->Record(FillCommand{to, bytes, value},
-                        {Access{to.allocation.get(), to.offset, bytes, AccessMode::Write}});
+        const Access access{to.allocation.get(), to.offset, bytes, AccessMode::Write};
+        m_state->Record(FillCommand{to, bytes, value}, {&access, 1});
     }
     return {this, m_state->Pending()};
 }
@@ -243,6 +280,28 @@ Operation CommandQueue::ReadAsync(const BufferRange& source, util::Span<std::byt
 
     const std::lock_guard<std::mutex> lock(m_state->mutex);
     return {this, m_state->StageRead(Locate(source), destination)};
+}
+
+Operation CommandQueue::Launch(const EntryPointInfo& entry, const Extent& extent,
+                               util::Span<const std::byte> params) {
+    if (params.size() != entry.ParamBytes()) {
+        throw util::Error(fmt::format("kernel {} takes {} bytes of params, not {}", entry.Name(),
+                                      entry.ParamBytes(), params.size()));
+    }
+    const Groups groups = CountGroups(entry.GroupSize(), extent);
+    if (IsEmpty(groups)) {
+        return Mark();
+    }
+
+    PointerUses uses = FindPointerUses(entry, params, m_services.allocator);
+    LaunchCommand launch{m_services.kernels.Load(entry),
+                         groups,
+                         {params.begin(), params.end()},
+                         std::move(uses.retained)};
+
+    const std::lock_guard<std::mutex> lock(m_state->mutex);
+    m_state->Record(std::move(launch), uses.accesses);
+    return {this, m_state->Pending()};
 }
 
 void CommandQueue::Follow(const Operation& operation) {

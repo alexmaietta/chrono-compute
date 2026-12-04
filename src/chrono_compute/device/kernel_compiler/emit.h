@@ -12,6 +12,8 @@ std::string FormatHeader(const Request& request, const CompiledModule& compiled)
 
 std::string FormatSource(const Request& request, const CompiledModule& compiled);
 
+std::string FormatHostCode(const CompiledModule& compiled);
+
 std::string FormatDepfile(const Request& request, const CompiledModule& compiled);
 
 } // namespace chrono_compute::device::kernel_compiler

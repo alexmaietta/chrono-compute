@@ -18,6 +18,8 @@ void BindDeviceAdapter(nb::module_& module);
 
 void BindDeviceBuffer(nb::module_& module);
 
+void BindDeviceLaunch(nb::module_& module);
+
 void BindDeviceOperation(nb::module_& module);
 
 void BindDeviceQueue(nb::module_& module);
