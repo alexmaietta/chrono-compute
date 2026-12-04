@@ -105,20 +105,22 @@ TEST(Queue, ReadsDirectlyIntoCallerMemory) {
     EXPECT_EQ(host, (std::vector<uint32_t>{4, 8}));
 }
 
-TEST(Queue, StagesReadsWithoutHostMemoryAccess) {
-    const Ref<Device> device = CreateDeviceWithout(Feature::HostMemoryAccess);
-    CommandQueue& queue = device->GetQueue();
-    const Ref<Buffer> buffer = device->CreateBuffer({8});
-    queue.Write(buffer->All(), std::vector<uint32_t>{4, 8});
+TEST(Queue, StagesReadsWithoutHostMemoryAccessOrImport) {
+    for (const Feature withheld : {Feature::HostMemoryAccess, Feature::HostMemoryImport}) {
+        const Ref<Device> device = CreateDeviceWithout(withheld);
+        CommandQueue& queue = device->GetQueue();
+        const Ref<Buffer> buffer = device->CreateBuffer({8});
+        queue.Write(buffer->All(), std::vector<uint32_t>{4, 8});
 
-    std::vector<uint32_t> host(2);
-    const Operation read =
-        queue.ReadAsync(buffer->All(), {reinterpret_cast<std::byte*>(host.data()), 8});
-    queue.Flush();
-    while (!read.Ready()) {
-        std::this_thread::yield();
+        std::vector<uint32_t> host(2);
+        const Operation read =
+            queue.ReadAsync(buffer->All(), {reinterpret_cast<std::byte*>(host.data()), 8});
+        queue.Flush();
+        while (!read.Ready()) {
+            std::this_thread::yield();
+        }
+        EXPECT_EQ(host, (std::vector<uint32_t>{4, 8})) << FeatureName(withheld);
     }
-    EXPECT_EQ(host, (std::vector<uint32_t>{4, 8}));
 }
 
 TEST(Queue, RejectsReadsIntoMemoryOfAnotherSize) {
@@ -252,6 +254,36 @@ TEST(Queue, ServesSeveralThreadsAtOnce) {
         ASSERT_EQ(seen[thread].size(), kRounds);
         EXPECT_EQ(seen[thread].front(), thread * kRounds);
         EXPECT_EQ(seen[thread].back(), thread * kRounds + kRounds - 1);
+    }
+}
+
+TEST(Queue, DrainsStagedReadsWaitedOnFromSeveralThreads) {
+    constexpr uint32_t kThreads = 8;
+    constexpr uint32_t kRounds = 50;
+    const Ref<Device> device = CreateDeviceWithout(Feature::HostMemoryAccess);
+    CommandQueue& queue = device->GetQueue();
+
+    std::vector<std::vector<uint32_t>> seen(kThreads, std::vector<uint32_t>(kRounds));
+    std::vector<std::thread> threads;
+    for (uint32_t thread = 0; thread < kThreads; ++thread) {
+        threads.emplace_back([&, thread] {
+            const Ref<Buffer> buffer = device->CreateBuffer({4});
+            for (uint32_t round = 0; round < kRounds; ++round) {
+                queue.Fill(buffer->All(), thread * kRounds + round);
+                const util::Span<std::byte> destination = {
+                    reinterpret_cast<std::byte*>(&seen[thread][round]), sizeof(uint32_t)};
+                queue.ReadAsync(buffer->All(), destination).Wait();
+            }
+        });
+    }
+    for (std::thread& thread : threads) {
+        thread.join();
+    }
+
+    for (uint32_t thread = 0; thread < kThreads; ++thread) {
+        for (uint32_t round = 0; round < kRounds; ++round) {
+            ASSERT_EQ(seen[thread][round], thread * kRounds + round) << "thread " << thread;
+        }
     }
 }
 

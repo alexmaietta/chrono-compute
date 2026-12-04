@@ -16,6 +16,7 @@ enum class Backend : uint32_t { Cpu };
 
 enum class Feature : uint32_t {
     HostMemoryAccess,
+    HostMemoryImport,
     Float64,
     Int64Atomics,
     FloatAtomics,

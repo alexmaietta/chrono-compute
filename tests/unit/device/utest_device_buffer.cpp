@@ -89,10 +89,10 @@ TEST(Buffer, BorrowedMemoryIsTheCallersMemory) {
     EXPECT_EQ(keep.use_count(), 1);
 }
 
-TEST(Buffer, BorrowingNeedsHostMemoryAccess) {
+TEST(Buffer, BorrowingNeedsHostMemoryImport) {
     DeviceDesc desc;
     desc.backend = Backend::Cpu;
-    desc.withheld = {Feature::HostMemoryAccess};
+    desc.withheld = {Feature::HostMemoryImport};
     std::vector<std::byte> host(4);
     EXPECT_THROW(Device::Create(desc)->Borrow(host), util::UnsupportedError);
 }

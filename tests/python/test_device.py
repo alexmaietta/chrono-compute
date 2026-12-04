@@ -36,6 +36,7 @@ def test_features_combine_like_sets() -> None:
     assert features.without(features) == device.Features()
     assert features.has_all(device.Features())
     assert device.feature_name(device.Feature.HOST_MEMORY_ACCESS) == "HostMemoryAccess"
+    assert device.feature_name(device.Feature.HOST_MEMORY_IMPORT) == "HostMemoryImport"
 
 
 def test_cpu_runs_every_kernel_feature() -> None:

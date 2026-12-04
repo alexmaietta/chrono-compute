@@ -149,7 +149,7 @@ Ref<Buffer> Device::CreateBuffer(util::Span<const std::byte> contents, std::stri
 
 Ref<Buffer> Device::Borrow(util::Span<std::byte> memory, std::shared_ptr<void> keep,
                            std::string label) {
-    if (!Has(Feature::HostMemoryAccess)) {
+    if (!Has(Feature::HostMemoryImport)) {
         throw util::UnsupportedError(
             fmt::format("{} can't borrow host memory", m_state->adapter.name));
     }

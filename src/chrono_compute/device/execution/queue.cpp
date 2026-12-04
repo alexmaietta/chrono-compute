@@ -274,7 +274,9 @@ Operation CommandQueue::ReadAsync(const BufferRange& source, util::Span<std::byt
         return Mark();
     }
 
-    if (m_device.Has(Feature::HostMemoryAccess)) {
+    const bool borrowsDestination =
+        m_device.Has(Feature::HostMemoryAccess) && m_device.Has(Feature::HostMemoryImport);
+    if (borrowsDestination) {
         m_state->traffic.downloadedBytes += destination.size();
         return Copy(m_device.Borrow(destination, {}, "readback")->All(), source);
     }

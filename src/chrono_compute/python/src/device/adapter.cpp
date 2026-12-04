@@ -19,6 +19,7 @@ void BindDeviceAdapter(nb::module_& module) {
 
     nb::enum_<device::Feature>(module, "Feature")
         .value("HOST_MEMORY_ACCESS", device::Feature::HostMemoryAccess)
+        .value("HOST_MEMORY_IMPORT", device::Feature::HostMemoryImport)
         .value("FLOAT64", device::Feature::Float64)
         .value("INT64_ATOMICS", device::Feature::Int64Atomics)
         .value("FLOAT_ATOMICS", device::Feature::FloatAtomics)
