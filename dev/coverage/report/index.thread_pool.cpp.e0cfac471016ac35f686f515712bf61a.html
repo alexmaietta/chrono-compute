@@ -3,7 +3,7 @@
 
   <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
-    <title>thread_pool.cpp - GCC Code Coverage Report</title>
+    <title>util/thread_pool.cpp - GCC Code Coverage Report</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <link rel="stylesheet" href="index.css"/>
     <script src="index.js" charset="UTF-8"></script>
@@ -342,12 +342,12 @@
           <details class="normal details-overlay">
             <summary>2/2</summary>
             <div class="text-left position-absolute color-bg-subtle p-3 mt-2" style="z-index: 1;">
-              <div class="color-taken-branch">&check; Branch 1 taken 1527 times.</div>
-              <div class="color-taken-branch">&check; Branch 2 taken 9 times.</div>
+              <div class="color-taken-branch">&check; Branch 1 taken 1341 times.</div>
+              <div class="color-taken-branch">&check; Branch 2 taken 10 times.</div>
             </div>
           </details>
         </td>
-        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">1667</td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">1482</td>
         <td class="src coveredLine show_coveredLine"><span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">ready</span><span class="p">()</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">chrono</span><span class="o">::</span><span class="n">steady_clock</span><span class="o">::</span><span class="n">now</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">deadline</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
       </tr>
       <tr>
@@ -368,7 +368,7 @@
         <td class="text-right src linenos"><a class="normal" id="L29" href="#L29">29</a></td>
         <td class="text-right src linenos ws-unset">
         </td>
-        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">130</td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">131</td>
         <td class="src coveredLine show_coveredLine"><span class="p">}</span></td>
       </tr>
       <tr>
@@ -383,7 +383,7 @@
         <td class="text-right src linenos ws-unset">
         </td>
         <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
-        <td class="src"><span class="p">}</span></td>
+        <td class="src"><span class="p">}</span><span class="w"> </span><span class="c1">// namespace</span></td>
       </tr>
       <tr>
         <td class="text-right src linenos"><a class="normal" id="L32" href="#L32">32</a></td>
@@ -1041,12 +1041,12 @@
           <details class="normal details-overlay">
             <summary>2/2</summary>
             <div class="text-left position-absolute color-bg-subtle p-3 mt-2" style="z-index: 1;">
-              <div class="color-taken-branch">&check; Branch 0 taken 1536 times.</div>
+              <div class="color-taken-branch">&check; Branch 0 taken 1351 times.</div>
               <div class="color-taken-branch">&check; Branch 1 taken 121 times.</div>
             </div>
           </details>
         </td>
-        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">1788</td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">1603</td>
         <td class="src coveredLine show_coveredLine"><span class="w">        </span><span class="n">SpinBrieflyUntil</span><span class="p">([</span><span class="k">this</span><span class="p">]</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">m_queued</span><span class="p">.</span><span class="n">load</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">memory_order_acquire</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="p">});</span></td>
       </tr>
       <tr>
@@ -1062,18 +1062,18 @@
           <details class="normal details-overlay">
             <summary>1/1</summary>
             <div class="text-left position-absolute color-bg-subtle p-3 mt-2" style="z-index: 1;">
-              <div class="color-taken-branch">&check; Branch 1 taken 130 times.</div>
+              <div class="color-taken-branch">&check; Branch 1 taken 131 times.</div>
             </div>
           </details>
         </td>
-        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">130</td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">131</td>
         <td class="src coveredLine show_coveredLine"><span class="w">        </span><span class="n">Job</span><span class="w"> </span><span class="n">job</span><span class="p">;</span></td>
       </tr>
       <tr>
         <td class="text-right src linenos"><a class="normal" id="L113" href="#L113">113</a></td>
         <td class="text-right src linenos ws-unset">
         </td>
-        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">130</td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">131</td>
         <td class="src coveredLine show_coveredLine"><span class="w">        </span><span class="p">{</span></td>
       </tr>
       <tr>
@@ -1082,11 +1082,11 @@
           <details class="normal details-overlay">
             <summary>1/1</summary>
             <div class="text-left position-absolute color-bg-subtle p-3 mt-2" style="z-index: 1;">
-              <div class="color-taken-branch">&check; Branch 1 taken 130 times.</div>
+              <div class="color-taken-branch">&check; Branch 1 taken 131 times.</div>
             </div>
           </details>
         </td>
-        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">130</td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">131</td>
         <td class="src coveredLine show_coveredLine"><span class="w">            </span><span class="n">std</span><span class="o">::</span><span class="n">unique_lock</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">mutex</span><span class="o">&gt;</span><span class="w"> </span><span class="n">lock</span><span class="p">(</span><span class="n">m_mutex</span><span class="p">);</span></td>
       </tr>
       <tr>
@@ -1095,15 +1095,15 @@
           <details class="normal details-overlay">
             <summary>5/5</summary>
             <div class="text-left position-absolute color-bg-subtle p-3 mt-2" style="z-index: 1;">
-              <div class="color-taken-branch">&check; Branch 0 taken 119 times.</div>
-              <div class="color-taken-branch">&check; Branch 1 taken 18 times.</div>
-              <div class="color-taken-branch">&check; Branch 2 taken 9 times.</div>
-              <div class="color-taken-branch">&check; Branch 3 taken 110 times.</div>
+              <div class="color-taken-branch">&check; Branch 0 taken 142 times.</div>
+              <div class="color-taken-branch">&check; Branch 1 taken 20 times.</div>
+              <div class="color-taken-branch">&check; Branch 2 taken 34 times.</div>
+              <div class="color-taken-branch">&check; Branch 3 taken 108 times.</div>
               <div class="color-taken-branch">&check; Branch 5 taken 128 times.</div>
             </div>
           </details>
         </td>
-        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">267</td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">293</td>
         <td class="src coveredLine show_coveredLine"><span class="w">            </span><span class="n">m_ready</span><span class="p">.</span><span class="n">wait</span><span class="p">(</span><span class="n">lock</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="k">this</span><span class="p">]</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">m_stopping</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">!</span><span class="n">m_jobs</span><span class="p">.</span><span class="n">empty</span><span class="p">();</span><span class="w"> </span><span class="p">});</span></td>
       </tr>
       <tr>
@@ -1222,7 +1222,7 @@
         <td class="text-right src linenos ws-unset">
         </td>
         <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
-        <td class="src"><span class="p">}</span></td>
+        <td class="src"><span class="p">}</span><span class="w"> </span><span class="c1">// namespace chrono_compute::util</span></td>
       </tr>
       <tr>
         <td class="text-right src linenos"><a class="normal" id="L129" href="#L129">129</a></td>
@@ -1238,7 +1238,7 @@
         <hr class="block-separator"/>
         <footer class="text-center">
           Created using <a href="http://gcovr.com/en/8.9">GCOVR (Version 8.9)</a>
-          at 2026-12-04 00:00:20+00:00
+          at 2026-12-04 00:59:58+00:00
         </footer>
       </div>
     </div>
