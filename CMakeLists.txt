@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: BSD-3-Clause
-cmake_minimum_required(VERSION 3.25)
+cmake_minimum_required(VERSION 3.22...4.2)
 
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/VERSION" chrono_compute_version_file)
 string(STRIP "${chrono_compute_version_file}" chrono_compute_version_file)

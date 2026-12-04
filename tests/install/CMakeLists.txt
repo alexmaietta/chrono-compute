@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: BSD-3-Clause
-cmake_minimum_required(VERSION 3.25)
+cmake_minimum_required(VERSION 3.22...4.2)
 project(chrono_compute_install_check LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 

@@ -1,5 +1,10 @@
 [build-system]
-requires = ["scikit-build-core>=0.11", "nanobind>=3.1,<4", "chrono-compute-libs==0.1.0"]
+requires = [
+    "scikit-build-core>=0.11",
+    "nanobind>=3.1,<4",
+    "typing_extensions>=4.6; python_version < '3.11'",
+    "chrono-compute-libs==0.1.0",
+]
 build-backend = "scikit_build_core.build"
 
 [project]
