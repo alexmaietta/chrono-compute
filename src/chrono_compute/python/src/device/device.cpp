@@ -84,7 +84,8 @@ void BindDeviceClass(nb::module_& module) {
              nb::overload_cast<util::Span<const std::byte>, std::string>(&Device::CreateBuffer),
              "data"_a, "label"_a = "")
         .def("borrow", &BorrowPythonMemory, "memory"_a, "label"_a = "",
-             nb::sig("def borrow(self, memory: collections.abc.Buffer, label: str = '') -> Buffer"))
+             nb::sig(
+                 "def borrow(self, memory: typing_extensions.Buffer, label: str = '') -> Buffer"))
         .def("get_queue", &Device::GetQueue, "kind"_a = device::QueueKind::Compute,
              nb::rv_policy::reference_internal)
         .def("create_queue", &Device::CreateQueue, "kind"_a = device::QueueKind::Compute,

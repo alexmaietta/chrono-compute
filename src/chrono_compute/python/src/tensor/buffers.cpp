@@ -175,18 +175,19 @@ Tensor UploadPythonBuffer(device::Device& device, const nb::handle& source) {
 void BindTensorBuffers(nb::module_& module) {
     module.def("from_host", &UploadPythonBuffer, "device"_a, "data"_a,
                nb::sig("def from_host(device: chrono_compute.device.Device, data: "
-                       "collections.abc.Buffer) -> Tensor"));
+                       "typing_extensions.Buffer) -> Tensor"));
     module.def("from_host", &UploadOnCurrentDevice, "data"_a,
-               nb::sig("def from_host(data: collections.abc.Buffer) -> Tensor"));
+               nb::sig("def from_host(data: typing_extensions.Buffer) -> Tensor"));
     module.def("borrow", &BorrowPythonBuffer, "device"_a, "memory"_a,
                "access"_a = tensor::Access::Write,
                nb::sig("def borrow(device: chrono_compute.device.Device, memory: "
-                       "collections.abc.Buffer, access: chrono_compute.tensor.Access = "
+                       "typing_extensions.Buffer, access: chrono_compute.tensor.Access = "
                        "chrono_compute.tensor.Access.WRITE) -> Tensor"));
     module.def(
         "borrow", &BorrowOnCurrentDevice, "memory"_a, "access"_a = tensor::Access::Write,
-        nb::sig("def borrow(memory: collections.abc.Buffer, access: chrono_compute.tensor.Access = "
-                "chrono_compute.tensor.Access.WRITE) -> Tensor"));
+        nb::sig(
+            "def borrow(memory: typing_extensions.Buffer, access: chrono_compute.tensor.Access = "
+            "chrono_compute.tensor.Access.WRITE) -> Tensor"));
 }
 
 } // namespace chrono_compute::python

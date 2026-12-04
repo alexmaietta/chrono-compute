@@ -108,18 +108,19 @@ void BindTensorOperations(nb::module_& module) {
                "data"_a, "shape"_a, "label"_a = "");
     module.def("from_host", static_cast<FromHostOnCurrentDevice>(&tensor::FromHost), "dtype"_a,
                "data"_a, "shape"_a, "label"_a = "");
-    module.def("borrow", &BorrowPythonTensor<Axes>, "device"_a, "dtype"_a, "memory"_a, "shape"_a,
-               nb::sig("def borrow(device: chrono_compute.device.Device, dtype: DType, memory: "
-                       "collections.abc.Buffer, shape: collections.abc.Sequence[int]) -> Tensor"));
+    module.def(
+        "borrow", &BorrowPythonTensor<Axes>, "device"_a, "dtype"_a, "memory"_a, "shape"_a,
+        nb::sig("def borrow(device: chrono_compute.device.Device, dtype: DType, memory: "
+                "typing_extensions.Buffer, shape: collections.abc.Sequence[int]) -> Tensor"));
     module.def("borrow", &BorrowPythonTensor<tensor::Layout>, "device"_a, "dtype"_a, "memory"_a,
                "layout"_a,
                nb::sig("def borrow(device: chrono_compute.device.Device, dtype: DType, memory: "
-                       "collections.abc.Buffer, layout: Layout) -> Tensor"));
+                       "typing_extensions.Buffer, layout: Layout) -> Tensor"));
     module.def("borrow", &BorrowOnCurrentDevice<Axes>, "dtype"_a, "memory"_a, "shape"_a,
-               nb::sig("def borrow(dtype: DType, memory: collections.abc.Buffer, shape: "
+               nb::sig("def borrow(dtype: DType, memory: typing_extensions.Buffer, shape: "
                        "collections.abc.Sequence[int]) -> Tensor"));
     module.def("borrow", &BorrowOnCurrentDevice<tensor::Layout>, "dtype"_a, "memory"_a, "layout"_a,
-               nb::sig("def borrow(dtype: DType, memory: collections.abc.Buffer, layout: Layout) "
+               nb::sig("def borrow(dtype: DType, memory: typing_extensions.Buffer, layout: Layout) "
                        "-> Tensor"));
 
     const auto keepQueue = nb::call_policy<KeepQueueAlive>();

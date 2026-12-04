@@ -86,7 +86,7 @@ void BindDeviceRuntime(nb::module_& module) {
             return BorrowPythonMemory(device::CurrentDevice(), memory, std::move(label));
         },
         "memory"_a, "label"_a = "",
-        nb::sig("def borrow(memory: collections.abc.Buffer, label: str = '') -> Buffer"));
+        nb::sig("def borrow(memory: typing_extensions.Buffer, label: str = '') -> Buffer"));
     module.def("write", &device::Write, "destination"_a, "bytes"_a,
                nb::call_policy<KeepQueueAlive>());
     module.def("copy", &device::Copy, "destination"_a, "source"_a,

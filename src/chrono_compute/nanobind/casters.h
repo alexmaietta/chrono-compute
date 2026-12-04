@@ -50,7 +50,7 @@ template <class Byte>
 struct type_caster<chrono_compute::util::Span<Byte>,
                    std::enable_if_t<std::is_same_v<std::remove_const_t<Byte>, std::byte>, int>> {
     NB_TYPE_CASTER(chrono_compute::util::Span<Byte>,
-                   io_name("collections.abc.Buffer", "memoryview"))
+                   io_name("typing_extensions.Buffer", "memoryview"))
 
     type_caster() = default;
     type_caster(const type_caster&) = delete;

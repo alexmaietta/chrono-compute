@@ -177,7 +177,7 @@ void BindTensorProtocols(nb::module_& module, nb::class_<Tensor>& tensorClass) {
              nb::sig("def __getitem__(self, key: chrono_compute.tensor.Index) -> Tensor"))
         .def("__setitem__", &AssignTensor, "key"_a, "value"_a,
              nb::sig("def __setitem__(self, key: chrono_compute.tensor.Index, value: Tensor | bool "
-                     "| int | float | collections.abc.Buffer) -> None"))
+                     "| int | float | typing_extensions.Buffer) -> None"))
         .def("__array__", &ToArray, "dtype"_a = nb::none(), "copy"_a = nb::none(),
              nb::sig("def __array__(self, dtype: object = None, copy: bool | None = None) -> "
                      "numpy.ndarray"));
