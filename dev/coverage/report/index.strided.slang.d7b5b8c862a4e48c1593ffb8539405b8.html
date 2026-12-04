@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html class="theme-green">
+
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+    <title>tensor/kernels/strided.slang - GCC Code Coverage Report</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <link rel="stylesheet" href="index.css"/>
+    <script src="index.js" charset="UTF-8"></script>
+  </head>
+
+  <body>
+    <div class="Layout-main">
+      <div class="Layout-main-centered-lg" style="max-width: 1280px;">
+        <div class="d-flex flex-justify-center">
+          <h1>
+            <a href="index.html" style="cursor: default; text-decoration: none">
+              GCC Code Coverage Report
+            </a>
+          </h1>
+        </div>
+        <hr class="block-separator"/>
+        <header>
+<div id="summary-index.strided.slang.d7b5b8c862a4e48c1593ffb8539405b8.html">
+  <div class="containter-xl clearfix">
+    <div class="col-sm-12 col-lg-9 float-left d-flex flex-column pl-3">
+      <div class="d-flex">
+        <div class="mr-2 color-fg-accent transy-2">
+          <svg aria-label="Directory" aria-hidden="true" height="16" viewBox="0 0 16 16" version="1.1" width="16" data-view-component="true" class="octicon octicon-file-directory-fill hx_color-icon-directory">
+            <path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path>
+          </svg>
+        </div>
+        <span>src/chrono_compute/tensor/kernels/</span>
+      </div>
+      <div class="d-flex flex-wrap" style="margin-bottom: 2px;">
+        <div class="mr-2" style="min-width: 70px;">Coverage:</div>
+        <div class="IssueLabel coverage-low color-fg-on-emphasis mr-1">low: &ge; 0%</div>
+        <div class="IssueLabel coverage-medium color-fg-on-emphasis mr-1">medium: &ge; 75.0%</div>
+        <div class="IssueLabel coverage-high color-fg-on-emphasis mr-1">high: &ge; 90.0%</div>
+      </div>
+    </div>
+    <div class="col-sm-12 col-lg-3 float-left d-flex flex-column text-right flex-justify-end pr-3">
+      <div class="d-flex">
+        <div class="mr-2">Lines:</div>
+        <div class="mr-2" style="margin: auto;">118 / 122</div>
+        <div class="Label--minw"><span class="coverage-high IssueLabel color-fg-on-emphasis mr-1">96.7%</span></div>
+      </div>
+      <div class="d-flex">
+        <div class="mr-2">Branches:</div>
+        <div class="mr-2" style="margin: auto;">42 / 42</div>
+        <div class="Label--minw"><span class="coverage-high IssueLabel color-fg-on-emphasis mr-1">100.0%</span></div>
+      </div>
+      <div class="d-flex">
+        <div class="mr-2">Functions:</div>
+        <div class="mr-2" style="margin: auto;">23 / 27</div>
+        <div class="Label--minw"><span class="coverage-medium IssueLabel color-fg-on-emphasis mr-1">85.2%</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+        </header>
+        <hr/>
+        <nav>
+<div class="m-3">
+  <details>
+    <summary>List of functions</summary>
+<div class="Box m-3 functionslist">
+  <div class="Box-header py-2 d-flex sticky">
+    <div role="rowheader" class="color-fg-muted flex-auto min-width-0 col-md-2 sortable sorted-ascending">Function (File:Line)</div>
+    <div role="rowheader" class="color-fg-muted flex-auto min-width-0 d-flex flex-justify-end flex-wrap flex-items-baseline sortable">Calls</div>
+    <div role="rowheader" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2 sortable">Lines</div>
+    <div role="rowheader" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2 sortable">Branches</div>
+    <div role="rowheader" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2 sortable">Blocks</div>
+  </div>
+  <div class="Box-row Box-row--focus-gray py-2 d-flex">
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 col-md-2"><a href="#L76">(anonymous namespace)::cpu10::CopyStrided32_Group(ComputeVaryingInput*, void*, void*) (src/chrono_compute/tensor/kernels/strided.slang:76)</a>    </div>
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 d-flex flex-justify-end flex-wrap flex-items-baseline" data-sort="12">called 12 times</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">-%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+  </div>
+  <div class="Box-row Box-row--focus-gray py-2 d-flex">
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 col-md-2"><a href="#L70">(anonymous namespace)::cpu10::CopyStrided32_Thread(ComputeThreadVaryingInput*, void*, void*) (src/chrono_compute/tensor/kernels/strided.slang:70)</a>    </div>
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 d-flex flex-justify-end flex-wrap flex-items-baseline" data-sort="0">not called</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">-%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">0.0%</div>
+  </div>
+  <div class="Box-row Box-row--focus-gray py-2 d-flex">
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 col-md-2"><a href="#L63">(anonymous namespace)::cpu10::_CopyStrided32(void*, void*, void*) (src/chrono_compute/tensor/kernels/strided.slang:63)</a>    </div>
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 d-flex flex-justify-end flex-wrap flex-items-baseline" data-sort="3072">called 3072 times</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">66.7%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">-%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+  </div>
+  <div class="Box-row Box-row--focus-gray py-2 d-flex">
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 col-md-2"><a href="#L27">(anonymous namespace)::cpu10::chrono_compute_tensor_kernels_WalkRun_0((anonymous namespace)::cpu10::chrono_compute_tensor_kernels_StridedWalk_0*, unsigned long) (src/chrono_compute/tensor/kernels/strided.slang:27)</a>    </div>
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 d-flex flex-justify-end flex-wrap flex-items-baseline" data-sort="33">called 33 times</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+  </div>
+  <div class="Box-row Box-row--focus-gray py-2 d-flex">
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 col-md-2"><a href="#L49">(anonymous namespace)::cpu10::chrono_compute_tensor_kernels_Walk_0((anonymous namespace)::cpu10::chrono_compute_tensor_kernels_StridedWalk_0*, unsigned int) (src/chrono_compute/tensor/kernels/strided.slang:49)</a>    </div>
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 d-flex flex-justify-end flex-wrap flex-items-baseline" data-sort="3072">called 3072 times</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+  </div>
+  <div class="Box-row Box-row--focus-gray py-2 d-flex">
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 col-md-2"><a href="#L11">(anonymous namespace)::cpu10::chrono_compute_tensor_kernels_WordMove_Move_0(unsigned char*, unsigned char*) (src/chrono_compute/tensor/kernels/strided.slang:11)</a>    </div>
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 d-flex flex-justify-end flex-wrap flex-items-baseline" data-sort="156">called 156 times</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">-%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+  </div>
+  <div class="Box-row Box-row--focus-gray py-2 d-flex">
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 col-md-2"><a href="#L74">(anonymous namespace)::cpu11::CopyStrided64_Thread(ComputeThreadVaryingInput*, void*, void*) (src/chrono_compute/tensor/kernels/strided.slang:74)</a>    </div>
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 d-flex flex-justify-end flex-wrap flex-items-baseline" data-sort="0">not called</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">-%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">0.0%</div>
+  </div>
+  <div class="Box-row Box-row--focus-gray py-2 d-flex">
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 col-md-2"><a href="#L67">(anonymous namespace)::cpu11::_CopyStrided64(void*, void*, void*) (src/chrono_compute/tensor/kernels/strided.slang:67)</a>    </div>
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 d-flex flex-justify-end flex-wrap flex-items-baseline" data-sort="512">called 512 times</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">-%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+  </div>
+  <div class="Box-row Box-row--focus-gray py-2 d-flex">
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 col-md-2"><a href="#L27">(anonymous namespace)::cpu11::chrono_compute_tensor_kernels_WalkRun_0((anonymous namespace)::cpu11::chrono_compute_tensor_kernels_StridedWalk_0*, unsigned long) (src/chrono_compute/tensor/kernels/strided.slang:27)</a>    </div>
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 d-flex flex-justify-end flex-wrap flex-items-baseline" data-sort="16">called 16 times</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+  </div>
+  <div class="Box-row Box-row--focus-gray py-2 d-flex">
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 col-md-2"><a href="#L49">(anonymous namespace)::cpu11::chrono_compute_tensor_kernels_Walk_0((anonymous namespace)::cpu11::chrono_compute_tensor_kernels_StridedWalk_0*, unsigned int) (src/chrono_compute/tensor/kernels/strided.slang:49)</a>    </div>
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 d-flex flex-justify-end flex-wrap flex-items-baseline" data-sort="512">called 512 times</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+  </div>
+  <div class="Box-row Box-row--focus-gray py-2 d-flex">
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 col-md-2"><a href="#L11">(anonymous namespace)::cpu11::chrono_compute_tensor_kernels_WordMove_Move_0(unsigned char*, unsigned char*) (src/chrono_compute/tensor/kernels/strided.slang:11)</a>    </div>
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 d-flex flex-justify-end flex-wrap flex-items-baseline" data-sort="113">called 113 times</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">-%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+  </div>
+  <div class="Box-row Box-row--focus-gray py-2 d-flex">
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 col-md-2"><a href="#L71">(anonymous namespace)::cpu12::_ConvertStrided(void*, void*, void*) (src/chrono_compute/tensor/kernels/strided.slang:71)</a>    </div>
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 d-flex flex-justify-end flex-wrap flex-items-baseline" data-sort="40448">called 40448 times</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">-%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+  </div>
+  <div class="Box-row Box-row--focus-gray py-2 d-flex">
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 col-md-2"><a href="#L20">(anonymous namespace)::cpu12::chrono_compute_tensor_kernels_ConvertMove_Move_0((anonymous namespace)::cpu12::chrono_compute_tensor_kernels_ConvertMove_0*, unsigned char*, unsigned char*) (src/chrono_compute/tensor/kernels/strided.slang:20)</a>    </div>
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 d-flex flex-justify-end flex-wrap flex-items-baseline" data-sort="2504">called 2504 times</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">-%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+  </div>
+  <div class="Box-row Box-row--focus-gray py-2 d-flex">
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 col-md-2"><a href="#L27">(anonymous namespace)::cpu12::chrono_compute_tensor_kernels_WalkRun_0((anonymous namespace)::cpu12::chrono_compute_tensor_kernels_StridedWalk_0*, (anonymous namespace)::cpu12::chrono_compute_tensor_kernels_ConvertMove_0*, unsigned long) (src/chrono_compute/tensor/kernels/strided.slang:27)</a>    </div>
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 d-flex flex-justify-end flex-wrap flex-items-baseline" data-sort="315">called 315 times</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+  </div>
+  <div class="Box-row Box-row--focus-gray py-2 d-flex">
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 col-md-2"><a href="#L49">(anonymous namespace)::cpu12::chrono_compute_tensor_kernels_Walk_0((anonymous namespace)::cpu12::chrono_compute_tensor_kernels_StridedWalk_0*, (anonymous namespace)::cpu12::chrono_compute_tensor_kernels_ConvertMove_0*, unsigned int) (src/chrono_compute/tensor/kernels/strided.slang:49)</a>    </div>
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 d-flex flex-justify-end flex-wrap flex-items-baseline" data-sort="40448">called 40448 times</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+  </div>
+  <div class="Box-row Box-row--focus-gray py-2 d-flex">
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 col-md-2"><a href="#L68">(anonymous namespace)::cpu8::CopyStrided8_Group(ComputeVaryingInput*, void*, void*) (src/chrono_compute/tensor/kernels/strided.slang:68)</a>    </div>
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 d-flex flex-justify-end flex-wrap flex-items-baseline" data-sort="5">called 5 times</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">50.0%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">-%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+  </div>
+  <div class="Box-row Box-row--focus-gray py-2 d-flex">
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 col-md-2"><a href="#L62">(anonymous namespace)::cpu8::CopyStrided8_Thread(ComputeThreadVaryingInput*, void*, void*) (src/chrono_compute/tensor/kernels/strided.slang:62)</a>    </div>
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 d-flex flex-justify-end flex-wrap flex-items-baseline" data-sort="0">not called</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">0.0%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">-%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">0.0%</div>
+  </div>
+  <div class="Box-row Box-row--focus-gray py-2 d-flex">
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 col-md-2"><a href="#L55">(anonymous namespace)::cpu8::_CopyStrided8(void*, void*, void*) (src/chrono_compute/tensor/kernels/strided.slang:55)</a>    </div>
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 d-flex flex-justify-end flex-wrap flex-items-baseline" data-sort="1280">called 1280 times</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">-%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+  </div>
+  <div class="Box-row Box-row--focus-gray py-2 d-flex">
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 col-md-2"><a href="#L27">(anonymous namespace)::cpu8::chrono_compute_tensor_kernels_WalkRun_0((anonymous namespace)::cpu8::chrono_compute_tensor_kernels_StridedWalk_0*, unsigned long) (src/chrono_compute/tensor/kernels/strided.slang:27)</a>    </div>
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 d-flex flex-justify-end flex-wrap flex-items-baseline" data-sort="22">called 22 times</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+  </div>
+  <div class="Box-row Box-row--focus-gray py-2 d-flex">
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 col-md-2"><a href="#L49">(anonymous namespace)::cpu8::chrono_compute_tensor_kernels_Walk_0((anonymous namespace)::cpu8::chrono_compute_tensor_kernels_StridedWalk_0*, unsigned int) (src/chrono_compute/tensor/kernels/strided.slang:49)</a>    </div>
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 d-flex flex-justify-end flex-wrap flex-items-baseline" data-sort="1280">called 1280 times</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+  </div>
+  <div class="Box-row Box-row--focus-gray py-2 d-flex">
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 col-md-2"><a href="#L11">(anonymous namespace)::cpu8::chrono_compute_tensor_kernels_WordMove_Move_0(unsigned char*, unsigned char*) (src/chrono_compute/tensor/kernels/strided.slang:11)</a>    </div>
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 d-flex flex-justify-end flex-wrap flex-items-baseline" data-sort="132">called 132 times</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">-%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+  </div>
+  <div class="Box-row Box-row--focus-gray py-2 d-flex">
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 col-md-2"><a href="#L72">(anonymous namespace)::cpu9::CopyStrided16_Group(ComputeVaryingInput*, void*, void*) (src/chrono_compute/tensor/kernels/strided.slang:72)</a>    </div>
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 d-flex flex-justify-end flex-wrap flex-items-baseline" data-sort="2">called 2 times</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+  </div>
+  <div class="Box-row Box-row--focus-gray py-2 d-flex">
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 col-md-2"><a href="#L66">(anonymous namespace)::cpu9::CopyStrided16_Thread(ComputeThreadVaryingInput*, void*, void*) (src/chrono_compute/tensor/kernels/strided.slang:66)</a>    </div>
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 d-flex flex-justify-end flex-wrap flex-items-baseline" data-sort="0">not called</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">0.0%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">-%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">0.0%</div>
+  </div>
+  <div class="Box-row Box-row--focus-gray py-2 d-flex">
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 col-md-2"><a href="#L59">(anonymous namespace)::cpu9::_CopyStrided16(void*, void*, void*) (src/chrono_compute/tensor/kernels/strided.slang:59)</a>    </div>
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 d-flex flex-justify-end flex-wrap flex-items-baseline" data-sort="512">called 512 times</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">-%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+  </div>
+  <div class="Box-row Box-row--focus-gray py-2 d-flex">
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 col-md-2"><a href="#L27">(anonymous namespace)::cpu9::chrono_compute_tensor_kernels_WalkRun_0((anonymous namespace)::cpu9::chrono_compute_tensor_kernels_StridedWalk_0*, unsigned long) (src/chrono_compute/tensor/kernels/strided.slang:27)</a>    </div>
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 d-flex flex-justify-end flex-wrap flex-items-baseline" data-sort="17">called 17 times</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+  </div>
+  <div class="Box-row Box-row--focus-gray py-2 d-flex">
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 col-md-2"><a href="#L49">(anonymous namespace)::cpu9::chrono_compute_tensor_kernels_Walk_0((anonymous namespace)::cpu9::chrono_compute_tensor_kernels_StridedWalk_0*, unsigned int) (src/chrono_compute/tensor/kernels/strided.slang:49)</a>    </div>
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 d-flex flex-justify-end flex-wrap flex-items-baseline" data-sort="512">called 512 times</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+  </div>
+  <div class="Box-row Box-row--focus-gray py-2 d-flex">
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 col-md-2"><a href="#L11">(anonymous namespace)::cpu9::chrono_compute_tensor_kernels_WordMove_Move_0(unsigned char*, unsigned char*) (src/chrono_compute/tensor/kernels/strided.slang:11)</a>    </div>
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 d-flex flex-justify-end flex-wrap flex-items-baseline" data-sort="115">called 115 times</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">-%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+  </div>
+</div>  </details>
+</div>
+
+        </nav>
+        <main>
+<div class="Box m-3">
+  <div class="Box-header d-flex flex-space-between sticky">
+    strided.slang
+    <div class="toggle-buttons">
+      <button type="button" class="button_toggle_coveredLine show_coveredLine" value="coveredLine" title="Toggle covered lines">118 covered</button>
+      <button type="button" class="button_toggle_uncoveredLine show_uncoveredLine" value="uncoveredLine" title="Toggle uncovered lines">4 uncovered</button>
+    </div>
+    <div class="nav">
+      <a class="nav prev" href="index.elements.h.6d220b146a8681371caf7be5221ada98.html"></a>
+      <a class="nav index" href="index.html"></a>
+      <a class="nav next" href="index.view.h.782ad4e9e9762b0f13f8aac73af7d22e.html"></a>
+    </div>
+  </div>
+  <div class="source-table-container">
+    <table class="text-mono text-small" style="width:100%;">
+      <tr>
+        <th class="p-2">Line</th>
+        <th class="p-2">Branch</th>
+        <th class="p-2">Exec</th>
+        <th class="p-2 text-left" style="width: 100%;">Source</th>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L1" href="#L1">1</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src">// SPDX-License-Identifier: BSD-3-Clause</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L2" href="#L2">2</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src">#include &#34;chrono_compute/tensor/kernels/strided.h&#34;</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L3" href="#L3">3</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src"></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L4" href="#L4">4</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src">namespace chrono_compute::tensor::kernels {</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L5" href="#L5">5</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src"></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L6" href="#L6">6</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src">interface IElementMove {</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L7" href="#L7">7</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src">    void Move(uint8_t* destination, uint8_t* source);</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L8" href="#L8">8</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src">};</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L9" href="#L9">9</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src"></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L10" href="#L10">10</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src">struct WordMove&lt;T&gt; : IElementMove {</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L11" href="#L11">11</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">516</td>
+        <td class="src coveredLine show_coveredLine">    void Move(uint8_t* destination, uint8_t* source) {</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L12" href="#L12">12</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">516</td>
+        <td class="src coveredLine show_coveredLine">        *(T*)destination = *(T*)source;</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L13" href="#L13">13</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">516</td>
+        <td class="src coveredLine show_coveredLine">    }</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L14" href="#L14">14</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src">};</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L15" href="#L15">15</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src"></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L16" href="#L16">16</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src">struct ConvertMove : IElementMove {</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L17" href="#L17">17</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src">    DType sourceType;</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L18" href="#L18">18</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src">    DType destinationType;</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L19" href="#L19">19</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src"></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L20" href="#L20">20</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">2504</td>
+        <td class="src coveredLine show_coveredLine">    void Move(uint8_t* destination, uint8_t* source) {</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L21" href="#L21">21</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">2504</td>
+        <td class="src coveredLine show_coveredLine">        const uint64_t bits = LoadBits(source, 0, DTypeBytes(sourceType));</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L22" href="#L22">22</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">2504</td>
+        <td class="src coveredLine show_coveredLine">        StoreBits(destination, 0, DTypeBytes(destinationType),</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L23" href="#L23">23</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src">                  ConvertElement(bits, sourceType, destinationType));</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L24" href="#L24">24</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">2504</td>
+        <td class="src coveredLine show_coveredLine">    }</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L25" href="#L25">25</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src">};</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L26" href="#L26">26</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src"></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L27" href="#L27">27</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">403</td>
+        <td class="src coveredLine show_coveredLine">void WalkRun&lt;M : IElementMove&gt;(StridedWalk walk, M move, uint64_t run) {</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L28" href="#L28">28</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">403</td>
+        <td class="src coveredLine show_coveredLine">    const uint inner = walk.axes - 1;</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L29" href="#L29">29</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">403</td>
+        <td class="src coveredLine show_coveredLine">    const uint64_t begin = (run % walk.rowRuns) * kWalkRun;</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L30" href="#L30">30</a></td>
+        <td class="text-right src linenos ws-unset">
+          <details class="normal details-overlay">
+            <summary>10/10</summary>
+            <div class="text-left position-absolute color-bg-subtle p-3 mt-2" style="z-index: 1;">
+              <div class="style-function-name">(anonymous namespace)::cpu10::chrono_compute_tensor_kernels_WalkRun_0((anonymous namespace)::cpu10::chrono_compute_tensor_kernels_StridedWalk_0*, unsigned long):</div>
+              <div class="color-taken-branch">&check; Branch 0 taken 21 times.</div>
+              <div class="color-taken-branch">&check; Branch 1 taken 12 times.</div>
+              <div class="style-function-name">(anonymous namespace)::cpu11::chrono_compute_tensor_kernels_WalkRun_0((anonymous namespace)::cpu11::chrono_compute_tensor_kernels_StridedWalk_0*, unsigned long):</div>
+              <div class="color-taken-branch">&check; Branch 0 taken 4 times.</div>
+              <div class="color-taken-branch">&check; Branch 1 taken 12 times.</div>
+              <div class="style-function-name">(anonymous namespace)::cpu12::chrono_compute_tensor_kernels_WalkRun_0((anonymous namespace)::cpu12::chrono_compute_tensor_kernels_StridedWalk_0*, (anonymous namespace)::cpu12::chrono_compute_tensor_kernels_ConvertMove_0*, unsigned long):</div>
+              <div class="color-taken-branch">&check; Branch 0 taken 159 times.</div>
+              <div class="color-taken-branch">&check; Branch 1 taken 156 times.</div>
+              <div class="style-function-name">(anonymous namespace)::cpu8::chrono_compute_tensor_kernels_WalkRun_0((anonymous namespace)::cpu8::chrono_compute_tensor_kernels_StridedWalk_0*, unsigned long):</div>
+              <div class="color-taken-branch">&check; Branch 0 taken 10 times.</div>
+              <div class="color-taken-branch">&check; Branch 1 taken 12 times.</div>
+              <div class="style-function-name">(anonymous namespace)::cpu9::chrono_compute_tensor_kernels_WalkRun_0((anonymous namespace)::cpu9::chrono_compute_tensor_kernels_StridedWalk_0*, unsigned long):</div>
+              <div class="color-taken-branch">&check; Branch 0 taken 5 times.</div>
+              <div class="color-taken-branch">&check; Branch 1 taken 12 times.</div>
+            </div>
+          </details>
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">403</td>
+        <td class="src coveredLine show_coveredLine">    const uint64_t end = min(begin + kWalkRun, walk.shape[inner]);</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L31" href="#L31">31</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src"></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L32" href="#L32">32</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src">    int64_t from = 0;</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L33" href="#L33">33</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src">    int64_t to = 0;</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L34" href="#L34">34</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">403</td>
+        <td class="src coveredLine show_coveredLine">    uint64_t rest = run / walk.rowRuns;</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L35" href="#L35">35</a></td>
+        <td class="text-right src linenos ws-unset">
+          <details class="normal details-overlay">
+            <summary>10/10</summary>
+            <div class="text-left position-absolute color-bg-subtle p-3 mt-2" style="z-index: 1;">
+              <div class="style-function-name">(anonymous namespace)::cpu10::chrono_compute_tensor_kernels_WalkRun_0((anonymous namespace)::cpu10::chrono_compute_tensor_kernels_StridedWalk_0*, unsigned long):</div>
+              <div class="color-taken-branch">&check; Branch 0 taken 33 times.</div>
+              <div class="color-taken-branch">&check; Branch 1 taken 27 times.</div>
+              <div class="style-function-name">(anonymous namespace)::cpu11::chrono_compute_tensor_kernels_WalkRun_0((anonymous namespace)::cpu11::chrono_compute_tensor_kernels_StridedWalk_0*, unsigned long):</div>
+              <div class="color-taken-branch">&check; Branch 0 taken 16 times.</div>
+              <div class="color-taken-branch">&check; Branch 1 taken 15 times.</div>
+              <div class="style-function-name">(anonymous namespace)::cpu12::chrono_compute_tensor_kernels_WalkRun_0((anonymous namespace)::cpu12::chrono_compute_tensor_kernels_StridedWalk_0*, (anonymous namespace)::cpu12::chrono_compute_tensor_kernels_ConvertMove_0*, unsigned long):</div>
+              <div class="color-taken-branch">&check; Branch 0 taken 315 times.</div>
+              <div class="color-taken-branch">&check; Branch 1 taken 2 times.</div>
+              <div class="style-function-name">(anonymous namespace)::cpu8::chrono_compute_tensor_kernels_WalkRun_0((anonymous namespace)::cpu8::chrono_compute_tensor_kernels_StridedWalk_0*, unsigned long):</div>
+              <div class="color-taken-branch">&check; Branch 0 taken 22 times.</div>
+              <div class="color-taken-branch">&check; Branch 1 taken 21 times.</div>
+              <div class="style-function-name">(anonymous namespace)::cpu9::chrono_compute_tensor_kernels_WalkRun_0((anonymous namespace)::cpu9::chrono_compute_tensor_kernels_StridedWalk_0*, unsigned long):</div>
+              <div class="color-taken-branch">&check; Branch 0 taken 17 times.</div>
+              <div class="color-taken-branch">&check; Branch 1 taken 17 times.</div>
+            </div>
+          </details>
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">485</td>
+        <td class="src coveredLine show_coveredLine">    for (uint axis = inner; axis &gt; 0; --axis) {</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L36" href="#L36">36</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">82</td>
+        <td class="src coveredLine show_coveredLine">        const uint64_t side = walk.shape[axis - 1];</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L37" href="#L37">37</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">82</td>
+        <td class="src coveredLine show_coveredLine">        const int64_t coordinate = int64_t(rest % side);</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L38" href="#L38">38</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">82</td>
+        <td class="src coveredLine show_coveredLine">        rest = rest / side;</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L39" href="#L39">39</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">82</td>
+        <td class="src coveredLine show_coveredLine">        from += coordinate * walk.sourceStrides[axis - 1];</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L40" href="#L40">40</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">82</td>
+        <td class="src coveredLine show_coveredLine">        to += coordinate * walk.destinationStrides[axis - 1];</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L41" href="#L41">41</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src">    }</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L42" href="#L42">42</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src"></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L43" href="#L43">43</a></td>
+        <td class="text-right src linenos ws-unset">
+          <details class="normal details-overlay">
+            <summary>10/10</summary>
+            <div class="text-left position-absolute color-bg-subtle p-3 mt-2" style="z-index: 1;">
+              <div class="style-function-name">(anonymous namespace)::cpu10::chrono_compute_tensor_kernels_WalkRun_0((anonymous namespace)::cpu10::chrono_compute_tensor_kernels_StridedWalk_0*, unsigned long):</div>
+              <div class="color-taken-branch">&check; Branch 0 taken 156 times.</div>
+              <div class="color-taken-branch">&check; Branch 1 taken 33 times.</div>
+              <div class="style-function-name">(anonymous namespace)::cpu11::chrono_compute_tensor_kernels_WalkRun_0((anonymous namespace)::cpu11::chrono_compute_tensor_kernels_StridedWalk_0*, unsigned long):</div>
+              <div class="color-taken-branch">&check; Branch 0 taken 113 times.</div>
+              <div class="color-taken-branch">&check; Branch 1 taken 16 times.</div>
+              <div class="style-function-name">(anonymous namespace)::cpu12::chrono_compute_tensor_kernels_WalkRun_0((anonymous namespace)::cpu12::chrono_compute_tensor_kernels_StridedWalk_0*, (anonymous namespace)::cpu12::chrono_compute_tensor_kernels_ConvertMove_0*, unsigned long):</div>
+              <div class="color-taken-branch">&check; Branch 0 taken 2504 times.</div>
+              <div class="color-taken-branch">&check; Branch 1 taken 315 times.</div>
+              <div class="style-function-name">(anonymous namespace)::cpu8::chrono_compute_tensor_kernels_WalkRun_0((anonymous namespace)::cpu8::chrono_compute_tensor_kernels_StridedWalk_0*, unsigned long):</div>
+              <div class="color-taken-branch">&check; Branch 0 taken 132 times.</div>
+              <div class="color-taken-branch">&check; Branch 1 taken 22 times.</div>
+              <div class="style-function-name">(anonymous namespace)::cpu9::chrono_compute_tensor_kernels_WalkRun_0((anonymous namespace)::cpu9::chrono_compute_tensor_kernels_StridedWalk_0*, unsigned long):</div>
+              <div class="color-taken-branch">&check; Branch 0 taken 115 times.</div>
+              <div class="color-taken-branch">&check; Branch 1 taken 17 times.</div>
+            </div>
+          </details>
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">3423</td>
+        <td class="src coveredLine show_coveredLine">    for (uint64_t index = begin; index &lt; end; ++index) {</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L44" href="#L44">44</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">3020</td>
+        <td class="src coveredLine show_coveredLine">        move.Move(walk.destination + (to + int64_t(index) * walk.destinationStrides[inner]),</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L45" href="#L45">45</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src">                  walk.source + (from + int64_t(index) * walk.sourceStrides[inner]));</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L46" href="#L46">46</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src">    }</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L47" href="#L47">47</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">403</td>
+        <td class="src coveredLine show_coveredLine">}</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L48" href="#L48">48</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src"></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L49" href="#L49">49</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">45824</td>
+        <td class="src coveredLine show_coveredLine">void Walk&lt;M : IElementMove&gt;(StridedWalk walk, M move, uint thread) {</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L50" href="#L50">50</a></td>
+        <td class="text-right src linenos ws-unset">
+          <details class="normal details-overlay">
+            <summary>10/10</summary>
+            <div class="text-left position-absolute color-bg-subtle p-3 mt-2" style="z-index: 1;">
+              <div class="style-function-name">(anonymous namespace)::cpu10::chrono_compute_tensor_kernels_Walk_0((anonymous namespace)::cpu10::chrono_compute_tensor_kernels_StridedWalk_0*, unsigned int):</div>
+              <div class="color-taken-branch">&check; Branch 0 taken 33 times.</div>
+              <div class="color-taken-branch">&check; Branch 1 taken 3072 times.</div>
+              <div class="style-function-name">(anonymous namespace)::cpu11::chrono_compute_tensor_kernels_Walk_0((anonymous namespace)::cpu11::chrono_compute_tensor_kernels_StridedWalk_0*, unsigned int):</div>
+              <div class="color-taken-branch">&check; Branch 0 taken 16 times.</div>
+              <div class="color-taken-branch">&check; Branch 1 taken 512 times.</div>
+              <div class="style-function-name">(anonymous namespace)::cpu12::chrono_compute_tensor_kernels_Walk_0((anonymous namespace)::cpu12::chrono_compute_tensor_kernels_StridedWalk_0*, (anonymous namespace)::cpu12::chrono_compute_tensor_kernels_ConvertMove_0*, unsigned int):</div>
+              <div class="color-taken-branch">&check; Branch 0 taken 315 times.</div>
+              <div class="color-taken-branch">&check; Branch 1 taken 40448 times.</div>
+              <div class="style-function-name">(anonymous namespace)::cpu8::chrono_compute_tensor_kernels_Walk_0((anonymous namespace)::cpu8::chrono_compute_tensor_kernels_StridedWalk_0*, unsigned int):</div>
+              <div class="color-taken-branch">&check; Branch 0 taken 22 times.</div>
+              <div class="color-taken-branch">&check; Branch 1 taken 1280 times.</div>
+              <div class="style-function-name">(anonymous namespace)::cpu9::chrono_compute_tensor_kernels_Walk_0((anonymous namespace)::cpu9::chrono_compute_tensor_kernels_StridedWalk_0*, unsigned int):</div>
+              <div class="color-taken-branch">&check; Branch 0 taken 17 times.</div>
+              <div class="color-taken-branch">&check; Branch 1 taken 512 times.</div>
+            </div>
+          </details>
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">46227</td>
+        <td class="src coveredLine show_coveredLine">    for (uint64_t run = thread; run &lt; walk.runs; run += walk.threads) {</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L51" href="#L51">51</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src">        WalkRun(walk, move, run);</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L52" href="#L52">52</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src">    }</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L53" href="#L53">53</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">45824</td>
+        <td class="src coveredLine show_coveredLine">}</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L54" href="#L54">54</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src"></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L55" href="#L55">55</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">1280</td>
+        <td class="src coveredLine show_coveredLine">CHRONO_COMPUTE_KERNEL(CopyStrided8, StridedWalk, kWalkThreads) {</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L56" href="#L56">56</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src">    Walk(p, WordMove&lt;uint8_t&gt;(), CHRONO_COMPUTE_THREAD);</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L57" href="#L57">57</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">1280</td>
+        <td class="src coveredLine show_coveredLine">}</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L58" href="#L58">58</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src"></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L59" href="#L59">59</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">512</td>
+        <td class="src coveredLine show_coveredLine">CHRONO_COMPUTE_KERNEL(CopyStrided16, StridedWalk, kWalkThreads) {</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L60" href="#L60">60</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src">    Walk(p, WordMove&lt;uint16_t&gt;(), CHRONO_COMPUTE_THREAD);</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L61" href="#L61">61</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">512</td>
+        <td class="src coveredLine show_coveredLine">}</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L62" href="#L62">62</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount uncoveredLine show_uncoveredLine pr-2 pl-2 color-fg-muted text-right">&cross;</td>
+        <td class="src uncoveredLine show_uncoveredLine"></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L63" href="#L63">63</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">3072</td>
+        <td class="src coveredLine show_coveredLine">CHRONO_COMPUTE_KERNEL(CopyStrided32, StridedWalk, kWalkThreads) {</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L64" href="#L64">64</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount uncoveredLine show_uncoveredLine pr-2 pl-2 color-fg-muted text-right">&cross;</td>
+        <td class="src uncoveredLine show_uncoveredLine">    Walk(p, WordMove&lt;uint&gt;(), CHRONO_COMPUTE_THREAD);</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L65" href="#L65">65</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">3072</td>
+        <td class="src coveredLine show_coveredLine">}</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L66" href="#L66">66</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount uncoveredLine show_uncoveredLine pr-2 pl-2 color-fg-muted text-right">&cross;</td>
+        <td class="src uncoveredLine show_uncoveredLine"></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L67" href="#L67">67</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">512</td>
+        <td class="src coveredLine show_coveredLine">CHRONO_COMPUTE_KERNEL(CopyStrided64, StridedWalk, kWalkThreads) {</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L68" href="#L68">68</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount uncoveredLine show_uncoveredLine pr-2 pl-2 color-fg-muted text-right">&cross;</td>
+        <td class="src uncoveredLine show_uncoveredLine">    Walk(p, WordMove&lt;uint64_t&gt;(), CHRONO_COMPUTE_THREAD);</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L69" href="#L69">69</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">512</td>
+        <td class="src coveredLine show_coveredLine">}</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L70" href="#L70">70</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">5</td>
+        <td class="src coveredLine show_coveredLine"></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L71" href="#L71">71</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">40448</td>
+        <td class="src coveredLine show_coveredLine">CHRONO_COMPUTE_KERNEL(ConvertStrided, ConvertParams, kWalkThreads) {</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L72" href="#L72">72</a></td>
+        <td class="text-right src linenos ws-unset">
+          <details class="normal details-overlay">
+            <summary>2/2</summary>
+            <div class="text-left position-absolute color-bg-subtle p-3 mt-2" style="z-index: 1;">
+              <div class="color-taken-branch">&check; Branch 1 taken 1280 times.</div>
+              <div class="color-taken-branch">&check; Branch 2 taken 5 times.</div>
+            </div>
+          </details>
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">1285</td>
+        <td class="src coveredLine show_coveredLine">    ConvertMove move;</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L73" href="#L73">73</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">40448</td>
+        <td class="src coveredLine show_coveredLine">    move.sourceType = p.sourceType;</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L74" href="#L74">74</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">40448</td>
+        <td class="src coveredLine show_coveredLine">    move.destinationType = p.destinationType;</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L75" href="#L75">75</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">1280</td>
+        <td class="src coveredLine show_coveredLine">    Walk(p.walk, move, CHRONO_COMPUTE_THREAD);</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L76" href="#L76">76</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">514</td>
+        <td class="src coveredLine show_coveredLine">}</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L77" href="#L77">77</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">5</td>
+        <td class="src coveredLine show_coveredLine"></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L78" href="#L78">78</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">524</td>
+        <td class="src coveredLine show_coveredLine">} // namespace chrono_compute::tensor::kernels</td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L79" href="#L79">79</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src"></td>
+      </tr>
+    </table>
+  </div>
+</div>
+        </main>
+        <hr class="block-separator"/>
+        <footer class="text-center">
+          Created using <a href="http://gcovr.com/en/8.9">GCOVR (Version 8.9)</a>
+          at 2026-12-04 16:16:18+00:00
+        </footer>
+      </div>
+    </div>
+  </body>
+
+</html>
