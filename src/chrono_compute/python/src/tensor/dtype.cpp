@@ -35,6 +35,7 @@ void BindTensorDType(nb::module_& module) {
     module.def("dtype_name", &tensor::DTypeName, "dtype"_a);
     module.def("dtype_short_name", &tensor::DTypeShortName, "dtype"_a);
     module.def("find_dtype", &tensor::FindDType, "name"_a);
+    module.def("convert_element", &tensor::ConvertElement, "bits"_a, "source"_a, "destination"_a);
 }
 
 } // namespace chrono_compute::python

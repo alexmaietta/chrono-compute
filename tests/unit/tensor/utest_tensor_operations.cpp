@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: BSD-3-Clause
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
+#include <limits>
 #include <numeric>
+#include <random>
 #include <vector>
 
 #include <gtest/gtest.h>
@@ -246,6 +250,181 @@ TEST_F(Operations, EmptyTensorsTransferNothing) {
     EXPECT_NO_THROW(Write(empty, std::vector<float>{}).Wait());
     EXPECT_NO_THROW(Copy(empty, Zeros(DType::Float32, {0, 2})).Wait());
     EXPECT_NO_THROW(Fill(empty, 1.0f).Wait());
+}
+
+constexpr int kSweepValues = 20000;
+
+template <class T> uint64_t Bits(T value) {
+    uint64_t bits = 0;
+    std::memcpy(&bits, &value, sizeof(T));
+    return bits;
+}
+
+uint64_t FromDouble(double value, DType to) {
+    return ConvertElement(Bits(value), DType::Float64, to);
+}
+
+uint64_t FromInteger(int64_t value, DType to) {
+    return ConvertElement(Bits(value), DType::Int64, to);
+}
+
+TEST(ConvertElement, FloatsTruncateAndSaturateIntoIntegers) {
+    EXPECT_EQ(FromDouble(2.9, DType::Int32), 2u);
+    EXPECT_EQ(FromDouble(-2.9, DType::Int32), Bits(int32_t(-2)));
+    EXPECT_EQ(FromDouble(-0.5, DType::Int32), 0u);
+    EXPECT_EQ(FromDouble(300, DType::Int8), 127u);
+    EXPECT_EQ(FromDouble(-300, DType::Int8), 0x80u);
+    EXPECT_EQ(FromDouble(-1, DType::UInt8), 0u);
+    EXPECT_EQ(FromDouble(std::nan(""), DType::Int32), 0u);
+    EXPECT_EQ(FromDouble(INFINITY, DType::UInt16), 0xFFFFu);
+    EXPECT_EQ(FromDouble(-INFINITY, DType::Int64), Bits(std::numeric_limits<int64_t>::min()));
+    EXPECT_EQ(FromDouble(1e30, DType::Int64), Bits(std::numeric_limits<int64_t>::max()));
+    EXPECT_EQ(FromDouble(std::ldexp(1.0, 63), DType::UInt64), uint64_t(1) << 63);
+}
+
+TEST(ConvertElement, IntegersWrap) {
+    EXPECT_EQ(FromInteger(300, DType::Int8), 44u);
+    EXPECT_EQ(ConvertElement(255, DType::UInt8, DType::Int8), 0xFFu);
+    EXPECT_EQ(ConvertElement(0xFF, DType::Int8, DType::UInt16), 0xFFFFu);
+    EXPECT_EQ(FromInteger(-1, DType::UInt32), 0xFFFFFFFFu);
+    EXPECT_EQ(ConvertElement(0xFFFFFFFF, DType::UInt32, DType::Int64), 0xFFFFFFFFu);
+}
+
+TEST(ConvertElement, NarrowingFloatsRoundToNearestEven) {
+    EXPECT_EQ(FromDouble(1 + std::ldexp(1.0, -24), DType::Float32), Bits(1.0f));
+    EXPECT_EQ(FromDouble(1 + 3 * std::ldexp(1.0, -24), DType::Float32),
+              Bits(float(1 + std::ldexp(1.0, -22))));
+    EXPECT_EQ(FromDouble(65504, DType::Float16), 0x7BFFu);
+    EXPECT_EQ(FromDouble(65519, DType::Float16), 0x7BFFu);
+    EXPECT_EQ(FromDouble(65520, DType::Float16), 0x7C00u);
+    EXPECT_EQ(FromDouble(std::ldexp(1.0, -24), DType::Float16), 0x0001u);
+    EXPECT_EQ(FromDouble(std::ldexp(1.0, -25), DType::Float16), 0x0000u);
+    EXPECT_EQ(FromDouble(3 * std::ldexp(1.0, -25), DType::Float16), 0x0002u);
+    EXPECT_EQ(FromDouble(1.0 / 3.0, DType::Float16), 0x3555u);
+    EXPECT_EQ(FromDouble(-0.0, DType::Float16), 0x8000u);
+    EXPECT_EQ(FromDouble(1 + std::ldexp(1.0, -8), DType::BFloat16), 0x3F80u);
+    EXPECT_EQ(FromDouble(1 + 3 * std::ldexp(1.0, -8), DType::BFloat16), 0x3F82u);
+    EXPECT_EQ(FromDouble(std::ldexp(1.0, -1074), DType::Float32), 0u);
+}
+
+TEST(ConvertElement, WideningFloatsAreExact) {
+    EXPECT_EQ(ConvertElement(0x0001, DType::Float16, DType::Float32),
+              Bits(float(std::ldexp(1.0, -24))));
+    EXPECT_EQ(ConvertElement(0x7C00, DType::Float16, DType::Float32), 0x7F800000u);
+    EXPECT_EQ(ConvertElement(0x7E00, DType::Float16, DType::Float32), 0x7FC00000u);
+    EXPECT_EQ(ConvertElement(0x3F81, DType::BFloat16, DType::Float32), 0x3F810000u);
+    EXPECT_EQ(ConvertElement(0x00000001, DType::Float32, DType::Float64),
+              Bits(std::ldexp(1.0, -149)));
+}
+
+TEST(ConvertElement, IntegersRoundIntoFloats) {
+    EXPECT_EQ(FromInteger((1 << 24) + 1, DType::Float32), Bits(16777216.0f));
+    EXPECT_EQ(FromInteger((1 << 24) + 3, DType::Float32), Bits(16777220.0f));
+    EXPECT_EQ(FromInteger(std::numeric_limits<int64_t>::min(), DType::Float32), 0xDF000000u);
+    EXPECT_EQ(ConvertElement(~uint64_t(0), DType::UInt64, DType::Float32), 0x5F800000u);
+    EXPECT_EQ(ConvertElement(65535, DType::UInt16, DType::Float16), 0x7C00u);
+}
+
+TEST(ConvertElement, BoolsMeanNonzero) {
+    EXPECT_EQ(FromDouble(std::nan(""), DType::Bool), 1u);
+    EXPECT_EQ(FromDouble(-0.0, DType::Bool), 0u);
+    EXPECT_EQ(FromDouble(0.25, DType::Bool), 1u);
+    EXPECT_EQ(FromInteger(-2, DType::Bool), 1u);
+    EXPECT_EQ(ConvertElement(1, DType::Bool, DType::Float32), Bits(1.0f));
+    EXPECT_EQ(ConvertElement(1, DType::Bool, DType::Int32), 1u);
+}
+
+TEST(ConvertElement, MatchesTheCompilerOnOrdinaryValues) {
+    std::mt19937_64 rng(7);
+    std::uniform_real_distribution<double> reals(-1e6, 1e6);
+    std::uniform_int_distribution<int64_t> integers(std::numeric_limits<int64_t>::min());
+
+    for (int sample = 0; sample < kSweepValues; ++sample) {
+        const double real = reals(rng) * std::ldexp(1.0, int(rng() % 40) - 20);
+        const int64_t integer = integers(rng) >> (rng() % 64);
+        ASSERT_EQ(FromDouble(real, DType::Float32), Bits(float(real))) << real;
+        const bool fitsInt32 = std::fabs(real) < std::ldexp(1.0, 31);
+        if (fitsInt32) {
+            ASSERT_EQ(ConvertElement(Bits(float(real)), DType::Float32, DType::Int32),
+                      Bits(int32_t(float(real))))
+                << real;
+        }
+        ASSERT_EQ(FromInteger(integer, DType::Float64), Bits(double(integer))) << integer;
+        ASSERT_EQ(FromInteger(integer, DType::Float32), Bits(float(integer))) << integer;
+    }
+}
+
+std::vector<uint64_t> EdgeValues(DType type) {
+    const double reals[] = {0,   -0.0,  1,    -1,       0.5,       -2.75, 1e5,    -1e5,
+                            300, 65520, 3e38, INFINITY, -INFINITY, 1e-8,  -1e-30, std::nan("")};
+    const int64_t integers[] = {0,
+                                1,
+                                -1,
+                                127,
+                                -128,
+                                255,
+                                300,
+                                -300,
+                                65535,
+                                -70000,
+                                1 << 30,
+                                -(int64_t(1) << 40),
+                                12345,
+                                -7,
+                                std::numeric_limits<int64_t>::max(),
+                                std::numeric_limits<int64_t>::min()};
+    std::vector<uint64_t> values;
+    for (size_t index = 0; index < std::size(reals); ++index) {
+        values.push_back(IsFloat(type) ? FromDouble(reals[index], type)
+                                       : FromInteger(integers[index], type));
+    }
+    return values;
+}
+
+std::vector<std::byte> Pack(const std::vector<uint64_t>& values, DType type) {
+    std::vector<std::byte> bytes(values.size() * DTypeBytes(type));
+    for (size_t index = 0; index < values.size(); ++index) {
+        std::memcpy(&bytes[index * DTypeBytes(type)], &values[index], DTypeBytes(type));
+    }
+    return bytes;
+}
+
+TEST_F(Operations, DeviceMatchesTheHostForEveryPair) {
+    for (size_t from = 0; from < kDTypeCount; ++from) {
+        const DType source = DType(from);
+        const std::vector<uint64_t> values = EdgeValues(source);
+        const Tensor input = FromHost(source, Pack(values, source), {int64_t(values.size())});
+
+        for (size_t to = 0; to < kDTypeCount; ++to) {
+            const DType target = DType(to);
+            std::vector<uint64_t> expected;
+            for (const uint64_t value : values) {
+                expected.push_back(ConvertElement(value, source, target));
+            }
+            EXPECT_EQ(Read(AsType(input, target)), Pack(expected, target))
+                << DTypeName(source) << " to " << DTypeName(target);
+        }
+    }
+}
+
+TEST_F(Operations, ConvertsStridedViews) {
+    const Tensor floats = FromHost(std::vector<float>{0.5f, 1.5f, 2.5f, -3.5f, 4.5f, 300.0f});
+    const Tensor grid = floats.Reshape({2, 3});
+    const Tensor bytes = Zeros(DType::Int8, {3, 2});
+
+    Convert(bytes.Permute(std::vector<size_t>{1, 0}), grid.Slice(0, 1, -1, -1)).Wait();
+
+    EXPECT_EQ(Read<int8_t>(bytes), (std::vector<int8_t>{-3, 0, 4, 1, 127, 2}));
+    EXPECT_EQ(Read<int16_t>(AsType(grid.Select(1, 0), DType::Int16)),
+              (std::vector<int16_t>{0, -3}));
+}
+
+TEST_F(Operations, ConvertRefusesMismatchedShapesAndAliasing) {
+    const Tensor floats = Zeros(DType::Float32, {4});
+
+    EXPECT_THROW(Convert(Zeros(DType::Int32, {3}), floats), util::Error);
+    EXPECT_THROW(Convert(floats.Reinterpret(DType::Int32), floats), util::Error);
+    EXPECT_THROW(Copy(Zeros(DType::Int32, {4}), floats), util::Error);
 }
 
 } // namespace

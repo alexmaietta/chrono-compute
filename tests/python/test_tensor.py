@@ -139,3 +139,33 @@ def test_copy_fill_contiguous_and_clone() -> None:
     assert tensor.read(grid.select(0, 0)) == struct.pack("3f", 2, 0, 2)
     with pytest.raises(util.Error):
         tensor.copy(grid, tensor.zeros(gpu, tensor.DType.FLOAT64, (2, 3)))
+
+
+def test_fill_converts_python_numbers() -> None:
+    with device.ScopedDevice(create_cpu_device()):
+        floats = tensor.zeros(tensor.DType.FLOAT32, (2,))
+        bytes_ = tensor.zeros(tensor.DType.UINT8, (3,))
+        halves = tensor.zeros(tensor.DType.FLOAT16, (1,))
+
+        tensor.fill(floats, 1.5).wait()
+        tensor.fill(bytes_, 300).wait()
+        tensor.fill(halves, 2**64 - 1).wait()
+        assert tensor.read(halves) == struct.pack("e", float("inf"))
+        tensor.fill(halves, True).wait()
+
+        assert tensor.read(floats) == struct.pack("2f", 1.5, 1.5)
+        assert tensor.read(bytes_) == bytes([44, 44, 44])
+        assert tensor.read(halves) == struct.pack("e", 1.0)
+
+
+def test_conversions_round_and_saturate() -> None:
+    with device.ScopedDevice(create_cpu_device()):
+        floats = tensor.from_host(tensor.DType.FLOAT32, struct.pack("3f", 2.9, -300, 0.5), (3,))
+        integers = tensor.zeros(tensor.DType.INT8, (3,))
+
+        tensor.convert(integers, floats).wait()
+        halves = tensor.as_type(floats, tensor.DType.FLOAT16)
+
+        assert tensor.read(integers) == struct.pack("3b", 2, -128, 0)
+        assert tensor.read(halves) == struct.pack("3e", 2.900390625, -300, 0.5)
+        assert tensor.convert_element(65520, tensor.DType.UINT16, tensor.DType.FLOAT16) == 0x7C00

@@ -3,6 +3,7 @@
 
 #include "chrono_compute/device/kernels/ptr.h"
 #include "chrono_compute/device/kernels/shared.h"
+#include "chrono_compute/tensor/kernels/elements.h"
 
 namespace chrono_compute::tensor::kernels {
 
@@ -24,5 +25,13 @@ struct StridedWalk {
 };
 
 CHRONO_COMPUTE_CHECK_SIZE(StridedWalk, 240);
+
+struct ConvertParams {
+    StridedWalk walk;
+    DType sourceType;
+    DType destinationType;
+};
+
+CHRONO_COMPUTE_CHECK_SIZE(ConvertParams, 248);
 
 } // namespace chrono_compute::tensor::kernels

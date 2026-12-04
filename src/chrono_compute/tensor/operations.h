@@ -118,6 +118,17 @@ CHRONO_COMPUTE_TENSOR_API device::Operation Copy(device::CommandQueue& queue,
 CHRONO_COMPUTE_TENSOR_API device::Operation Copy(const Tensor& destination, const Tensor& source);
 
 CHRONO_COMPUTE_TENSOR_API device::Operation
+Convert(device::CommandQueue& queue, const Tensor& destination, const Tensor& source);
+
+CHRONO_COMPUTE_TENSOR_API device::Operation Convert(const Tensor& destination,
+                                                    const Tensor& source);
+
+CHRONO_COMPUTE_TENSOR_API Tensor AsType(device::CommandQueue& queue, const Tensor& source,
+                                        DType type);
+
+CHRONO_COMPUTE_TENSOR_API Tensor AsType(const Tensor& source, DType type);
+
+CHRONO_COMPUTE_TENSOR_API device::Operation
 Fill(device::CommandQueue& queue, const Tensor& destination, util::Span<const std::byte> element);
 
 CHRONO_COMPUTE_TENSOR_API device::Operation Fill(const Tensor& destination,

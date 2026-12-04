@@ -13,6 +13,47 @@ struct WordMove<T> : IElementMove {
     }
 };
 
+uint64_t LoadBits(uint8_t* address, uint bytes) {
+    switch (bytes) {
+        case 1:
+            return uint64_t(*address);
+        case 2:
+            return uint64_t(*(uint16_t*)address);
+        case 4:
+            return uint64_t(*(uint*)address);
+        default:
+            return *(uint64_t*)address;
+    }
+}
+
+void StoreBits(uint8_t* address, uint bytes, uint64_t bits) {
+    switch (bytes) {
+        case 1:
+            *address = uint8_t(bits);
+            break;
+        case 2:
+            *(uint16_t*)address = uint16_t(bits);
+            break;
+        case 4:
+            *(uint*)address = uint(bits);
+            break;
+        default:
+            *(uint64_t*)address = bits;
+            break;
+    }
+}
+
+struct ConvertMove : IElementMove {
+    DType sourceType;
+    DType destinationType;
+
+    void Move(uint8_t* destination, uint8_t* source) {
+        const uint64_t bits = LoadBits(source, DTypeBytes(sourceType));
+        StoreBits(destination, DTypeBytes(destinationType),
+                  ConvertElement(bits, sourceType, destinationType));
+    }
+};
+
 void WalkRun<M : IElementMove>(StridedWalk walk, M move, uint64_t run) {
     const uint inner = walk.axes - 1;
     const uint64_t begin = (run % walk.rowRuns) * kWalkRun;
@@ -55,6 +96,13 @@ CHRONO_COMPUTE_KERNEL(CopyStrided32, StridedWalk, kWalkThreads) {
 
 CHRONO_COMPUTE_KERNEL(CopyStrided64, StridedWalk, kWalkThreads) {
     Walk(p, WordMove<uint64_t>(), CHRONO_COMPUTE_THREAD);
+}
+
+CHRONO_COMPUTE_KERNEL(ConvertStrided, ConvertParams, kWalkThreads) {
+    ConvertMove move;
+    move.sourceType = p.sourceType;
+    move.destinationType = p.destinationType;
+    Walk(p.walk, move, CHRONO_COMPUTE_THREAD);
 }
 
 } // namespace chrono_compute::tensor::kernels

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: BSD-3-Clause
 #include "chrono_compute/tensor/operations.h"
 
+#include <cstdint>
+#include <cstring>
 #include <string>
 #include <utility>
 
@@ -26,6 +28,38 @@ using Bytes = util::Span<const std::byte>;
 using Memory = util::Span<std::byte>;
 using QueuedBytes = device::Operation (*)(CommandQueue&, const Tensor&, Bytes);
 using CurrentBytes = device::Operation (*)(const Tensor&, Bytes);
+
+template <class T>
+device::Operation FillElement(CommandQueue& queue, const Tensor& destination, T value) {
+    uint64_t bits = 0;
+    std::memcpy(&bits, &value, sizeof(T));
+    const uint64_t element =
+        tensor::ConvertElement(bits, tensor::TensorElement<T>::type, destination.Type());
+    return tensor::Fill(queue, destination,
+                        Bytes(reinterpret_cast<const std::byte*>(&element),
+                              tensor::DTypeBytes(destination.Type())));
+}
+
+device::Operation FillInteger(CommandQueue& queue, const Tensor& destination,
+                              const nb::int_& value) {
+    int64_t signedValue = 0;
+    if (nb::try_cast(value, signedValue)) {
+        return FillElement(queue, destination, signedValue);
+    }
+    return FillElement(queue, destination, nb::cast<uint64_t>(value));
+}
+
+template <auto FillValue, class T>
+device::Operation FillOnItsQueue(const Tensor& destination, T value) {
+    return FillValue(device::SelectQueue(destination.Storage()), destination, value);
+}
+
+template <auto FillValue, class T> void BindFillValue(nb::module_& module) {
+    module.def("fill", FillValue, "queue"_a, "destination"_a, "value"_a,
+               nb::call_policy<KeepQueueAlive>());
+    module.def("fill", &FillOnItsQueue<FillValue, T>, "destination"_a, "value"_a,
+               nb::call_policy<KeepQueueAlive>());
+}
 
 nb::bytes ReadBytes(const Tensor& source) {
     const device::Download download = tensor::ReadAsync(source);
@@ -102,6 +136,19 @@ void BindTensorOperations(nb::module_& module) {
                "element"_a, keepQueue);
     module.def("fill", static_cast<CurrentBytes>(&tensor::Fill), "destination"_a, "element"_a,
                keepQueue);
+    BindFillValue<&FillElement<bool>, bool>(module);
+    BindFillValue<&FillInteger, const nb::int_&>(module);
+    BindFillValue<&FillElement<double>, double>(module);
+    module.def("convert",
+               nb::overload_cast<CommandQueue&, const Tensor&, const Tensor&>(&tensor::Convert),
+               "queue"_a, "destination"_a, "source"_a, keepQueue);
+    module.def("convert", nb::overload_cast<const Tensor&, const Tensor&>(&tensor::Convert),
+               "destination"_a, "source"_a, keepQueue);
+    module.def("as_type",
+               nb::overload_cast<CommandQueue&, const Tensor&, tensor::DType>(&tensor::AsType),
+               "queue"_a, "source"_a, "dtype"_a);
+    module.def("as_type", nb::overload_cast<const Tensor&, tensor::DType>(&tensor::AsType),
+               "source"_a, "dtype"_a);
     module.def("contiguous", nb::overload_cast<CommandQueue&, const Tensor&>(&tensor::Contiguous),
                "queue"_a, "source"_a);
     module.def("contiguous", nb::overload_cast<const Tensor&>(&tensor::Contiguous), "source"_a);

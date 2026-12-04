@@ -248,8 +248,8 @@ device::Operation Copy(device::CommandQueue& queue, const Tensor& destination,
                        const Tensor& source) {
     RequireTransfer(queue, destination, source);
     if (destination.Type() != source.Type()) {
-        throw util::Error(fmt::format("can't copy a {} tensor into a {} tensor", source.Type(),
-                                      destination.Type()));
+        throw util::Error(fmt::format("can't copy a {} tensor into a {} tensor, so Convert it",
+                                      source.Type(), destination.Type()));
     }
     if (destination.Elements() == 0) {
         return queue.Mark();
@@ -289,6 +289,37 @@ device::Operation Fill(device::CommandQueue& queue, const Tensor& destination,
 
 device::Operation Fill(const Tensor& destination, util::Span<const std::byte> element) {
     return Fill(device::SelectQueue(destination.Storage()), destination, element);
+}
+
+device::Operation Convert(device::CommandQueue& queue, const Tensor& destination,
+                          const Tensor& source) {
+    if (destination.Type() == source.Type()) {
+        return Copy(queue, destination, source);
+    }
+    RequireTransfer(queue, destination, source);
+    if (destination.Elements() == 0) {
+        return queue.Mark();
+    }
+
+    kernels::ConvertParams params{};
+    params.walk = PlanWalk(destination, source, MergeAxes(destination, source));
+    params.sourceType = source.Type();
+    params.destinationType = destination.Type();
+    return queue.Launch(kernels::ConvertStrided, device::Threads(params.walk.threads), params);
+}
+
+device::Operation Convert(const Tensor& destination, const Tensor& source) {
+    return Convert(device::SelectQueue(destination.Storage()), destination, source);
+}
+
+Tensor AsType(device::CommandQueue& queue, const Tensor& source, DType type) {
+    const Tensor converted = Zeros(queue.GetDevice(), type, source.Shape());
+    Convert(queue, converted, source);
+    return converted;
+}
+
+Tensor AsType(const Tensor& source, DType type) {
+    return AsType(device::SelectQueue(source.Storage()), source, type);
 }
 
 Tensor Contiguous(device::CommandQueue& queue, const Tensor& source) {
