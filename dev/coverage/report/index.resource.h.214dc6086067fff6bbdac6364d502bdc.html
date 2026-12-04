@@ -47,8 +47,8 @@
       </div>
       <div class="d-flex">
         <div class="mr-2">Branches:</div>
-        <div class="mr-2" style="margin: auto;">4 / 4</div>
-        <div class="Label--minw"><span class="coverage-high IssueLabel color-fg-on-emphasis mr-1">100.0%</span></div>
+        <div class="mr-2" style="margin: auto;">4 / 6</div>
+        <div class="Label--minw"><span class="coverage-low IssueLabel color-fg-on-emphasis mr-1">66.7%</span></div>
       </div>
       <div class="d-flex">
         <div class="mr-2">Functions:</div>
@@ -76,7 +76,7 @@
     <div role="gridcell" class="color-fg-muted flex-auto min-width-0 col-md-2"><a href="#L7">&lt;unknown function 7&gt; (src/chrono_compute/device/memory/resource.h:7)</a>    </div>
     <div role="gridcell" class="color-fg-muted flex-auto min-width-0 d-flex flex-justify-end flex-wrap flex-items-baseline" data-sort="-">excl</div>
     <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
-    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">66.7%</div>
     <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">-%</div>
   </div>
 </div>  </details>
@@ -88,7 +88,7 @@
   <div class="Box-header d-flex flex-space-between sticky">
     resource.h
     <div class="toggle-buttons">
-      <button type="button" class="button_toggle_coveredLine show_coveredLine" value="coveredLine" title="Toggle covered lines">1 covered</button>
+      <button type="button" class="button_toggle_partialCoveredLine show_partialCoveredLine" value="partialCoveredLine" title="Toggle partial covered lines">1 partial covered</button>
     </div>
     <div class="nav">
       <a class="nav prev" href="index.resource.cpp.0a0b68778db92aa6bf26fe0bc8a7f08c.html"></a>
@@ -150,17 +150,19 @@
         <td class="text-right src linenos"><a class="normal" id="L7" href="#L7">7</a></td>
         <td class="text-right src linenos ws-unset">
           <details class="normal details-overlay">
-            <summary>4/4</summary>
+            <summary>4/6</summary>
             <div class="text-left position-absolute color-bg-subtle p-3 mt-2" style="z-index: 1;">
-              <div class="color-taken-branch">&check; Branch 0 taken 111 times.</div>
-              <div class="color-taken-branch">&check; Branch 1 taken 9 times.</div>
-              <div class="color-taken-branch">&check; Branch 2 taken 5 times.</div>
-              <div class="color-taken-branch">&check; Branch 3 taken 348 times.</div>
+              <div class="color-taken-branch">&check; Branch 0 taken 114 times.</div>
+              <div class="color-taken-branch">&check; Branch 0 taken 5 times.</div>
+              <div class="color-taken-branch">&check; Branch 1 taken 108 times.</div>
+              <div class="color-taken-branch">&check; Branch 1 taken 6757 times.</div>
+              <div class="color-fg-danger">&cross; Branch 2 not taken.</div>
+              <div class="color-fg-danger">&cross; Branch 3 not taken.</div>
             </div>
           </details>
         </td>
-        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">473</td>
-        <td class="src coveredLine show_coveredLine"><span class="w">    </span><span class="n">Resource</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">default</span><span class="p">;</span></td>
+        <td class="linecount partialCoveredLine show_partialCoveredLine pr-2 pl-2 color-fg-muted text-right">6984</td>
+        <td class="src partialCoveredLine show_partialCoveredLine"><span class="w">    </span><span class="n">Resource</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">default</span><span class="p">;</span></td>
       </tr>
       <tr>
         <td class="text-right src linenos"><a class="normal" id="L8" href="#L8">8</a></td>
@@ -218,7 +220,7 @@
         <hr class="block-separator"/>
         <footer class="text-center">
           Created using <a href="http://gcovr.com/en/8.9">GCOVR (Version 8.9)</a>
-          at 2026-12-04 19:48:57+00:00
+          at 2026-12-04 20:20:08+00:00
         </footer>
       </div>
     </div>
