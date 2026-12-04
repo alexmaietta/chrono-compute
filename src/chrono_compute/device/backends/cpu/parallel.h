@@ -5,6 +5,7 @@
 #include <atomic>
 #include <condition_variable>
 #include <cstdint>
+#include <exception>
 #include <mutex>
 #include <vector>
 
@@ -18,11 +19,20 @@ template <class Body> void ParallelFor(uint32_t count, const Body& body) {
         std::mutex mutex;
         std::condition_variable finished;
         uint32_t running = 0;
+        std::exception_ptr failure;
     } join;
 
     const auto drain = [&join, &body, count] {
-        for (uint32_t index = join.next++; index < count; index = join.next++) {
-            body(index);
+        try {
+            for (uint32_t index = join.next++; index < count; index = join.next++) {
+                body(index);
+            }
+        } catch (...) {
+            join.next = count;
+            const std::lock_guard<std::mutex> lock(join.mutex);
+            if (!join.failure) {
+                join.failure = std::current_exception();
+            }
         }
     };
     const auto finish = [&join] {
@@ -53,6 +63,9 @@ template <class Body> void ParallelFor(uint32_t count, const Body& body) {
 
     std::unique_lock<std::mutex> lock(join.mutex);
     join.finished.wait(lock, [&join] { return join.running == 0; });
+    if (join.failure) {
+        std::rethrow_exception(join.failure);
+    }
 }
 
 } // namespace chrono_compute::device::backends::cpu

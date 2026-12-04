@@ -8,6 +8,7 @@ chrono_compute_test(
         utest_device_atomics.cpp
         utest_device_buffer.cpp
         utest_device_device.cpp
+        utest_device_failure.cpp
         utest_device_kernels.cpp
         utest_device_launch.cpp
         utest_device_queue.cpp

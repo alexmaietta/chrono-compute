@@ -4,10 +4,16 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <exception>
+#include <optional>
+#include <string>
 #include <utility>
 #include <variant>
 
+#include <fmt/format.h>
+
 #include "chrono_compute/device/backends/cpu/kernel.h"
+#include "chrono_compute/util/error.h"
 
 namespace chrono_compute::device::backends::cpu {
 namespace {
@@ -51,6 +57,7 @@ uint64_t CpuQueue::Submit(CommandList commands, std::vector<QueueValue> waits) {
     uint64_t value = 0;
     {
         const std::lock_guard<std::mutex> lock(m_mutex);
+        ThrowIfFailed();
         value = ++m_submitted;
         m_pending.push_back({value, std::move(commands), std::move(waits)});
     }
@@ -59,6 +66,7 @@ uint64_t CpuQueue::Submit(CommandList commands, std::vector<QueueValue> waits) {
 }
 
 uint64_t CpuQueue::Completed() const {
+    ThrowIfFailed();
     return m_completed.load(std::memory_order_acquire);
 }
 
@@ -94,19 +102,43 @@ void CpuQueue::RunFront(std::unique_lock<std::mutex>& lock) {
     m_executing = true;
     lock.unlock();
 
-    for (const QueueValue& wait : submission.waits) {
-        wait.queue.get().Wait(wait.value);
-    }
-    for (Command& command : submission.commands) {
-        std::visit([](auto& recorded) { Execute(recorded); }, command);
+    std::optional<std::string> failure;
+    try {
+        RunSubmission(submission);
+    } catch (const util::DeviceLostError& error) {
+        failure = error.what();
+    } catch (const std::exception& error) {
+        failure =
+            fmt::format("submission {} of a CPU queue failed: {}", submission.value, error.what());
     }
     const uint64_t value = submission.value;
     submission = {};
 
     lock.lock();
     m_executing = false;
-    m_completed.store(value, std::memory_order_release);
+    if (failure) {
+        m_failure = std::move(*failure);
+        m_failed.store(true, std::memory_order_release);
+        m_pending.clear();
+    } else {
+        m_completed.store(value, std::memory_order_release);
+    }
     m_changed.notify_all();
+}
+
+void CpuQueue::RunSubmission(Submission& submission) {
+    for (const QueueValue& wait : submission.waits) {
+        wait.queue.get().Wait(wait.value);
+    }
+    for (Command& command : submission.commands) {
+        std::visit([](auto& recorded) { Execute(recorded); }, command);
+    }
+}
+
+void CpuQueue::ThrowIfFailed() const {
+    if (m_failed.load(std::memory_order_acquire)) {
+        throw util::DeviceLostError(m_failure);
+    }
 }
 
 } // namespace chrono_compute::device::backends::cpu

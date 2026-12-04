@@ -109,7 +109,13 @@ Device::Device(const AdapterInfo& adapter, const DeviceDesc& desc)
     : m_state(std::make_unique<State>(adapter, desc)) {}
 
 Device::~Device() {
-    Synchronize();
+    for (CommandQueue* queue : ListQueues()) {
+        try {
+            queue->WaitIdle();
+        } catch (const util::DeviceLostError&) {
+            continue;
+        }
+    }
 }
 
 const AdapterInfo& Device::Adapter() const {
