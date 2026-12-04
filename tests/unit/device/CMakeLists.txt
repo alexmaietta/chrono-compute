@@ -5,7 +5,12 @@ chrono_compute_test(
         chrono_compute::device
         chrono_compute::json
     SOURCES
+        utest_device_adapter.cpp
+        utest_device_buffer.cpp
+        utest_device_device.cpp
         utest_device_kernels.cpp
+        utest_device_queue.cpp
+        utest_device_runtime.cpp
 )
 chrono_compute_target_kernels(
     chrono_compute_device_tests

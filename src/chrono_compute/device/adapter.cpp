@@ -1,0 +1,22 @@
+// SPDX-License-Identifier: BSD-3-Clause
+#include "chrono_compute/device/adapter.h"
+
+namespace chrono_compute::device {
+
+std::string_view BackendName(Backend backend) {
+    switch (backend) {
+        case Backend::Cpu:
+            return "cpu";
+    }
+    return "unknown";
+}
+
+std::string_view FeatureName(Feature feature) {
+    switch (feature) {
+        case Feature::HostMemoryAccess:
+            return "HostMemoryAccess";
+    }
+    return "unknown";
+}
+
+} // namespace chrono_compute::device

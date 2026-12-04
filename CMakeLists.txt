@@ -72,6 +72,7 @@ include(cmake/third_party/fmt.cmake)
 include(cmake/third_party/json.cmake)
 include(cmake/third_party/slang.cmake)
 include(cmake/chrono_computeKernels.cmake)
+include(cmake/chrono_computePython.cmake)
 
 add_subdirectory(src/chrono_compute)
 

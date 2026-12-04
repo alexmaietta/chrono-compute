@@ -1,11 +1,46 @@
 # SPDX-License-Identifier: BSD-3-Clause
 chrono_compute_library(
     device
+    SOURCES
+        adapter.cpp
+        backends/backend.cpp
+        backends/backend.h
+        backends/cpu/cpu.h
+        backends/cpu/device.cpp
+        backends/cpu/queue.cpp
+        backends/cpu/queue.h
+        backends/registry.cpp
+        backends/registry.h
+        device.cpp
+        execution/commands.h
+        execution/hazards.cpp
+        execution/hazards.h
+        execution/operation.cpp
+        execution/queue.cpp
+        execution/staging.cpp
+        execution/staging.h
+        execution/traffic.h
+        memory/allocation.cpp
+        memory/allocation.h
+        memory/allocator.cpp
+        memory/allocator.h
+        memory/buffer.cpp
+        ref.cpp
+        runtime.cpp
     PUBLIC_HEADERS
+        adapter.h
+        device.h
+        execution/operation.h
+        execution/queue.h
         kernels/shared.h
+        memory/buffer.h
         programs/entry_point.h
+        ref.h
+        runtime.h
     PUBLIC_DEPENDS
         util
+    PRIVATE_DEPENDS
+        fmt
 )
 
 add_subdirectory(kernel_compiler)

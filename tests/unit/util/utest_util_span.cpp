@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 #include <array>
+#include <cstddef>
+#include <cstdint>
 #include <type_traits>
 #include <vector>
 
@@ -76,6 +78,14 @@ TEST(SpanTest, SlicesFromEitherEnd) {
     EXPECT_EQ(span.last(2).front(), 4);
     EXPECT_EQ(span.subspan(1).size(), 4u);
     EXPECT_EQ(span.subspan(1, 2).back(), 3);
+}
+
+TEST(SpanTest, ViewsContainersAsBytes) {
+    const std::vector<uint32_t> values{0x01020304u, 0x05060708u};
+    const Span<const std::byte> bytes = AsBytes(values);
+    EXPECT_EQ(static_cast<const void*>(bytes.data()), static_cast<const void*>(values.data()));
+    EXPECT_EQ(bytes.size(), 8u);
+    EXPECT_TRUE(AsBytes(std::vector<double>{}).empty());
 }
 
 } // namespace

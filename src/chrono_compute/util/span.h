@@ -115,4 +115,11 @@ template <class T, size_t N> Span(const std::array<T, N>&) -> Span<const T>;
 template <class Container>
 Span(Container&) -> Span<std::remove_pointer_t<decltype(std::data(std::declval<Container&>()))>>;
 
+template <class Container> Span<const std::byte> AsBytes(const Container& values) noexcept {
+    using Element = std::remove_pointer_t<decltype(std::data(values))>;
+    static_assert(std::is_trivially_copyable_v<Element>, "AsBytes views trivially copyable values");
+    return {reinterpret_cast<const std::byte*>(std::data(values)),
+            std::size(values) * sizeof(Element)};
+}
+
 } // namespace chrono_compute::util

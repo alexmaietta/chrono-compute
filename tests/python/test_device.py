@@ -1,5 +1,17 @@
 # SPDX-License-Identifier: BSD-3-Clause
-from chrono_compute import device
+import gc
+
+import pytest
+
+from chrono_compute import device, util
+
+WORD = 4
+
+
+def create_cpu_device() -> device.Device:
+    desc = device.DeviceDesc()
+    desc.backend = device.Backend.CPU
+    return device.Device.create(desc)
 
 
 def test_kernel_targets_are_named() -> None:
@@ -9,3 +21,216 @@ def test_kernel_targets_are_named() -> None:
 def test_determinism_levels_are_ordered() -> None:
     assert [level.value for level in device.Determinism] == [0, 1, 2]
     assert device.Determinism.CROSS_BACKEND.name == "CROSS_BACKEND"
+
+
+def test_features_combine_like_sets() -> None:
+    features = device.Features([device.Feature.HOST_MEMORY_ACCESS])
+
+    assert features.has(device.Feature.HOST_MEMORY_ACCESS)
+    assert features.without(features) == device.Features()
+    assert features.has_all(device.Features())
+    assert device.feature_name(device.Feature.HOST_MEMORY_ACCESS) == "HostMemoryAccess"
+
+
+def test_cpu_adapter_is_listed() -> None:
+    (adapter,) = device.enumerate_adapters(device.Backend.CPU)
+
+    assert device.backend_name(adapter.backend) == "cpu"
+    assert adapter.alias == "cpu"
+    assert adapter.type == device.AdapterType.CPU
+    assert adapter.limits.max_buffer_bytes == adapter.memory_bytes > 0
+
+
+def test_withheld_features_are_hidden() -> None:
+    desc = device.DeviceDesc()
+    desc.backend = device.Backend.CPU
+    desc.withheld = device.Features([device.Feature.HOST_MEMORY_ACCESS])
+
+    gpu_like = device.Device.create(desc)
+
+    assert not gpu_like.has(device.Feature.HOST_MEMORY_ACCESS)
+    assert create_cpu_device().has(device.Feature.HOST_MEMORY_ACCESS)
+
+
+def test_get_shares_one_device_per_adapter() -> None:
+    shared = device.Device.get(device.Backend.CPU)
+
+    assert device.Device.get(device.Backend.CPU, shared.adapter.alias) is shared
+    assert device.Device.get(device.Backend.CPU, shared.adapter.name) is shared
+
+
+def test_queue_round_trips_bytes() -> None:
+    gpu = create_cpu_device()
+    queue = gpu.get_queue()
+    buffer = gpu.create_buffer(device.BufferDesc(8, label="round trip"))
+
+    queue.write(buffer.all(), b"chrono!!")
+
+    assert bytes(queue.read_async(buffer.all()).bytes()) == b"chrono!!"
+    assert buffer.label == "round trip"
+    assert buffer.get_device() is gpu
+
+
+def test_queue_fills_and_copies_ranges() -> None:
+    gpu = create_cpu_device()
+    queue = gpu.get_queue(device.QueueKind.COPY)
+    source = gpu.create_buffer(device.BufferDesc(2 * WORD))
+    destination = gpu.create_buffer(device.BufferDesc(2 * WORD))
+
+    queue.fill(source.slice(0, WORD), 0x01010101)
+    queue.fill(source.slice(WORD, WORD), 0x02020202)
+    queue.copy(destination.all(), source.all())
+
+    assert bytes(queue.read_async(destination.slice(WORD, WORD)).bytes()) == b"\x02" * WORD
+    assert gpu.traffic().copied_bytes == 2 * WORD
+
+
+def test_queue_reads_ranges_into_one_download() -> None:
+    gpu = create_cpu_device()
+    queue = gpu.get_queue()
+    first = queue.upload(b"ab")
+    second = queue.upload(b"cd")
+
+    assert bytes(queue.read_async([first, second]).bytes()) == b"abcd"
+
+
+def test_queue_reads_into_python_memory() -> None:
+    gpu = create_cpu_device()
+    queue = gpu.get_queue()
+    destination = bytearray(WORD)
+
+    queue.read_async(queue.upload(b"wxyz"), destination).wait()
+
+    assert destination == b"wxyz"
+
+
+def test_queue_rejects_unaligned_fills() -> None:
+    queue = create_cpu_device().get_queue()
+
+    with pytest.raises(util.Error):
+        queue.fill(queue.scratch(WORD + 1), 0)
+
+
+def test_oversized_buffers_are_out_of_memory() -> None:
+    gpu = create_cpu_device()
+    too_large = gpu.adapter.limits.max_buffer_bytes + 1
+
+    with pytest.raises(util.OutOfMemoryError):
+        gpu.create_buffer(device.BufferDesc(too_large))
+
+
+def test_ranges_join_when_adjacent() -> None:
+    buffer = create_cpu_device().create_buffer(device.BufferDesc(2 * WORD))
+    front = buffer.slice(0, WORD)
+    back = buffer.slice(WORD, WORD)
+
+    assert front.precedes(back) and not back.precedes(front)
+    assert front.join(back).bytes == 2 * WORD
+    with pytest.raises(util.Error):
+        back.join(front)
+
+
+def test_borrowed_memory_is_shared_with_python() -> None:
+    gpu = create_cpu_device()
+    memory = bytearray(WORD)
+    borrowed = gpu.borrow(memory, "borrowed")
+
+    gpu.get_queue().fill(borrowed.all(), 0x07070707).wait()
+
+    assert memory == b"\x07" * WORD
+    assert borrowed.memory == device.MemoryType.SHARED
+    assert gpu.memory_usage().allocations == 0
+
+
+def test_borrowing_needs_writable_memory() -> None:
+    with pytest.raises(BufferError):
+        create_cpu_device().borrow(b"read only")
+
+
+def test_host_views_write_through() -> None:
+    gpu = create_cpu_device()
+    buffer = gpu.create_buffer(device.BufferDesc(WORD, device.MemoryType.SHARED))
+
+    buffer.host_view()[:] = b"view"
+
+    assert bytes(gpu.get_queue().read_async(buffer.all()).bytes()) == b"view"
+
+
+def test_operations_keep_their_device_alive() -> None:
+    operation = create_cpu_device().get_queue().mark()
+    gc.collect()
+
+    operation.wait()
+
+    assert operation.ready()
+    assert operation.queue is not None
+    assert operation.queue.completed() >= operation.value
+
+
+def test_downloads_keep_their_bytes_alive() -> None:
+    queue = create_cpu_device().get_queue()
+    download = queue.read_async(queue.upload(b"kept"))
+    view = download.bytes()
+    del queue, download
+    gc.collect()
+
+    assert bytes(view) == b"kept"
+
+
+def test_scoped_device_sets_the_current_device() -> None:
+    gpu = create_cpu_device()
+
+    with device.ScopedDevice(gpu):
+        buffer = device.create_buffer(b"scoped")
+        assert device.current_device() is gpu
+        assert device.read(buffer.all()) == b"scoped"
+
+    assert buffer.get_device() is gpu
+
+
+def test_scoped_queue_sets_the_current_queue() -> None:
+    gpu = create_cpu_device()
+    copy_queue = gpu.get_queue(device.QueueKind.COPY)
+
+    with device.ScopedDevice(gpu), device.ScopedQueue(copy_queue):
+        device.fill(device.create_buffer(WORD).all(), 0).wait()
+        assert device.current_queue() is copy_queue
+
+    assert copy_queue.completed() == copy_queue.submitted() == 1
+
+
+def test_runtime_borrows_on_the_current_device() -> None:
+    gpu = create_cpu_device()
+    memory = bytearray(WORD)
+
+    with device.ScopedDevice(gpu):
+        borrowed = device.borrow(memory)
+        device.fill(borrowed.all(), 0x05050505).wait()
+
+    assert borrowed.get_device() is gpu
+    assert memory == b"\x05" * WORD
+
+
+def test_runtime_runs_on_the_buffers_device() -> None:
+    other = create_cpu_device()
+    buffer = other.create_buffer(device.BufferDesc(WORD))
+
+    with device.ScopedDevice(create_cpu_device()):
+        assert device.fill(buffer.all(), 0).queue is other.get_queue()
+
+
+def test_scoped_queue_makes_its_device_current() -> None:
+    other = create_cpu_device()
+
+    with device.ScopedDevice(create_cpu_device()), device.ScopedQueue(other.create_queue()):
+        assert device.current_device() is other
+
+
+def test_runtime_operations_keep_their_queue_alive() -> None:
+    with device.ScopedDevice(create_cpu_device()):
+        operation = device.flush()
+    gc.collect()
+
+    operation.wait()
+
+    assert operation.queue is not None

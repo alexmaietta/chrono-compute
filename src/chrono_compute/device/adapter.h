@@ -1,0 +1,85 @@
+// SPDX-License-Identifier: BSD-3-Clause
+#pragma once
+
+#include <bitset>
+#include <cstddef>
+#include <cstdint>
+#include <initializer_list>
+#include <string>
+#include <string_view>
+
+#include "chrono_compute/device_export.h"
+
+namespace chrono_compute::device {
+
+enum class Backend : uint32_t { Cpu };
+
+enum class Feature : uint32_t { HostMemoryAccess };
+
+inline constexpr size_t kFeatureCount = 1;
+
+class Features {
+  public:
+    Features() = default;
+
+    Features(std::initializer_list<Feature> features) {
+        for (const Feature feature : features) {
+            Add(feature);
+        }
+    }
+
+    void Add(Feature feature) {
+        m_bits.set(static_cast<size_t>(feature));
+    }
+
+    void Remove(Feature feature) {
+        m_bits.reset(static_cast<size_t>(feature));
+    }
+
+    bool Has(Feature feature) const {
+        return m_bits.test(static_cast<size_t>(feature));
+    }
+
+    bool HasAll(const Features& other) const {
+        return (m_bits & other.m_bits) == other.m_bits;
+    }
+
+    Features Without(const Features& removed) const {
+        Features remaining;
+        remaining.m_bits = m_bits & ~removed.m_bits;
+        return remaining;
+    }
+
+    friend bool operator==(const Features& a, const Features& b) {
+        return a.m_bits == b.m_bits;
+    }
+
+    friend bool operator!=(const Features& a, const Features& b) {
+        return a.m_bits != b.m_bits;
+    }
+
+  private:
+    std::bitset<kFeatureCount> m_bits;
+};
+
+enum class AdapterType : uint32_t { Discrete, Integrated, Virtual, Cpu, Unknown };
+
+struct Limits {
+    uint64_t maxBufferBytes = 0;
+};
+
+struct AdapterInfo {
+    Backend backend = Backend::Cpu;
+    std::string name;
+    std::string alias;
+    AdapterType type = AdapterType::Unknown;
+    uint64_t memoryBytes = 0;
+    Features features;
+    Limits limits;
+};
+
+CHRONO_COMPUTE_DEVICE_API std::string_view BackendName(Backend backend);
+
+CHRONO_COMPUTE_DEVICE_API std::string_view FeatureName(Feature feature);
+
+} // namespace chrono_compute::device

@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: BSD-3-Clause
+#include <cstdint>
+#include <vector>
+
 #include <fmt/format.h>
 
+#include "chrono_compute/device/runtime.h"
 #include "chrono_compute/profiler/frame.h"
 #include "chrono_compute/profiler/record.h"
 #include "chrono_compute/util/environment.h"
@@ -32,12 +36,18 @@ int main() {
     profiler::BeginFrame();
     const size_t zones = profiler::GetFrames().back().zones.size();
 
+    const std::vector<uint32_t> words = {7, 11};
+    const device::ScopedDevice cpu(device::Device::Create({device::Backend::Cpu}));
+    const bool roundTrips =
+        device::Read<uint32_t>(device::CreateBuffer(util::AsBytes(words))->All()) == words;
+
     const bool kernels =
         install::kernels::Twice.ParamBytes() == sizeof(install::kernels::TwiceParams) &&
         install::kernels::twice.code.size() > 0;
 
     const bool right = !build.fullVersion.empty() && released == 1 && span.size() == 3 &&
-                       zones == 1 && kernels && util::FormatCount(2, "device") == "2 devices" &&
+                       zones == 1 && roundTrips && kernels &&
+                       util::FormatCount(2, "device") == "2 devices" &&
                        fmt::format("{} {}", "util", 2) == "util 2";
     fmt::print("chrono_compute {} {}\n", build.fullVersion, right ? "works" : "is WRONG");
     return right ? 0 : 1;

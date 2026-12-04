@@ -20,6 +20,7 @@ if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR)
         REQUIRED
         COMPONENTS
             ${chrono_compute_python_modules}
+            nanobind
     )
     set(chrono_compute_python_version "${SKBUILD_PROJECT_VERSION_FULL}")
 else()
@@ -28,16 +29,7 @@ endif()
 set(CHRONO_COMPUTE_PYTHON_DIR "${PROJECT_BINARY_DIR}/python")
 set(chrono_compute_package_dir "${CHRONO_COMPUTE_PYTHON_DIR}/chrono_compute")
 
-nanobind_add_module(
-    _chrono_compute
-    STABLE_ABI
-    FREE_THREADED
-    NB_STATIC
-    NB_DOMAIN
-    chrono_compute
-    NB_SUPPRESS_WARNINGS
-    src/module.cpp
-)
+chrono_compute_add_python_module(_chrono_compute src/module.cpp)
 foreach(module IN LISTS chrono_compute_python_modules)
     add_subdirectory(src/${module})
 endforeach()
@@ -107,6 +99,7 @@ foreach(stub IN ITEMS _chrono_compute ${chrono_compute_python_modules})
 endforeach()
 
 if(CHRONO_COMPUTE_BUILD_TESTS)
+    add_subdirectory("${PROJECT_SOURCE_DIR}/tests/python/consumer" consumer)
     add_test(
         NAME chrono_compute_python
         COMMAND

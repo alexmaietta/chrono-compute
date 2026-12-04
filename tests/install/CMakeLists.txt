@@ -28,6 +28,7 @@ target_link_libraries(
     PRIVATE
         chrono_compute::util
         chrono_compute::profiler
+        chrono_compute::device
         chrono_compute::fmt
         install_kernels
 )

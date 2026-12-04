@@ -1,0 +1,48 @@
+// SPDX-License-Identifier: BSD-3-Clause
+#pragma once
+
+#include <atomic>
+#include <condition_variable>
+#include <cstdint>
+#include <deque>
+#include <mutex>
+#include <optional>
+#include <thread>
+#include <vector>
+
+#include "chrono_compute/device/backends/backend.h"
+
+namespace chrono_compute::device::backends::cpu {
+
+class CpuQueue final : public BackendQueue {
+  public:
+    CpuQueue();
+    CpuQueue(const CpuQueue&) = delete;
+    CpuQueue& operator=(const CpuQueue&) = delete;
+    ~CpuQueue() override;
+
+    uint64_t Submit(CommandList commands, std::vector<QueueValue> waits) override;
+    uint64_t Completed() const override;
+    void Wait(uint64_t value) override;
+
+  private:
+    struct Submission {
+        uint64_t value = 0;
+        CommandList commands;
+        std::vector<QueueValue> waits;
+    };
+
+    void Run();
+    std::optional<Submission> TakeSubmission();
+    void Finish(uint64_t value);
+
+    std::mutex m_mutex;
+    std::condition_variable m_changed;
+    std::deque<Submission> m_pending;
+    uint64_t m_submitted = 0;
+    std::atomic<uint64_t> m_completed{0};
+    bool m_stopping = false;
+    std::thread m_worker;
+};
+
+} // namespace chrono_compute::device::backends::cpu
