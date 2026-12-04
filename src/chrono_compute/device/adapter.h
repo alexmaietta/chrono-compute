@@ -20,9 +20,11 @@ enum class Feature : uint32_t {
     Int64Atomics,
     FloatAtomics,
     DeterministicDoubles,
+    Storage8Bit,
+    Storage16Bit,
 };
 
-inline constexpr size_t kFeatureCount = size_t(Feature::DeterministicDoubles) + 1;
+inline constexpr size_t kFeatureCount = size_t(Feature::Storage16Bit) + 1;
 
 class Features {
   public:

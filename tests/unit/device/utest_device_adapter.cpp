@@ -49,9 +49,9 @@ TEST(Adapter, CpuBackendOffersOneHostAdapter) {
     EXPECT_EQ(cpu.type, AdapterType::Cpu);
     EXPECT_GT(cpu.memoryBytes, 0u);
     EXPECT_EQ(cpu.limits.maxBufferBytes, cpu.memoryBytes);
-    EXPECT_TRUE(
-        cpu.features.HasAll({Feature::HostMemoryAccess, Feature::Float64, Feature::Int64Atomics,
-                             Feature::FloatAtomics, Feature::DeterministicDoubles}));
+    EXPECT_TRUE(cpu.features.HasAll(
+        {Feature::HostMemoryAccess, Feature::Float64, Feature::Int64Atomics, Feature::FloatAtomics,
+         Feature::DeterministicDoubles, Feature::Storage8Bit, Feature::Storage16Bit}));
 }
 
 TEST(Adapter, EnumeratingEveryBackendIncludesTheCpu) {

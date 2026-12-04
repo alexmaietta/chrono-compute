@@ -10,6 +10,7 @@ chrono_compute_library(
     PUBLIC_HEADERS
         dtype.h
         kernels/elements.h
+        kernels/view.h
         operations.h
         tensor.h
     PUBLIC_DEPENDS

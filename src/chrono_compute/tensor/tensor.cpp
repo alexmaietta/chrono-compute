@@ -2,6 +2,8 @@
 #include "chrono_compute/tensor/tensor.h"
 
 #include <algorithm>
+#include <cstdint>
+#include <limits>
 #include <numeric>
 #include <optional>
 #include <string>
@@ -251,6 +253,44 @@ void Tensor::RequireAxis(size_t axis) const {
     if (axis >= Rank()) {
         throw util::Error(fmt::format("axis {} is outside a {}", axis, Describe(m_type, m_layout)));
     }
+}
+
+Layout Tensor::ViewLayout(const ViewElement& element, size_t rank) const {
+    if (Rank() != rank + element.lanesAxes) {
+        throw util::Error(fmt::format("a rank-{} view of {}-byte values needs a tensor with {} "
+                                      "axes, not a {}",
+                                      rank, element.bytes, rank + element.lanesAxes,
+                                      Describe(m_type, m_layout)));
+    }
+    if (element.lanesAxes > 0 && m_layout.strides.back() != 1) {
+        throw util::Error(fmt::format("a {} needs a packed last axis to hold {}-byte values",
+                                      Describe(m_type, m_layout), element.bytes));
+    }
+    if (Address() % element.alignment != 0) {
+        throw util::Error(fmt::format("a view of a {} at {:#x} isn't aligned to {} bytes",
+                                      Describe(m_type, m_layout), Address(), element.alignment));
+    }
+
+    const int64_t elementBytes = int64_t(DTypeBytes(m_type));
+    const int64_t valueBytes = int64_t(element.bytes);
+    Layout view;
+    for (size_t axis = 0; axis < rank; ++axis) {
+        const int64_t strideBytes = m_layout.strides[axis] * elementBytes;
+        if (strideBytes % valueBytes != 0) {
+            throw util::Error(fmt::format("a {} steps {} bytes along axis {}, which isn't a whole "
+                                          "number of {}-byte values, so make it Contiguous",
+                                          Describe(m_type, m_layout), strideBytes, axis,
+                                          valueBytes));
+        }
+        if (m_layout.shape[axis] > int64_t(std::numeric_limits<uint32_t>::max())) {
+            throw util::Error(fmt::format("a {} is too long along axis {} for a view's 32-bit "
+                                          "indices",
+                                          Describe(m_type, m_layout), axis));
+        }
+        view.shape.push_back(m_layout.shape[axis]);
+        view.strides.push_back(strideBytes / valueBytes);
+    }
+    return view;
 }
 
 void Tensor::RequireRecords(size_t bytes) const {

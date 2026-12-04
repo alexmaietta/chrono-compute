@@ -13,6 +13,18 @@ bool IsNull<T>(Ptr<T> pointer) {
     return uint64_t(pointer) == 0;
 }
 
+T Load<T>(Ptr<T> pointer, int64_t index) {
+    return pointer[index];
+}
+
+void Store<T>(Ptr<T> pointer, int64_t index, T value) {
+    pointer[index] = value;
+}
+
+Ptr<U> Retype<U, T>(Ptr<T> pointer) {
+    return Ptr<U>(pointer);
+}
+
 } // namespace chrono_compute::device
 
 #else
@@ -44,12 +56,16 @@ template <class T> constexpr bool IsNull(Ptr<T> pointer) {
     return pointer.address == 0;
 }
 
-template <class T> T Load(Ptr<T> pointer, uint64_t index) {
+template <class T> T Load(Ptr<T> pointer, int64_t index) {
     return reinterpret_cast<const T*>(static_cast<uintptr_t>(pointer.address))[index];
 }
 
-template <class T> void Store(Ptr<T> pointer, uint64_t index, T value) {
+template <class T> void Store(Ptr<T> pointer, int64_t index, T value) {
     reinterpret_cast<T*>(static_cast<uintptr_t>(pointer.address))[index] = value;
+}
+
+template <class U, class T> constexpr Ptr<U> Retype(Ptr<T> pointer) {
+    return Ptr<U>(pointer.address);
 }
 
 static_assert(sizeof(Ptr<float>) == 8, "a device pointer is one 64-bit address");

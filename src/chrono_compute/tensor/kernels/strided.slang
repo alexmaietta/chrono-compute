@@ -13,43 +13,13 @@ struct WordMove<T> : IElementMove {
     }
 };
 
-uint64_t LoadBits(uint8_t* address, uint bytes) {
-    switch (bytes) {
-        case 1:
-            return uint64_t(*address);
-        case 2:
-            return uint64_t(*(uint16_t*)address);
-        case 4:
-            return uint64_t(*(uint*)address);
-        default:
-            return *(uint64_t*)address;
-    }
-}
-
-void StoreBits(uint8_t* address, uint bytes, uint64_t bits) {
-    switch (bytes) {
-        case 1:
-            *address = uint8_t(bits);
-            break;
-        case 2:
-            *(uint16_t*)address = uint16_t(bits);
-            break;
-        case 4:
-            *(uint*)address = uint(bits);
-            break;
-        default:
-            *(uint64_t*)address = bits;
-            break;
-    }
-}
-
 struct ConvertMove : IElementMove {
     DType sourceType;
     DType destinationType;
 
     void Move(uint8_t* destination, uint8_t* source) {
-        const uint64_t bits = LoadBits(source, DTypeBytes(sourceType));
-        StoreBits(destination, DTypeBytes(destinationType),
+        const uint64_t bits = LoadBits(source, 0, DTypeBytes(sourceType));
+        StoreBits(destination, 0, DTypeBytes(destinationType),
                   ConvertElement(bits, sourceType, destinationType));
     }
 };

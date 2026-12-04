@@ -153,8 +153,10 @@ std::vector<AdapterInfo> ListAdapters() {
     adapter.alias = "cpu";
     adapter.type = AdapterType::Cpu;
     adapter.memoryBytes = ReadSystemMemory();
-    adapter.features = {Feature::HostMemoryAccess, Feature::Float64, Feature::Int64Atomics,
-                        Feature::FloatAtomics, Feature::DeterministicDoubles};
+    adapter.features = {Feature::HostMemoryAccess,     Feature::Float64,
+                        Feature::Int64Atomics,         Feature::FloatAtomics,
+                        Feature::DeterministicDoubles, Feature::Storage8Bit,
+                        Feature::Storage16Bit};
     adapter.limits.maxBufferBytes = adapter.memoryBytes;
     return {adapter};
 }

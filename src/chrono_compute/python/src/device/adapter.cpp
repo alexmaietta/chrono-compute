@@ -22,7 +22,9 @@ void BindDeviceAdapter(nb::module_& module) {
         .value("FLOAT64", device::Feature::Float64)
         .value("INT64_ATOMICS", device::Feature::Int64Atomics)
         .value("FLOAT_ATOMICS", device::Feature::FloatAtomics)
-        .value("DETERMINISTIC_DOUBLES", device::Feature::DeterministicDoubles);
+        .value("DETERMINISTIC_DOUBLES", device::Feature::DeterministicDoubles)
+        .value("STORAGE8_BIT", device::Feature::Storage8Bit)
+        .value("STORAGE16_BIT", device::Feature::Storage16Bit);
 
     nb::class_<device::Features>(module, "Features")
         .def(nb::init<>())

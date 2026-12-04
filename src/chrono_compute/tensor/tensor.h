@@ -14,6 +14,7 @@
 #include "chrono_compute/device/kernels/ptr.h"
 #include "chrono_compute/device/memory/buffer.h"
 #include "chrono_compute/tensor/dtype.h"
+#include "chrono_compute/tensor/kernels/view.h"
 #include "chrono_compute/tensor_export.h"
 #include "chrono_compute/util/span.h"
 
@@ -137,18 +138,62 @@ class CHRONO_COMPUTE_TENSOR_API Tensor {
     }
 
     template <class T> operator device::Ptr<T>() const {
+        RequireValues<T>();
+        RequireFlat(alignof(T));
+        return device::Ptr<T>(Address());
+    }
+
+    template <class T, int N> operator TensorView<T, N>() const {
+        RequireValues<T>();
+        TensorView<T, N> view{};
+        view.data = device::Ptr<T>(Address());
+        FillView(ViewLayout({sizeof(T), alignof(T), LanesAxes<T>()}, N), view);
+        return view;
+    }
+
+    template <int N> operator ScalarView<N>() const {
+        const size_t bytes = DTypeBytes(m_type);
+        ScalarView<N> view{};
+        view.elements.data = device::Ptr<uint8_t>(Address());
+        view.type = m_type;
+        FillView(ViewLayout({bytes, bytes, 0}, N), view.elements);
+        return view;
+    }
+
+  private:
+    struct ViewElement {
+        size_t bytes;
+        size_t alignment;
+        size_t lanesAxes;
+    };
+
+    template <class T> void RequireValues() const {
         static_assert(std::is_trivially_copyable_v<T>, "kernels read trivially copyable values");
         if constexpr (IsTensorElement<T>::value) {
             RequireElement<T>();
         } else {
             RequireRecords(sizeof(T));
         }
-        RequireFlat(alignof(T));
-        return device::Ptr<T>(Address());
     }
 
-  private:
+    template <class T> static constexpr size_t LanesAxes() {
+        if constexpr (IsTensorElement<T>::value) {
+            return TensorElement<T>::lanes == 1 ? 0 : 1;
+        } else {
+            return 1;
+        }
+    }
+
+    template <class T, int N> static void FillView(const Layout& layout, TensorView<T, N>& view) {
+        static_assert(N >= 1 && size_t(N) <= kMaxAxes, "a view has 1 to kMaxAxes axes");
+        for (int axis = 0; axis < N; ++axis) {
+            view.shape[axis] = static_cast<uint>(layout.shape[size_t(axis)]);
+            view.strides[axis] = layout.strides[size_t(axis)];
+        }
+    }
+
     void FitStorage();
+    Layout ViewLayout(const ViewElement& element, size_t rank) const;
     void RequireAxis(size_t axis) const;
     void RequireRecords(size_t bytes) const;
     void RequireFlat(size_t alignment) const;

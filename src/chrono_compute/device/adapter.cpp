@@ -23,6 +23,10 @@ std::string_view FeatureName(Feature feature) {
             return "FloatAtomics";
         case Feature::DeterministicDoubles:
             return "DeterministicDoubles";
+        case Feature::Storage8Bit:
+            return "Storage8Bit";
+        case Feature::Storage16Bit:
+            return "Storage16Bit";
     }
     return "unknown";
 }

@@ -6,6 +6,8 @@
 #define CHRONO_COMPUTE_SHARED
 #define CHRONO_COMPUTE_CONSTEXPR
 #define CHRONO_COMPUTE_CONSTANT static const
+#define CHRONO_COMPUTE_GENERIC(...) __generic<__VA_ARGS__>
+#define CHRONO_COMPUTE_CONST
 #define CHRONO_COMPUTE_DEFAULT(value)
 #define CHRONO_COMPUTE_CHECK_SIZE(type, bytes)
 #define CHRONO_COMPUTE_ENUM(name) enum class name : uint
@@ -26,6 +28,8 @@
 #define CHRONO_COMPUTE_SHARED inline
 #define CHRONO_COMPUTE_CONSTEXPR constexpr
 #define CHRONO_COMPUTE_CONSTANT inline constexpr
+#define CHRONO_COMPUTE_GENERIC(...) template <__VA_ARGS__>
+#define CHRONO_COMPUTE_CONST const
 #define CHRONO_COMPUTE_DEFAULT(value) = value
 #define CHRONO_COMPUTE_CHECK_SIZE(type, bytes)                                                     \
     static_assert(sizeof(type) == (bytes), #type " keeps its shared layout")

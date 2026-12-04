@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: BSD-3-Clause
 #pragma once
 
+#include "chrono_compute/device/kernels/ptr.h"
 #include "chrono_compute/device/kernels/shared.h"
+
+#ifndef __SLANG__
+#include <cstring>
+#endif
 
 namespace chrono_compute::tensor {
 
@@ -213,9 +218,75 @@ CHRONO_COMPUTE_SHARED uint64_t WrapInteger(uint64_t bits, DType from, DType to) 
     return value & LowBits(DTypeBytes(to) * 8u);
 }
 
+CHRONO_COMPUTE_SHARED uint64_t LoadBits(chrono_compute::device::Ptr<uint8_t> data, int64_t index, uint bytes) {
+    switch (bytes) {
+        case 1u:
+            return uint64_t(chrono_compute::device::Load(data, index));
+        case 2u:
+            return uint64_t(chrono_compute::device::Load(
+                chrono_compute::device::Retype<uint16_t>(data), index));
+        case 4u:
+            return uint64_t(chrono_compute::device::Load(
+                chrono_compute::device::Retype<uint32_t>(data), index));
+        default:
+            return chrono_compute::device::Load(chrono_compute::device::Retype<uint64_t>(data),
+                                                index);
+    }
+}
+
+CHRONO_COMPUTE_SHARED void StoreBits(chrono_compute::device::Ptr<uint8_t> data, int64_t index, uint bytes,
+                      uint64_t bits) {
+    switch (bytes) {
+        case 1u:
+            chrono_compute::device::Store(data, index, uint8_t(bits));
+            break;
+        case 2u:
+            chrono_compute::device::Store(chrono_compute::device::Retype<uint16_t>(data), index,
+                                          uint16_t(bits));
+            break;
+        case 4u:
+            chrono_compute::device::Store(chrono_compute::device::Retype<uint32_t>(data), index,
+                                          uint32_t(bits));
+            break;
+        default:
+            chrono_compute::device::Store(chrono_compute::device::Retype<uint64_t>(data), index,
+                                          bits);
+            break;
+    }
+}
+
+#ifdef __SLANG__
+
+float FloatFromBits(uint32_t bits) {
+    return asfloat(bits);
+}
+
+uint32_t BitsFromFloat(float value) {
+    return asuint(value);
+}
+
+#else
+
+inline float FloatFromBits(uint32_t bits) {
+    float value = 0.0f;
+    std::memcpy(&value, &bits, sizeof(value));
+    return value;
+}
+
+inline uint32_t BitsFromFloat(float value) {
+    uint32_t bits = 0;
+    std::memcpy(&bits, &value, sizeof(bits));
+    return bits;
+}
+
+#endif
+
 } // namespace kernels
 
 CHRONO_COMPUTE_SHARED uint64_t ConvertElement(uint64_t bits, DType from, DType to) {
+    if (from == to) {
+        return bits & kernels::LowBits(DTypeBytes(to) * 8u);
+    }
     if (IsInteger(from) && IsInteger(to)) {
         return kernels::WrapInteger(bits, from, to);
     }
