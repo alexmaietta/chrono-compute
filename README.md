@@ -17,16 +17,16 @@ Chrono Compute is a cross-platform, vendor-agnostic GPU compute and render hardw
 Chrono Compute is generally broken up into the following modules:
 
 - **Util** - Logging, errors, thread pool, disk cache and a C API layer.
+- **Device** - Adapters, devices, memory, kernels and interop with CUDA, HIP, Metal, Vulkan and DLPack.
+- **Graphics** - Ray tracing and raster pipelines, acceleration structures, micromaps and surfaces.
 - **Profiler** - CPU and GPU zones, frames, tracks and trace export.
 - **Math** - Vectors, matrices, quaternions, transforms and geometric primitives shared between C++ and Slang.
 - **Noise** - Perlin, simplex, value and Worley noise with fractals, curl and analytic derivatives.
 - **Random** - Counter-based Philox generators, distributions and low-discrepancy sequences.
-- **Device** - Adapters, devices, memory, kernels and interop with CUDA, HIP, Metal, Vulkan and DLPack.
 - **Parallel** - Scan, sort, select, segmented and deterministic reductions, and GPU hash maps.
-- **Autodiff** - Gradient tapes, differentiable kernels and optimizers.
-- **NN** - MLPs, linear layers, hash and dense grid encodings, losses and a trainer for neural networks that run inside kernels.
-- **Graphics** - Ray tracing and raster pipelines, acceleration structures, micromaps and surfaces.
 - **Geometry** - Meshes, BVH and LBVH builds, hash grids, cluster LOD and spatial queries.
+- **Autodiff** - Gradient tapes, differentiable kernels and optimizers.
+- **NN** - In-kernel MLPs, grid encodings, losses and training.
 - **Linalg** - (Future work) Batched dense and sparse matrices, Cholesky factorizations, Krylov and complementarity solvers, with an optional cuDSS plugin.
 - **Collision** - (Future work) Broad and narrow phase collision detection, contact generation and distance queries.
 
