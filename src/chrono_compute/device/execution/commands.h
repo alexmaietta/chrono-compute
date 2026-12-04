@@ -3,7 +3,7 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <memory>
+#include <functional>
 #include <variant>
 #include <vector>
 
@@ -29,10 +29,9 @@ struct FillCommand {
 };
 
 struct LaunchCommand {
-    std::shared_ptr<const backends::BackendKernel> kernel;
+    std::reference_wrapper<const backends::BackendKernel> kernel;
     Groups groups;
     std::vector<std::byte> params;
-    std::vector<std::shared_ptr<const Allocation>> retained;
 };
 
 struct BarrierCommand {};

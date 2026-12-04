@@ -5,7 +5,7 @@
 #include <map>
 #include <unordered_map>
 
-#include "chrono_compute/device/memory/allocation.h"
+#include "chrono_compute/device/memory/resource.h"
 #include "chrono_compute/util/span.h"
 
 namespace chrono_compute::device {
@@ -13,7 +13,7 @@ namespace chrono_compute::device {
 enum class AccessMode : uint32_t { Read, Write };
 
 struct Access {
-    const Allocation* allocation = nullptr;
+    const Resource* resource = nullptr;
     uint64_t offset = 0;
     uint64_t bytes = 0;
     AccessMode mode = AccessMode::Read;
@@ -42,7 +42,7 @@ class HazardTracker {
 
     bool Conflicts(const Access& access) const;
 
-    std::unordered_map<const Allocation*, Touched> m_touched;
+    std::unordered_map<const Resource*, Touched> m_touched;
 };
 
 } // namespace chrono_compute::device

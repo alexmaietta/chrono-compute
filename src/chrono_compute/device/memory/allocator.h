@@ -7,6 +7,7 @@
 #include <map>
 #include <memory>
 #include <mutex>
+#include <string>
 
 #include "chrono_compute/device/memory/allocation.h"
 #include "chrono_compute/device/memory/buffer.h"
@@ -23,7 +24,8 @@ class Allocator {
     explicit Allocator(backends::BackendDevice& backend);
 
     std::shared_ptr<const Allocation> Allocate(uint64_t bytes, MemoryType memory);
-    Location Borrow(util::Span<std::byte> memory, std::shared_ptr<void> keep);
+    Ref<Buffer> Borrow(Device& device, util::Span<std::byte> memory, std::shared_ptr<void> keep,
+                       std::string label);
 
     std::shared_ptr<const Allocation> Find(uint64_t address) const;
     MemoryStats Stats() const;

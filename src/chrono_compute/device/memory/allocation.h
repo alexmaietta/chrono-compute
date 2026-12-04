@@ -3,22 +3,21 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <memory>
+#include <functional>
 
+#include "chrono_compute/device/memory/resource.h"
 #include "chrono_compute/util/span.h"
 
 namespace chrono_compute::device {
 
-struct Allocation {
-    virtual ~Allocation();
-
+struct Allocation : Resource {
     uint64_t address = 0;
     uint64_t bytes = 0;
     util::Span<std::byte> host;
 };
 
 struct Location {
-    std::shared_ptr<const Allocation> allocation;
+    std::reference_wrapper<const Allocation> allocation;
     uint64_t offset = 0;
 };
 

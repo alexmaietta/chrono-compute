@@ -5,6 +5,7 @@
 #include <utility>
 
 #include "chrono_compute/device/backends/backend.h"
+#include "chrono_compute/device/device.h"
 
 namespace chrono_compute::device {
 
@@ -20,16 +21,19 @@ std::shared_ptr<const Allocation> Allocator::Allocate(uint64_t bytes, MemoryType
     return Track(m_backend.Allocate(bytes, memory), bytes);
 }
 
-Location Allocator::Borrow(util::Span<std::byte> memory, std::shared_ptr<void> keep) {
+Ref<Buffer> Allocator::Borrow(Device& device, util::Span<std::byte> memory,
+                              std::shared_ptr<void> keep, std::string label) {
     std::shared_ptr<const Allocation> borrowed = m_backend.Borrow(memory, std::move(keep));
     std::shared_ptr<const Allocation> owner = Find(borrowed->address);
     const bool aliasesOwner = owner && borrowed->bytes > 0 &&
                               borrowed->address + borrowed->bytes <= owner->address + owner->bytes;
-    if (aliasesOwner) {
-        const uint64_t offset = borrowed->address - owner->address;
-        return {std::move(owner), offset};
-    }
-    return {Track(std::move(borrowed), 0), 0};
+    const uint64_t offset = aliasesOwner ? borrowed->address - owner->address : 0;
+    std::shared_ptr<const Allocation> storage =
+        aliasesOwner ? std::move(owner) : Track(std::move(borrowed), 0);
+
+    const MemoryType type = storage->host.empty() ? MemoryType::Device : MemoryType::Shared;
+    return MakeRef<Buffer>(Ref<Device>(&device), BufferDesc{memory.size(), type, std::move(label)},
+                           std::move(storage), offset);
 }
 
 std::shared_ptr<const Allocation> Allocator::Find(uint64_t address) const {

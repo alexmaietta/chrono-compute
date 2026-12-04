@@ -18,7 +18,7 @@ class KernelCache {
     KernelCache(backends::BackendDevice& backend, const backends::BackendEntry& entry,
                 Determinism determinism);
 
-    std::shared_ptr<const backends::BackendKernel> Load(const EntryPointInfo& entry);
+    const backends::BackendKernel& Load(const EntryPointInfo& entry);
 
   private:
     const EmbeddedCode& SelectCode(const EntryPointInfo& entry) const;

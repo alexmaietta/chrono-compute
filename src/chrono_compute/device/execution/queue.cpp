@@ -16,6 +16,7 @@
 #include "chrono_compute/device/execution/commands.h"
 #include "chrono_compute/device/execution/hazards.h"
 #include "chrono_compute/device/execution/kernel_cache.h"
+#include "chrono_compute/device/execution/recording.h"
 #include "chrono_compute/device/execution/services.h"
 #include "chrono_compute/device/execution/staging.h"
 #include "chrono_compute/device/execution/traffic.h"
@@ -25,23 +26,13 @@
 namespace chrono_compute::device {
 namespace {
 
-struct Completion {
-    uint64_t value = 0;
-    std::function<void()> run;
-};
-
-Location Locate(const BufferRange& range) {
-    const Buffer& buffer = range.GetBuffer();
-    return {buffer.Storage(), buffer.StorageOffset() + range.Offset()};
-}
-
 bool IsEmpty(const Groups& groups) {
     return groups.x == 0 || groups.y == 0 || groups.z == 0;
 }
 
 struct PointerUses {
     std::vector<Access> accesses;
-    std::vector<std::shared_ptr<const Allocation>> retained;
+    Retained retained;
 };
 
 PointerUses FindPointerUses(const EntryPointInfo& entry, util::Span<const std::byte> params,
@@ -68,85 +59,109 @@ PointerUses FindPointerUses(const EntryPointInfo& entry, util::Span<const std::b
     return uses;
 }
 
+class QueueSink {
+  public:
+    QueueSink(Device& device, std::unique_ptr<backends::BackendQueue> backend,
+              Allocator& allocator);
+
+    uint64_t Submit(RecordedWork work);
+    void Retire(uint64_t completed);
+    BufferRange Transient(uint64_t bytes, MemoryType memory);
+
+    uint64_t Submitted() const;
+    uint64_t Completed() const;
+    backends::BackendTimeline& Timeline() const;
+
+  private:
+    struct SubmittedWork {
+        uint64_t value = 0;
+        Retained retained;
+        HostCompletions completions;
+    };
+
+    StagingRing& Ring(MemoryType memory);
+
+    std::deque<SubmittedWork> m_unfinished;
+    std::unique_ptr<backends::BackendQueue> m_backend;
+    backends::BackendTimeline& m_timeline;
+    StagingRing m_uploads;
+    StagingRing m_scratch;
+    StagingRing m_readbacks;
+    uint64_t m_submitted = 0;
+};
+
+QueueSink::QueueSink(Device& device, std::unique_ptr<backends::BackendQueue> backend,
+                     Allocator& allocator)
+    : m_backend(std::move(backend)), m_timeline(m_backend->Timeline()),
+      m_uploads(device, allocator, MemoryType::Upload, "upload"),
+      m_scratch(device, allocator, MemoryType::Device, "scratch"),
+      m_readbacks(device, allocator, MemoryType::Readback, "readback") {}
+
+uint64_t QueueSink::Submit(RecordedWork work) {
+    m_submitted = m_backend->Submit(std::move(work.commands), std::move(work.waits));
+    m_unfinished.push_back({m_submitted, std::move(work.retained), std::move(work.completions)});
+    Retire(Completed());
+    return m_submitted;
+}
+
+void QueueSink::Retire(uint64_t completed) {
+    while (!m_unfinished.empty() && m_unfinished.front().value <= completed) {
+        for (const std::function<void()>& completion : m_unfinished.front().completions) {
+            completion();
+        }
+        m_unfinished.pop_front();
+    }
+}
+
+BufferRange QueueSink::Transient(uint64_t bytes, MemoryType memory) {
+    return Ring(memory).Take(bytes, {m_submitted + 1, Completed()});
+}
+
+uint64_t QueueSink::Submitted() const {
+    return m_submitted;
+}
+
+uint64_t QueueSink::Completed() const {
+    return m_timeline.Completed();
+}
+
+backends::BackendTimeline& QueueSink::Timeline() const {
+    return m_timeline;
+}
+
+StagingRing& QueueSink::Ring(MemoryType memory) {
+    switch (memory) {
+        case MemoryType::Upload:
+            return m_uploads;
+        case MemoryType::Device:
+            return m_scratch;
+        case MemoryType::Readback:
+            return m_readbacks;
+        case MemoryType::Shared:
+            break;
+    }
+    throw util::Error(fmt::format("a queue has no transient memory of type {}", int(memory)));
+}
+
 } // namespace
 
 struct CommandQueue::State {
-    State(std::unique_ptr<backends::BackendQueue> queue, const DeviceServices& services)
-        : backend(std::move(queue)), timeline(backend->Timeline()), traffic(services.traffic),
-          uploads(services.allocator, MemoryType::Upload),
-          scratch(services.allocator, MemoryType::Device),
-          readbacks(services.allocator, MemoryType::Readback) {}
-
-    void Record(Command command, util::Span<const Access> accesses) {
-        if (hazards.Conflicts(accesses)) {
-            open.push_back(BarrierCommand{});
-            hazards.Clear();
-            ++traffic.barriers;
-        }
-        hazards.Add(accesses);
-        open.push_back(std::move(command));
-    }
-
-    void RecordCopy(const Location& destination, const Location& source, uint64_t bytes) {
-        const Access accesses[] = {
-            {source.allocation.get(), source.offset, bytes, AccessMode::Read},
-            {destination.allocation.get(), destination.offset, bytes, AccessMode::Write}};
-        Record(CopyCommand{destination, source, bytes}, accesses);
-    }
-
-    uint64_t StageRead(const Location& source, util::Span<std::byte> destination) {
-        const Location staged = readbacks.Take(destination.size(), Progress());
-        RecordCopy(staged, source, destination.size());
-        traffic.downloadedBytes += destination.size();
-
-        const uint64_t value = Pending();
-        completions.push_back({value, [staged, destination] {
-                                   const util::Span<const std::byte> host =
-                                       staged.allocation->host.subspan(staged.offset,
-                                                                       destination.size());
-                                   std::copy(host.begin(), host.end(), destination.begin());
-                               }});
-        return value;
-    }
-
-    QueueProgress Progress() const {
-        return {submitted + 1, timeline.Completed()};
-    }
+    State(Device& device, std::unique_ptr<backends::BackendQueue> backend,
+          const DeviceServices& services)
+        : traffic(services.traffic), open(services.traffic),
+          sink(device, std::move(backend), services.allocator) {}
 
     uint64_t Pending() const {
-        const bool idle = open.empty() && waits.empty();
-        return idle ? submitted : submitted + 1;
+        return open.Empty() ? sink.Submitted() : sink.Submitted() + 1;
     }
 
     uint64_t Submit() {
-        if (open.empty() && waits.empty()) {
-            return submitted;
-        }
-
-        submitted = backend->Submit(std::exchange(open, {}), std::exchange(waits, {}));
-        hazards.Clear();
-        Drain(timeline.Completed());
-        return submitted;
+        return open.Empty() ? sink.Submitted() : sink.Submit(open.Finish());
     }
 
-    void Drain(uint64_t completed) {
-        while (!completions.empty() && completions.front().value <= completed) {
-            completions.front().run();
-            completions.pop_front();
-        }
-    }
-
-    std::unique_ptr<backends::BackendQueue> backend;
-    backends::BackendTimeline& timeline;
     TrafficCounters& traffic;
-    StagingRing uploads;
-    StagingRing scratch;
-    StagingRing readbacks;
-    HazardTracker hazards;
-    CommandList open;
-    std::vector<backends::TimelinePoint> waits;
-    std::deque<Completion> completions;
-    uint64_t submitted = 0;
+    Recording open;
+    QueueSink sink;
     std::mutex mutex;
 };
 
@@ -154,7 +169,7 @@ CommandQueue::CommandQueue(Device& device, QueueKind kind,
                            std::unique_ptr<backends::BackendQueue> backend,
                            const DeviceServices& services)
     : m_device(device), m_kind(kind), m_services(services),
-      m_state(std::make_unique<State>(std::move(backend), services)) {}
+      m_state(std::make_unique<State>(device, std::move(backend), services)) {}
 
 CommandQueue::~CommandQueue() = default;
 
@@ -186,15 +201,15 @@ Operation CommandQueue::Copy(const BufferRange& destination, const BufferRange& 
     const Location to = Locate(destination);
     const Location from = Locate(source);
     const uint64_t bytes = source.Bytes();
-    const bool overlapping = to.allocation == from.allocation && to.offset < from.offset + bytes &&
-                             from.offset < to.offset + bytes;
+    const bool overlapping = &to.allocation.get() == &from.allocation.get() &&
+                             to.offset < from.offset + bytes && from.offset < to.offset + bytes;
     if (overlapping) {
         throw util::Error("Copy source and destination overlap");
     }
 
     const std::lock_guard<std::mutex> lock(m_state->mutex);
     if (bytes > 0) {
-        m_state->RecordCopy(to, from, bytes);
+        m_state->open.RecordCopy(destination, source);
         m_state->traffic.copiedBytes += bytes;
     }
     return {this, m_state->Pending()};
@@ -210,29 +225,22 @@ Operation CommandQueue::Fill(const BufferRange& destination, uint32_t value) {
 
     const std::lock_guard<std::mutex> lock(m_state->mutex);
     if (bytes > 0) {
-        const Access access{to.allocation.get(), to.offset, bytes, AccessMode::Write};
-        m_state->Record(FillCommand{to, bytes, value}, {&access, 1});
+        m_state->open.RecordFill(destination, value);
     }
     return {this, m_state->Pending()};
 }
 
 BufferRange CommandQueue::Upload(util::Span<const std::byte> bytes) {
     const std::lock_guard<std::mutex> lock(m_state->mutex);
-    const Location staged = m_state->uploads.Take(bytes.size(), m_state->Progress());
-    std::copy(bytes.begin(), bytes.end(), staged.allocation->host.begin() + staged.offset);
+    const BufferRange staged = m_state->sink.Transient(bytes.size(), MemoryType::Upload);
+    std::copy(bytes.begin(), bytes.end(), staged.HostView().begin());
     m_state->traffic.uploadedBytes += bytes.size();
-    return MakeRef<Buffer>(Ref<Device>(&m_device),
-                           BufferDesc{bytes.size(), MemoryType::Upload, "upload"},
-                           staged.allocation, staged.offset)
-        ->All();
+    return staged;
 }
 
 BufferRange CommandQueue::Scratch(uint64_t bytes) {
     const std::lock_guard<std::mutex> lock(m_state->mutex);
-    const Location staged = m_state->scratch.Take(bytes, m_state->Progress());
-    return MakeRef<Buffer>(Ref<Device>(&m_device), BufferDesc{bytes, MemoryType::Device, "scratch"},
-                           staged.allocation, staged.offset)
-        ->All();
+    return m_state->sink.Transient(bytes, MemoryType::Device);
 }
 
 Download CommandQueue::ReadAsync(const BufferRange& source) {
@@ -247,21 +255,16 @@ Download CommandQueue::ReadAsync(util::Span<const BufferRange> sources) {
     }
 
     const std::lock_guard<std::mutex> lock(m_state->mutex);
-    const Location staged = m_state->readbacks.Take(total, m_state->Progress());
-    uint64_t offset = staged.offset;
+    const BufferRange staged = m_state->sink.Transient(total, MemoryType::Readback);
+    uint64_t offset = 0;
     for (const BufferRange& source : sources) {
         if (source.Bytes() > 0) {
-            m_state->RecordCopy({staged.allocation, offset}, Locate(source), source.Bytes());
+            m_state->open.RecordCopy(staged.Slice(offset, source.Bytes()), source);
         }
         offset += source.Bytes();
     }
     m_state->traffic.downloadedBytes += total;
-
-    const Operation copied{this, m_state->Pending()};
-    return Download(copied, MakeRef<Buffer>(Ref<Device>(&m_device),
-                                            BufferDesc{total, MemoryType::Readback, "readback"},
-                                            staged.allocation, staged.offset)
-                                ->All());
+    return Download({this, m_state->Pending()}, staged);
 }
 
 Operation CommandQueue::ReadAsync(const BufferRange& source, util::Span<std::byte> destination) {
@@ -282,7 +285,14 @@ Operation CommandQueue::ReadAsync(const BufferRange& source, util::Span<std::byt
     }
 
     const std::lock_guard<std::mutex> lock(m_state->mutex);
-    return {this, m_state->StageRead(Locate(source), destination)};
+    const BufferRange staged = m_state->sink.Transient(destination.size(), MemoryType::Readback);
+    m_state->open.RecordCopy(staged, source);
+    m_state->traffic.downloadedBytes += destination.size();
+    m_state->open.RunWhenComplete([staged, destination] {
+        const util::Span<const std::byte> host = staged.HostView();
+        std::copy(host.begin(), host.end(), destination.begin());
+    });
+    return {this, m_state->Pending()};
 }
 
 Operation CommandQueue::Launch(const EntryPointInfo& entry, const Extent& extent,
@@ -297,13 +307,10 @@ Operation CommandQueue::Launch(const EntryPointInfo& entry, const Extent& extent
     }
 
     PointerUses uses = FindPointerUses(entry, params, m_services.allocator);
-    LaunchCommand launch{m_services.kernels.Load(entry),
-                         groups,
-                         {params.begin(), params.end()},
-                         std::move(uses.retained)};
+    LaunchCommand launch{m_services.kernels.Load(entry), groups, {params.begin(), params.end()}};
 
     const std::lock_guard<std::mutex> lock(m_state->mutex);
-    m_state->Record(std::move(launch), uses.accesses);
+    m_state->open.Record(std::move(launch), uses.accesses, std::move(uses.retained));
     return {this, m_state->Pending()};
 }
 
@@ -321,7 +328,7 @@ void CommandQueue::Follow(const Operation& operation) {
     }
 
     const std::lock_guard<std::mutex> lock(m_state->mutex);
-    m_state->waits.push_back({other.m_state->timeline, operation.value});
+    m_state->open.Follow({other.m_state->sink.Timeline(), operation.value});
 }
 
 Operation CommandQueue::Mark() {
@@ -337,18 +344,18 @@ Operation CommandQueue::Flush() {
 void CommandQueue::Wait(uint64_t value) {
     {
         const std::lock_guard<std::mutex> lock(m_state->mutex);
-        if (value > m_state->submitted) {
+        if (value > m_state->sink.Submitted()) {
             m_state->Submit();
         }
-        if (value > m_state->submitted) {
+        if (value > m_state->sink.Submitted()) {
             throw util::Error(fmt::format("waiting on submission {} of a queue that has made {}",
-                                          value, m_state->submitted));
+                                          value, m_state->sink.Submitted()));
         }
     }
 
-    m_state->timeline.Wait(value);
+    m_state->sink.Timeline().Wait(value);
     const std::lock_guard<std::mutex> lock(m_state->mutex);
-    m_state->Drain(m_state->timeline.Completed());
+    m_state->sink.Retire(m_state->sink.Completed());
 }
 
 void CommandQueue::WaitIdle() {
@@ -357,13 +364,13 @@ void CommandQueue::WaitIdle() {
 
 uint64_t CommandQueue::Submitted() const {
     const std::lock_guard<std::mutex> lock(m_state->mutex);
-    return m_state->submitted;
+    return m_state->sink.Submitted();
 }
 
 uint64_t CommandQueue::Completed() {
     const std::lock_guard<std::mutex> lock(m_state->mutex);
-    const uint64_t completed = m_state->timeline.Completed();
-    m_state->Drain(completed);
+    const uint64_t completed = m_state->sink.Completed();
+    m_state->sink.Retire(completed);
     return completed;
 }
 

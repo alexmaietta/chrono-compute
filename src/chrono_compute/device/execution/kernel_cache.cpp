@@ -12,14 +12,14 @@ KernelCache::KernelCache(backends::BackendDevice& backend, const backends::Backe
     : m_backend(backend), m_backendKind(entry.backend), m_target(entry.kernelTarget),
       m_determinism(determinism) {}
 
-std::shared_ptr<const backends::BackendKernel> KernelCache::Load(const EntryPointInfo& entry) {
+const backends::BackendKernel& KernelCache::Load(const EntryPointInfo& entry) {
     const std::lock_guard<std::mutex> lock(m_mutex);
     std::shared_ptr<const backends::BackendKernel>& kernel =
         m_kernels[{&entry.Module(), entry.Name()}];
     if (!kernel) {
         kernel = m_backend.LoadKernel(SelectCode(entry), entry);
     }
-    return kernel;
+    return *kernel;
 }
 
 const EmbeddedCode& KernelCache::SelectCode(const EntryPointInfo& entry) const {

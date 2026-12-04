@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: BSD-3-Clause
-#include "chrono_compute/device/memory/allocation.h"
+#include "chrono_compute/device/memory/resource.h"
 
 namespace chrono_compute::device {
 
-Allocation::~Allocation() = default;
+Resource::~Resource() = default;
 
 } // namespace chrono_compute::device

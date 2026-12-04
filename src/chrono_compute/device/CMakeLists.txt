@@ -27,15 +27,18 @@ chrono_compute_library(
         execution/launch.cpp
         execution/operation.cpp
         execution/queue.cpp
+        execution/recording.cpp
+        execution/recording.h
         execution/services.h
         execution/staging.cpp
         execution/staging.h
         execution/traffic.h
-        memory/allocation.cpp
         memory/allocation.h
         memory/allocator.cpp
         memory/allocator.h
         memory/buffer.cpp
+        memory/resource.cpp
+        memory/resource.h
         ref.cpp
         runtime.cpp
     PUBLIC_HEADERS

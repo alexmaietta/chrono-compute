@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: BSD-3-Clause
 #include "chrono_compute/device/execution/staging.h"
 
+#include <utility>
+
+#include "chrono_compute/device/device.h"
+
 namespace chrono_compute::device {
 namespace {
 
@@ -13,12 +17,15 @@ uint64_t AlignUp(uint64_t bytes) {
 
 } // namespace
 
-StagingRing::StagingRing(Allocator& allocator, MemoryType memory)
-    : m_allocator(allocator), m_memory(memory) {}
+StagingRing::StagingRing(Device& device, Allocator& allocator, MemoryType memory, std::string label)
+    : m_device(device), m_allocator(allocator), m_memory(memory), m_label(std::move(label)) {}
 
-Location StagingRing::Take(uint64_t bytes, const QueueProgress& progress) {
+BufferRange StagingRing::Take(uint64_t bytes, const QueueProgress& progress) {
+    const BufferDesc desc{bytes, m_memory, m_label};
     if (bytes > kChunkBytes) {
-        return {m_allocator.Allocate(AlignUp(bytes), m_memory), 0};
+        return MakeRef<Buffer>(Ref<Device>(&m_device), desc,
+                               m_allocator.Allocate(AlignUp(bytes), m_memory), 0)
+            ->All();
     }
 
     for (Chunk& chunk : m_chunks) {
@@ -31,12 +38,12 @@ Location StagingRing::Take(uint64_t bytes, const QueueProgress& progress) {
         if (offset + bytes <= chunk.allocation->bytes) {
             chunk.used = offset + bytes;
             chunk.lastUse = progress.pending;
-            return {chunk.allocation, offset};
+            return MakeRef<Buffer>(Ref<Device>(&m_device), desc, chunk.allocation, offset)->All();
         }
     }
 
     m_chunks.push_back({m_allocator.Allocate(kChunkBytes, m_memory), bytes, progress.pending});
-    return {m_chunks.back().allocation, 0};
+    return MakeRef<Buffer>(Ref<Device>(&m_device), desc, m_chunks.back().allocation, 0)->All();
 }
 
 } // namespace chrono_compute::device

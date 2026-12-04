@@ -3,6 +3,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <string>
 #include <vector>
 
 #include "chrono_compute/device/execution/commands.h"
@@ -17,9 +18,9 @@ struct QueueProgress {
 
 class StagingRing {
   public:
-    StagingRing(Allocator& allocator, MemoryType memory);
+    StagingRing(Device& device, Allocator& allocator, MemoryType memory, std::string label);
 
-    Location Take(uint64_t bytes, const QueueProgress& progress);
+    BufferRange Take(uint64_t bytes, const QueueProgress& progress);
 
   private:
     struct Chunk {
@@ -28,8 +29,10 @@ class StagingRing {
         uint64_t lastUse = 0;
     };
 
+    Device& m_device;
     Allocator& m_allocator;
     MemoryType m_memory;
+    std::string m_label;
     std::vector<Chunk> m_chunks;
 };
 

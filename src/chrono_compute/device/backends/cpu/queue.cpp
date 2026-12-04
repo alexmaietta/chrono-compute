@@ -20,7 +20,7 @@ namespace {
 
 std::byte* HostPointer(const Location& location) {
     return reinterpret_cast<std::byte*>(
-        static_cast<uintptr_t>(location.allocation->address + location.offset));
+        static_cast<uintptr_t>(location.allocation.get().address + location.offset));
 }
 
 void Execute(const CopyCommand& copy) {
@@ -35,7 +35,7 @@ void Execute(const FillCommand& fill) {
 }
 
 void Execute(LaunchCommand& launch) {
-    static_cast<const CpuKernel&>(*launch.kernel).Run(launch.groups, launch.params.data());
+    static_cast<const CpuKernel&>(launch.kernel.get()).Run(launch.groups, launch.params.data());
 }
 
 void Execute(const BarrierCommand&) {}

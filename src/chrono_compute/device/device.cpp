@@ -154,11 +154,7 @@ Ref<Buffer> Device::Borrow(util::Span<std::byte> memory, std::shared_ptr<void> k
             fmt::format("{} can't borrow host memory", m_state->adapter.name));
     }
 
-    Location storage = m_state->allocator.Borrow(memory, std::move(keep));
-    const MemoryType type =
-        storage.allocation->host.empty() ? MemoryType::Device : MemoryType::Shared;
-    return MakeRef<Buffer>(Ref<Device>(this), BufferDesc{memory.size(), type, std::move(label)},
-                           std::move(storage.allocation), storage.offset);
+    return m_state->allocator.Borrow(*this, memory, std::move(keep), std::move(label));
 }
 
 CommandQueue& Device::GetQueue(QueueKind kind) {
