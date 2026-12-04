@@ -47,8 +47,8 @@
       </div>
       <div class="d-flex">
         <div class="mr-2">Branches:</div>
-        <div class="mr-2" style="margin: auto;">23 / 26</div>
-        <div class="Label--minw"><span class="coverage-medium IssueLabel color-fg-on-emphasis mr-1">88.5%</span></div>
+        <div class="mr-2" style="margin: auto;">22 / 24</div>
+        <div class="Label--minw"><span class="coverage-high IssueLabel color-fg-on-emphasis mr-1">91.7%</span></div>
       </div>
       <div class="d-flex">
         <div class="mr-2">Functions:</div>
@@ -83,8 +83,8 @@
     <div role="gridcell" class="color-fg-muted flex-auto min-width-0 col-md-2"><a href="#L15">chrono_compute::device::KernelCache::Load(chrono_compute::device::EntryPointInfo const&amp;) (src/chrono_compute/device/execution/kernel_cache.cpp:15)</a>    </div>
     <div role="gridcell" class="color-fg-muted flex-auto min-width-0 d-flex flex-justify-end flex-wrap flex-items-baseline" data-sort="203">called 203 times</div>
     <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
-    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">77.8%</div>
-    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">93.0%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">85.7%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">92.0%</div>
   </div>
   <div class="Box-row Box-row--focus-gray py-2 d-flex">
     <div role="gridcell" class="color-fg-muted flex-auto min-width-0 col-md-2"><a href="#L25">chrono_compute::device::KernelCache::SelectCode(chrono_compute::device::EntryPointInfo const&amp;) const (src/chrono_compute/device/execution/kernel_cache.cpp:25)</a>    </div>
@@ -102,8 +102,8 @@
   <div class="Box-header d-flex flex-space-between sticky">
     kernel_cache.cpp
     <div class="toggle-buttons">
-      <button type="button" class="button_toggle_coveredLine show_coveredLine" value="coveredLine" title="Toggle covered lines">21 covered</button>
-      <button type="button" class="button_toggle_partialCoveredLine show_partialCoveredLine" value="partialCoveredLine" title="Toggle partial covered lines">3 partial covered</button>
+      <button type="button" class="button_toggle_coveredLine show_coveredLine" value="coveredLine" title="Toggle covered lines">22 covered</button>
+      <button type="button" class="button_toggle_partialCoveredLine show_partialCoveredLine" value="partialCoveredLine" title="Toggle partial covered lines">2 partial covered</button>
     </div>
     <div class="nav">
       <a class="nav prev" href="index.hazards.h.55bd0f5dc354a6426ddfda791f816b58.html"></a>
@@ -222,7 +222,7 @@
         <td class="text-right src linenos ws-unset">
         </td>
         <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">203</td>
-        <td class="src coveredLine show_coveredLine"><span class="n">std</span><span class="o">::</span><span class="n">shared_ptr</span><span class="o">&lt;</span><span class="k">const</span><span class="w"> </span><span class="n">backends</span><span class="o">::</span><span class="n">BackendKernel</span><span class="o">&gt;</span><span class="w"> </span><span class="n">KernelCache</span><span class="o">::</span><span class="n">Load</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">EntryPointInfo</span><span class="o">&amp;</span><span class="w"> </span><span class="n">entry</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
+        <td class="src coveredLine show_coveredLine"><span class="k">const</span><span class="w"> </span><span class="n">backends</span><span class="o">::</span><span class="n">BackendKernel</span><span class="o">&amp;</span><span class="w"> </span><span class="nf">KernelCache::Load</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">EntryPointInfo</span><span class="o">&amp;</span><span class="w"> </span><span class="n">entry</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
       </tr>
       <tr>
         <td class="text-right src linenos"><a class="normal" id="L16" href="#L16">16</a></td>
@@ -291,16 +291,9 @@
       <tr>
         <td class="text-right src linenos"><a class="normal" id="L22" href="#L22">22</a></td>
         <td class="text-right src linenos ws-unset">
-          <details class="normal details-overlay">
-            <summary>1/2</summary>
-            <div class="text-left position-absolute color-bg-subtle p-3 mt-2" style="z-index: 1;">
-              <div class="color-taken-branch">&check; Branch 0 taken 201 times.</div>
-              <div class="color-fg-danger">&cross; Branch 1 not taken.</div>
-            </div>
-          </details>
         </td>
-        <td class="linecount partialCoveredLine show_partialCoveredLine pr-2 pl-2 color-fg-muted text-right">402</td>
-        <td class="src partialCoveredLine show_partialCoveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">kernel</span><span class="p">;</span></td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">201</td>
+        <td class="src coveredLine show_coveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="o">*</span><span class="n">kernel</span><span class="p">;</span></td>
       </tr>
       <tr>
         <td class="text-right src linenos"><a class="normal" id="L23" href="#L23">23</a></td>
@@ -321,7 +314,7 @@
         <td class="text-right src linenos ws-unset">
         </td>
         <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">39</td>
-        <td class="src coveredLine show_coveredLine"><span class="k">const</span><span class="w"> </span><span class="n">EmbeddedCode</span><span class="o">&amp;</span><span class="w"> </span><span class="n">KernelCache</span><span class="o">::</span><span class="n">SelectCode</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">EntryPointInfo</span><span class="o">&amp;</span><span class="w"> </span><span class="n">entry</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{</span></td>
+        <td class="src coveredLine show_coveredLine"><span class="k">const</span><span class="w"> </span><span class="n">EmbeddedCode</span><span class="o">&amp;</span><span class="w"> </span><span class="nf">KernelCache::SelectCode</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">EntryPointInfo</span><span class="o">&amp;</span><span class="w"> </span><span class="n">entry</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{</span></td>
       </tr>
       <tr>
         <td class="text-right src linenos"><a class="normal" id="L26" href="#L26">26</a></td>
@@ -522,7 +515,7 @@
         <hr class="block-separator"/>
         <footer class="text-center">
           Created using <a href="http://gcovr.com/en/8.9">GCOVR (Version 8.9)</a>
-          at 2026-12-04 16:54:17+00:00
+          at 2026-12-04 17:10:29+00:00
         </footer>
       </div>
     </div>
