@@ -2,7 +2,6 @@
 #pragma once
 
 #include <cstddef>
-#include <iterator>
 #include <memory>
 #include <string>
 #include <type_traits>
@@ -49,13 +48,13 @@ template <class T> Axes HostShape(size_t count) {
 
 template <class Values>
 Tensor FromHost(device::Device& device, const Values& values, std::string label = {}) {
-    using T = std::remove_const_t<std::remove_pointer_t<decltype(std::data(values))>>;
+    using T = ValueType<Values>;
     return FromHost(device, HostType<T>(), values, HostShape<T>(std::size(values)),
                     std::move(label));
 }
 
 template <class Values> Tensor FromHost(const Values& values, std::string label = {}) {
-    using T = std::remove_const_t<std::remove_pointer_t<decltype(std::data(values))>>;
+    using T = ValueType<Values>;
     return FromHost(HostType<T>(), values, HostShape<T>(std::size(values)), std::move(label));
 }
 

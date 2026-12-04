@@ -2,6 +2,7 @@
 target_sources(
     _chrono_compute
     PRIVATE
+        copy.cpp
         creation.cpp
         dtype.cpp
         tensor.cpp

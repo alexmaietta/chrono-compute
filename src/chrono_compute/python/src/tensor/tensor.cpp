@@ -24,6 +24,7 @@ void BindTensor(nb::module_& module) {
     BindTensorDType(module);
     BindTensorClass(module);
     BindTensorCreation(module);
+    BindTensorCopy(module);
 }
 
 void BindTensorClass(nb::module_& module) {

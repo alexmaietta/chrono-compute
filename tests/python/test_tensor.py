@@ -102,3 +102,40 @@ def test_borrow_views_python_memory_without_copying() -> None:
         tensor.borrow(gpu, tensor.DType.FLOAT32, memory, (5,))
     with pytest.raises(util.Error):
         tensor.borrow(gpu, tensor.DType.FLOAT32, memory, tensor.Layout((2, 2), (1, 1)))
+
+
+def test_strided_transfers_move_elements_not_gaps() -> None:
+    with device.ScopedDevice(create_cpu_device()):
+        grid = tensor.from_host(tensor.DType.INT32, struct.pack("6i", *range(1, 7)), (2, 3))
+        tensor.write(grid.slice(1, 2, -1, -2), struct.pack("4i", -1, -2, -3, -4)).wait()
+
+        assert tensor.read(grid.select(1, 1)) == struct.pack("2i", 2, 5)
+        assert tensor.read(grid) == struct.pack("6i", -2, 2, -1, -4, 5, -3)
+
+
+def test_reads_land_in_python_memory() -> None:
+    with device.ScopedDevice(create_cpu_device()):
+        grid = tensor.from_host(tensor.DType.UINT16, struct.pack("4H", 1, 2, 3, 4), (2, 2))
+        column = bytearray(4)
+
+        tensor.read_async(grid.select(1, 0), column).wait()
+
+        assert struct.unpack("2H", column) == (1, 3)
+
+
+def test_copy_fill_contiguous_and_clone() -> None:
+    gpu = create_cpu_device()
+    queue = gpu.get_queue()
+    grid = tensor.zeros(gpu, tensor.DType.FLOAT32, (2, 3))
+
+    tensor.fill(queue, grid.slice(1, 0, 3, 2), struct.pack("f", 2)).wait()
+    column = tensor.contiguous(grid.select(1, 0))
+    copy = tensor.clone(grid)
+    tensor.copy(grid.select(0, 0), grid.select(0, 1)).wait()
+
+    assert column.is_contiguous()
+    assert tensor.read(column) == struct.pack("2f", 2, 2)
+    assert tensor.read(copy) == struct.pack("6f", 2, 0, 2, 2, 0, 2)
+    assert tensor.read(grid.select(0, 0)) == struct.pack("3f", 2, 0, 2)
+    with pytest.raises(util.Error):
+        tensor.copy(grid, tensor.zeros(gpu, tensor.DType.FLOAT64, (2, 3)))

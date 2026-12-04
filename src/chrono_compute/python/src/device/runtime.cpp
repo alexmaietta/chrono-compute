@@ -17,17 +17,6 @@ using namespace nb::literals;
 
 namespace {
 
-struct KeepQueueAlive {
-    static void precall(PyObject**, size_t, nb::detail::cleanup_list*) {}
-
-    static void postcall(PyObject**, size_t, nb::handle result) {
-        const auto& operation = nb::cast<const device::Operation&>(result);
-        if (operation.queue) {
-            nb::keep_alive_obj(result, CastQueue(*operation.queue));
-        }
-    }
-};
-
 template <class Scope, class Target> class ContextScope {
   public:
     explicit ContextScope(Target target) : m_target(target) {}

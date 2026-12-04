@@ -2,7 +2,9 @@
 #pragma once
 
 #include <cstdint>
+#include <iterator>
 #include <type_traits>
+#include <utility>
 
 #include "chrono_compute/tensor/dtype.h"
 
@@ -31,5 +33,11 @@ template <class T, class = void> struct IsTensorElement : std::false_type {};
 
 template <class T>
 struct IsTensorElement<T, std::void_t<decltype(TensorElement<T>::type)>> : std::true_type {};
+
+template <class Values>
+using ValueType =
+    std::remove_cv_t<std::remove_pointer_t<decltype(std::data(std::declval<const Values&>()))>>;
+
+template <class Values> constexpr bool kTensorElements = IsTensorElement<ValueType<Values>>::value;
 
 } // namespace chrono_compute::tensor

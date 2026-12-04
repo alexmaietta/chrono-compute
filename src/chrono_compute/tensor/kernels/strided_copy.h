@@ -8,19 +8,21 @@ namespace chrono_compute::tensor::kernels {
 
 CHRONO_COMPUTE_CONSTANT uint kCopyAxes = 8;
 CHRONO_COMPUTE_CONSTANT uint kCopyThreads = 256;
+CHRONO_COMPUTE_CONSTANT uint kCopyRun = 8;
 
 struct StridedCopyParams {
     chrono_compute::device::Ptr<uint8_t> source;
     chrono_compute::device::Ptr<uint8_t> destination;
-    uint64_t sourceStrides[kCopyAxes];
-    uint64_t destinationStrides[kCopyAxes];
-    uint shape[kCopyAxes];
+    int64_t sourceStrides[kCopyAxes];
+    int64_t destinationStrides[kCopyAxes];
+    uint64_t shape[kCopyAxes];
+    uint64_t runs;
+    uint64_t rowRuns;
+    uint64_t threads;
     uint axes;
-    uint count;
-    uint elementBytes;
     uint padding;
 };
 
-CHRONO_COMPUTE_CHECK_SIZE(StridedCopyParams, 192);
+CHRONO_COMPUTE_CHECK_SIZE(StridedCopyParams, 240);
 
 } // namespace chrono_compute::tensor::kernels

@@ -2,6 +2,7 @@
 chrono_compute_library(
     tensor
     SOURCES
+        copy.cpp
         creation.cpp
         dtype.cpp
         geometry.cpp
@@ -9,6 +10,7 @@ chrono_compute_library(
         tensor.cpp
     PUBLIC_HEADERS
         axes.h
+        copy.h
         creation.h
         dtype.h
         element.h
