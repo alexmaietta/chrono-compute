@@ -12,6 +12,7 @@ find_package(
         util
         profiler
         device
+        tensor
 )
 add_library(install_kernels STATIC)
 chrono_compute_target_kernels(
@@ -29,6 +30,7 @@ target_link_libraries(
         chrono_compute::util
         chrono_compute::profiler
         chrono_compute::device
+        chrono_compute::tensor
         chrono_compute::fmt
         install_kernels
 )

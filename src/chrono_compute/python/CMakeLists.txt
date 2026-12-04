@@ -3,6 +3,7 @@ set(chrono_compute_python_modules
     util
     profiler
     device
+    tensor
 )
 
 if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR)

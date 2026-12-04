@@ -1,0 +1,35 @@
+// SPDX-License-Identifier: BSD-3-Clause
+#pragma once
+
+#include <cstdint>
+#include <type_traits>
+
+#include "chrono_compute/tensor/dtype.h"
+
+namespace chrono_compute::tensor {
+
+template <DType Type, uint32_t Lanes = 1> struct ElementLayout {
+    static constexpr DType type = Type;
+    static constexpr uint32_t lanes = Lanes;
+};
+
+template <class T> struct TensorElement;
+
+template <> struct TensorElement<bool> : ElementLayout<DType::Bool> {};
+template <> struct TensorElement<int8_t> : ElementLayout<DType::Int8> {};
+template <> struct TensorElement<uint8_t> : ElementLayout<DType::UInt8> {};
+template <> struct TensorElement<int16_t> : ElementLayout<DType::Int16> {};
+template <> struct TensorElement<uint16_t> : ElementLayout<DType::UInt16> {};
+template <> struct TensorElement<int32_t> : ElementLayout<DType::Int32> {};
+template <> struct TensorElement<uint32_t> : ElementLayout<DType::UInt32> {};
+template <> struct TensorElement<int64_t> : ElementLayout<DType::Int64> {};
+template <> struct TensorElement<uint64_t> : ElementLayout<DType::UInt64> {};
+template <> struct TensorElement<float> : ElementLayout<DType::Float32> {};
+template <> struct TensorElement<double> : ElementLayout<DType::Float64> {};
+
+template <class T, class = void> struct IsTensorElement : std::false_type {};
+
+template <class T>
+struct IsTensorElement<T, std::void_t<decltype(TensorElement<T>::type)>> : std::true_type {};
+
+} // namespace chrono_compute::tensor

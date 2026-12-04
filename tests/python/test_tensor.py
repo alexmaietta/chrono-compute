@@ -1,0 +1,104 @@
+# SPDX-License-Identifier: BSD-3-Clause
+import struct
+
+import pytest
+
+from chrono_compute import device, tensor, util
+
+FLOAT = 4
+
+
+def create_cpu_device() -> device.Device:
+    desc = device.DeviceDesc()
+    desc.backend = device.Backend.CPU
+    return device.Device.create(desc)
+
+
+def test_dtypes_keep_their_binary_ordinals() -> None:
+    assert [dtype.value for dtype in tensor.DType] == list(range(13))
+    assert tensor.DType.FLOAT32.value == 11
+
+
+def test_dtypes_answer_names_and_kinds() -> None:
+    assert tensor.dtype_name(tensor.DType.BFLOAT16) == "bfloat16"
+    assert tensor.dtype_short_name(tensor.DType.UINT16) == "u16"
+    assert tensor.find_dtype("f64") == tensor.DType.FLOAT64
+    assert tensor.find_dtype("float") is None
+    assert tensor.dtype_bytes(tensor.DType.INT64) == 8
+    assert tensor.is_float(tensor.DType.FLOAT16)
+    assert tensor.is_integer(tensor.DType.UINT8)
+    assert not tensor.is_signed(tensor.DType.UINT32)
+
+
+def test_zeros_have_packed_strides_on_their_device() -> None:
+    gpu = create_cpu_device()
+
+    values = tensor.zeros(gpu, tensor.DType.FLOAT32, [2, 3], "values")
+
+    assert values.shape == (2, 3)
+    assert values.strides == (3, 1)
+    assert (values.rank, values.elements, values.bytes) == (2, 6, 24)
+    assert values.is_contiguous()
+    assert values.address == values.storage.address
+    assert values.get_device() is gpu
+    assert values.storage.get_buffer().label == "values"
+    assert tensor.zeros_like(values.slice(1, 0, 3, 2)).shape == (2, 2)
+
+
+def test_views_flip_reshape_broadcast_and_reinterpret() -> None:
+    batch = tensor.zeros(create_cpu_device(), tensor.DType.UINT8, (2, 6, 3, 4, 4))
+
+    flipped = batch.slice(2, 2, -1, -1)
+    by_world = batch.reshape((2, 3, 2, 3, 4, 4))
+    words = batch.reinterpret(tensor.DType.UINT32)
+    pose = batch.select(0, 0).select(0, 0).select(0, 0).broadcast((5, 4, 4))
+
+    assert flipped.strides == (288, 48, -16, 4, 1)
+    assert flipped.address == batch.address + 32
+    assert by_world.strides == (288, 96, 48, 16, 4, 1)
+    assert words.shape == (2, 6, 3, 4, 1)
+    assert pose.strides == (0, 4, 1)
+    assert batch.permute([4, 0, 1, 2, 3]).strides == (1, 288, 48, 16, 4)
+    assert repr(batch) == "Tensor(uint8 [2, 6, 3, 4, 4] with strides [288, 48, 16, 4, 1])"
+
+
+def test_views_refuse_what_they_cannot_express() -> None:
+    values = tensor.zeros(create_cpu_device(), tensor.DType.FLOAT32, (4, 3))
+
+    with pytest.raises(util.Error):
+        values.slice(1, 0, 2).reshape((8,))
+    with pytest.raises(util.Error):
+        values.select(2, 0)
+    with pytest.raises(util.Error):
+        values.require_element(tensor.DType.FLOAT32, 4)
+    with pytest.raises(TypeError):
+        tensor.zeros(tensor.DType.FLOAT32, tuple(range(1, tensor.MAX_AXES + 2)))
+
+
+def test_from_host_uploads_on_the_current_device() -> None:
+    gpu = create_cpu_device()
+
+    with device.ScopedDevice(gpu):
+        values = tensor.from_host(tensor.DType.FLOAT32, struct.pack("3f", 1, 2, 3), (3,))
+
+    assert values.get_device() is gpu
+    assert device.read(values.storage) == struct.pack("3f", 1, 2, 3)
+    with pytest.raises(util.Error):
+        tensor.from_host(gpu, tensor.DType.FLOAT32, b"\0" * 8, (3,))
+
+
+def test_borrow_views_python_memory_without_copying() -> None:
+    gpu = create_cpu_device()
+    memory = bytearray(struct.pack("4f", 1, 2, 3, 4))
+
+    reversed_values = tensor.borrow(
+        gpu, tensor.DType.FLOAT32, memory, tensor.Layout((4,), (-1,), 3)
+    )
+    device.fill(reversed_values.slice(0, 0, 1).storage, 0).wait()
+
+    assert struct.unpack("4f", memory) == (1, 2, 3, 0)
+    assert reversed_values.storage.bytes == 4 * FLOAT
+    with pytest.raises(util.Error):
+        tensor.borrow(gpu, tensor.DType.FLOAT32, memory, (5,))
+    with pytest.raises(util.Error):
+        tensor.borrow(gpu, tensor.DType.FLOAT32, memory, tensor.Layout((2, 2), (1, 1)))

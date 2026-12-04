@@ -19,6 +19,7 @@ constexpr Submodule kSubmodules[] = {
     {"util", BindUtil},
     {"profiler", BindProfiler},
     {"device", BindDevice},
+    {"tensor", BindTensor},
 };
 
 void RequireMatchingLibraries() {

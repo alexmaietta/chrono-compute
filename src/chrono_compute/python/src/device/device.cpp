@@ -35,8 +35,7 @@ void BindDevice(nb::module_& module) {
     BindDeviceRuntime(module);
 }
 
-device::Ref<device::Buffer> BorrowPythonMemory(device::Device& device, const nb::object& memory,
-                                               std::string label) {
+PythonMemory HoldPythonMemory(const nb::object& memory) {
     auto view = std::make_unique<Py_buffer>();
     if (PyObject_GetBuffer(memory.ptr(), view.get(), PyBUF_WRITABLE) != 0) {
         throw nb::python_error();
@@ -49,7 +48,13 @@ device::Ref<device::Buffer> BorrowPythonMemory(device::Device& device, const nb:
         PyBuffer_Release(released);
         delete released;
     });
-    return device.Borrow(bytes, std::move(keep), std::move(label));
+    return {bytes, std::move(keep)};
+}
+
+device::Ref<device::Buffer> BorrowPythonMemory(device::Device& device, const nb::object& memory,
+                                               std::string label) {
+    PythonMemory held = HoldPythonMemory(memory);
+    return device.Borrow(held.bytes, std::move(held.keep), std::move(label));
 }
 
 namespace {

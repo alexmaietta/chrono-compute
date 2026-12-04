@@ -19,9 +19,15 @@ bool IsNull<T>(Ptr<T> pointer) {
 
 #include <cstdint>
 #include <type_traits>
-#include <utility>
 
 namespace chrono_compute::device {
+
+class Buffer;
+class BufferRange;
+
+template <class Range>
+constexpr bool kAddressedMemory =
+    std::is_same_v<Range, Buffer> || std::is_same_v<Range, BufferRange>;
 
 template <class T> struct Ptr {
     uint64_t address = 0;
@@ -30,7 +36,7 @@ template <class T> struct Ptr {
 
     constexpr explicit Ptr(uint64_t value) : address(value) {}
 
-    template <class Range, class = decltype(std::declval<const Range&>().Address())>
+    template <class Range, class = std::enable_if_t<kAddressedMemory<Range>>>
     Ptr(const Range& range) : address(range.Address()) {}
 };
 

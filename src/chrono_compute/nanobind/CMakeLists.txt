@@ -2,8 +2,10 @@
 chrono_compute_library(
     nanobind
     PUBLIC_HEADERS
+        axes.h
         casters.h
     PUBLIC_DEPENDS
         util
         device
+        tensor
 )

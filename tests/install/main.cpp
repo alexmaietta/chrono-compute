@@ -7,6 +7,7 @@
 #include "chrono_compute/device/runtime.h"
 #include "chrono_compute/profiler/frame.h"
 #include "chrono_compute/profiler/record.h"
+#include "chrono_compute/tensor/creation.h"
 #include "chrono_compute/util/environment.h"
 #include "chrono_compute/util/error.h"
 #include "chrono_compute/util/log.h"
@@ -40,12 +41,16 @@ int main() {
     const device::ScopedDevice cpu(device::Device::Create({device::Backend::Cpu}));
     const bool roundTrips = device::Read<uint32_t>(device::CreateBuffer(words)->All()) == words;
 
+    const tensor::Tensor batch = tensor::Zeros(tensor::DType::Float32, {2, 6, 4});
+    const bool tensors =
+        batch.Slice(2, 0, 3).Reshape({2, 3, 2, 3}).Strides() == tensor::Axes{24, 8, 4, 1};
+
     const bool kernels =
         install::kernels::Twice.ParamBytes() == sizeof(install::kernels::TwiceParams) &&
         install::kernels::twice.code.size() > 0;
 
     const bool right = !build.fullVersion.empty() && released == 1 && span.size() == 3 &&
-                       zones == 1 && roundTrips && kernels &&
+                       zones == 1 && roundTrips && tensors && kernels &&
                        util::FormatCount(2, "device") == "2 devices" &&
                        fmt::format("{} {}", "util", 2) == "util 2";
     fmt::print("chrono_compute {} {}\n", build.fullVersion, right ? "works" : "is WRONG");

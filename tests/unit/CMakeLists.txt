@@ -2,3 +2,4 @@
 add_subdirectory(util)
 add_subdirectory(profiler)
 add_subdirectory(device)
+add_subdirectory(tensor)

@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: BSD-3-Clause
 #pragma once
 
+#include <memory>
 #include <string>
 
 #include <nanobind/nanobind.h>
 
 #include "chrono_compute/device/device.h"
 #include "chrono_compute/device/execution/queue.h"
+#include "chrono_compute/util/span.h"
 
 namespace chrono_compute::python {
 
@@ -26,7 +28,14 @@ void BindDeviceQueue(nb::module_& module);
 
 void BindDeviceRuntime(nb::module_& module);
 
+struct PythonMemory {
+    util::Span<std::byte> bytes;
+    std::shared_ptr<void> keep;
+};
+
 nb::object CastQueue(device::CommandQueue& queue);
+
+PythonMemory HoldPythonMemory(const nb::object& memory);
 
 device::Ref<device::Buffer> BorrowPythonMemory(device::Device& device, const nb::object& memory,
                                                std::string label);
