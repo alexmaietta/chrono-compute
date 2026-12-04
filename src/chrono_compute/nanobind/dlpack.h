@@ -31,4 +31,29 @@ template <> struct type_caster<DLDevice> {
     }
 };
 
+template <> struct type_caster<DLDataType> {
+    NB_TYPE_CASTER(DLDataType, const_name("tuple[int, int, int]"))
+
+    bool from_python(handle source, uint8_t flags, cleanup_list* cleanup) noexcept {
+        if (!PyTuple_Check(source.ptr()) || PyTuple_Size(source.ptr()) != 3) {
+            return false;
+        }
+        make_caster<uint8_t> code;
+        make_caster<uint8_t> bits;
+        make_caster<uint16_t> lanes;
+        if (!code.from_python(PyTuple_GetItem(source.ptr(), 0), flags, cleanup) ||
+            !bits.from_python(PyTuple_GetItem(source.ptr(), 1), flags, cleanup) ||
+            !lanes.from_python(PyTuple_GetItem(source.ptr(), 2), flags, cleanup)) {
+            PyErr_Clear();
+            return false;
+        }
+        value = {code.value, bits.value, lanes.value};
+        return true;
+    }
+
+    static handle from_cpp(const DLDataType& type, rv_policy, cleanup_list*) noexcept {
+        return Py_BuildValue("(iii)", int(type.code), int(type.bits), int(type.lanes));
+    }
+};
+
 } // namespace nanobind::detail

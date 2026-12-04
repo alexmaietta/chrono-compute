@@ -37,23 +37,9 @@ BackendReach DescribeBackend(const device::Device& device) {
         fmt::format("DLPack has no mapping for the {} backend", device::BackendName(backend)));
 }
 
-DLDataType DescribeType(DType type) {
-    const auto bits = static_cast<uint8_t>(DTypeBytes(type) * 8);
-    if (type == DType::Bool) {
-        return {kDLBool, bits, 1};
-    }
-    if (type == DType::BFloat16) {
-        return {kDLBfloat, bits, 1};
-    }
-    if (IsFloat(type)) {
-        return {kDLFloat, bits, 1};
-    }
-    return {static_cast<uint8_t>(IsSigned(type) ? kDLInt : kDLUInt), bits, 1};
-}
-
 std::optional<DType> FindType(DLDataType type) {
     for (size_t index = 0; index < kDTypeCount; ++index) {
-        const DLDataType candidate = DescribeType(DType(index));
+        const DLDataType candidate = DLPackType(DType(index));
         if (candidate.code == type.code && candidate.bits == type.bits) {
             return DType(index);
         }
@@ -252,6 +238,20 @@ std::string_view DLDeviceTypeName(int32_t type) {
     }
 }
 
+DLDataType DLPackType(DType type) {
+    const auto bits = static_cast<uint8_t>(DTypeBytes(type) * 8);
+    if (type == DType::Bool) {
+        return {kDLBool, bits, 1};
+    }
+    if (type == DType::BFloat16) {
+        return {kDLBfloat, bits, 1};
+    }
+    if (IsFloat(type)) {
+        return {kDLFloat, bits, 1};
+    }
+    return {static_cast<uint8_t>(IsSigned(type) ? kDLInt : kDLUInt), bits, 1};
+}
+
 DLDevice DLPackDevice(const Tensor& tensor) {
     return DescribeBackend(tensor.GetDevice()).native;
 }
@@ -281,7 +281,7 @@ DLManagedTensorVersioned* ToDLPack(device::CommandQueue& queue, const Tensor& te
     managed.dl_tensor.data = empty ? nullptr : reinterpret_cast<void*>(uintptr_t(base));
     managed.dl_tensor.device = native;
     managed.dl_tensor.ndim = int32_t(tensor.Rank());
-    managed.dl_tensor.dtype = DescribeType(tensor.Type());
+    managed.dl_tensor.dtype = DLPackType(tensor.Type());
     managed.dl_tensor.shape = context->shape.data();
     managed.dl_tensor.strides = context->strides.data();
     managed.dl_tensor.byte_offset = empty ? 0 : tensor.Address() - base;

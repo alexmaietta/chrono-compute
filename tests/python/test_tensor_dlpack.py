@@ -1,15 +1,10 @@
 # SPDX-License-Identifier: BSD-3-Clause
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
-
 import numpy as np
 import pytest
 
 from chrono_compute import device, tensor, util
-
-if TYPE_CHECKING:
-    from typing_extensions import CapsuleType
 
 CPU = (1, 0)
 
@@ -20,30 +15,12 @@ def create_cpu_device() -> device.Device:
     return device.Device.create(desc)
 
 
-class Exported:
-    def __init__(self, exported: tensor.Tensor) -> None:
-        self.tensor = exported
-
-    def __dlpack__(
-        self,
-        *,
-        stream: int | None = None,
-        max_version: tuple[int, int] | None = None,
-        dl_device: tuple[int, int] | None = None,
-        copy: bool | None = None,
-    ) -> CapsuleType:
-        return tensor.to_dlpack(self.tensor, tensor.ExportDesc(stream, dl_device))
-
-    def __dlpack_device__(self) -> tuple[int, int]:
-        return tensor.dlpack_device(self.tensor)
-
-
 def test_numpy_shares_exported_views() -> None:
     with device.ScopedDevice(create_cpu_device()):
         grid = tensor.from_host(tensor.DType.INT32, np.arange(12, dtype=np.int32), (3, 4))
         view = grid.slice(0, 2, -1, -1).slice(1, 1, 4, 2)
 
-        shared = np.from_dlpack(Exported(view))
+        shared = np.from_dlpack(view)
         shared[0, 0] = -1
 
         assert tensor.dlpack_device(view) == CPU
@@ -109,3 +86,32 @@ def test_cpu_exports_refuse_streams() -> None:
         unordered = tensor.to_dlpack(values, tensor.ExportDesc(tensor.UNORDERED_STREAM, CPU))
 
         assert tensor.from_dlpack(unordered).address == values.address
+
+
+def test_producers_import_through_their_protocol() -> None:
+    with device.ScopedDevice(create_cpu_device()):
+        array = np.arange(3, dtype=np.uint8)
+
+        imported = tensor.from_dlpack(array)
+
+        assert imported.address == array.ctypes.data
+        with pytest.raises(TypeError, match="__dlpack__"):
+            tensor.from_dlpack(b"abc")
+
+
+def test_tensor_capsules_follow_the_requested_version_and_copy() -> None:
+    with device.ScopedDevice(create_cpu_device()):
+        values = tensor.from_host(np.arange(4, dtype=np.float32))
+
+        legacy = values.__dlpack__()
+        versioned = values.__dlpack__(max_version=(1, 3))
+        copied = tensor.from_dlpack(values.__dlpack__(max_version=(1, 3), copy=True))
+
+        assert '"dltensor"' in repr(legacy)
+        assert '"dltensor_versioned"' in repr(versioned)
+        assert tensor.from_dlpack(legacy).address == values.address
+        assert tensor.from_dlpack(versioned).address == values.address
+        assert copied.address != values.address
+        assert tensor.read(copied) == tensor.read(values)
+        assert values.__dlpack_device__() == CPU
+        assert tensor.dlpack_type(tensor.DType.FLOAT32) == (2, 32, 1)

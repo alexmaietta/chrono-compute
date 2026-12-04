@@ -36,6 +36,8 @@ struct ImportDesc {
 
 CHRONO_COMPUTE_TENSOR_API std::string_view DLDeviceTypeName(int32_t type);
 
+CHRONO_COMPUTE_TENSOR_API DLDataType DLPackType(DType type);
+
 CHRONO_COMPUTE_TENSOR_API DLDevice DLPackDevice(const Tensor& tensor);
 
 CHRONO_COMPUTE_TENSOR_API DLManagedTensorVersioned*

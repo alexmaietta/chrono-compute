@@ -24,6 +24,7 @@ void BindTensor(nb::module_& module) {
     BindTensorClass(module);
     BindTensorOperations(module);
     BindTensorDLPack(module);
+    BindTensorBuffers(module);
 }
 
 void BindTensorClass(nb::module_& module) {
@@ -43,7 +44,8 @@ void BindTensorClass(nb::module_& module) {
         .def_rw("strides", &Layout::strides)
         .def_rw("origin", &Layout::origin);
 
-    nb::class_<Tensor>(module, "Tensor")
+    nb::class_<Tensor> tensorClass(module, "Tensor");
+    tensorClass
         .def(nb::init<const device::BufferRange&, tensor::DType, tensor::Axes>(), "storage"_a,
              "dtype"_a, "shape"_a)
         .def(nb::init<const device::BufferRange&, tensor::DType, Layout>(), "storage"_a, "dtype"_a,
@@ -77,6 +79,8 @@ void BindTensorClass(nb::module_& module) {
             return fmt::format("Tensor({} {} with strides {})", tensor.Type(), tensor.Shape(),
                                tensor.Strides());
         });
+    BindTensorDLPackMethods(tensorClass);
+    BindTensorProtocols(module, tensorClass);
 }
 
 } // namespace chrono_compute::python

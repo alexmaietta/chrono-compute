@@ -81,6 +81,17 @@ tensor::Tensor BorrowOnCurrentDevice(tensor::DType type, const nb::object& memor
 
 } // namespace
 
+device::Operation FillPythonNumber(const Tensor& destination, const nb::handle& number) {
+    CommandQueue& queue = device::SelectQueue(destination.Storage());
+    if (PyBool_Check(number.ptr())) {
+        return FillElement(queue, destination, number.ptr() == Py_True);
+    }
+    if (PyLong_Check(number.ptr())) {
+        return FillInteger(queue, destination, nb::borrow<nb::int_>(number));
+    }
+    return FillElement(queue, destination, nb::cast<double>(number));
+}
+
 void BindTensorOperations(nb::module_& module) {
 
     module.def("zeros",

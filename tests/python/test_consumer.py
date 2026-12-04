@@ -4,7 +4,7 @@ import struct
 import chrono_compute_consumer
 import pytest
 
-from chrono_compute import device, util
+from chrono_compute import device, tensor, util
 
 ADD_PARAMS = struct.Struct("<QIf")
 
@@ -23,6 +23,17 @@ def test_other_modules_share_device_types() -> None:
 
     assert chrono_compute_consumer.buffer_device(buffer) is gpu
     assert bytes(buffer.host_view()) == b"seen"
+
+
+def test_other_modules_share_tensors() -> None:
+    grid = tensor.zeros(create_cpu_device(), tensor.DType.FLOAT32, (2, 3))
+
+    transposed = chrono_compute_consumer.transpose(grid)
+
+    assert isinstance(transposed, tensor.Tensor)
+    assert transposed.strides == (1, 3)
+    assert transposed.address == grid.address
+    assert chrono_compute_consumer.dlpack_device(transposed) == (1, 0)
 
 
 def test_entry_points_describe_their_kernels() -> None:
