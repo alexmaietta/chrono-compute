@@ -157,7 +157,7 @@ Tensor UploadOnCurrentDevice(const nb::handle& source) {
 
 Tensor UploadPythonBuffer(device::Device& device, const nb::handle& source) {
     const std::unique_ptr<HeldBuffer> held = HoldBuffer(source);
-    const Py_buffer& view = held->view;
+    Py_buffer& view = held->view;
     const DType type = FindFormatType(view);
     const tensor::Axes shape = FindBufferShape(view);
     if (PyBuffer_IsContiguous(&view, 'C') != 0) {
