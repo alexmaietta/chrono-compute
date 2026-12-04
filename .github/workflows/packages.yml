@@ -6,15 +6,9 @@ on:
 permissions:
   contents: read
 
-defaults:
-  run:
-    shell: bash
-
 jobs:
-  archives:
-    name: archives (${{ matrix.name }})
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+  platform:
+    name: ${{ matrix.name }}
     strategy:
       fail-fast: false
       matrix:
@@ -23,127 +17,49 @@ jobs:
             os: ubuntu-24.04
             container: quay.io/pypa/manylinux_2_34_x86_64
             python: /opt/python/cp312-cp312/bin/python
+            test-container: rockylinux/rockylinux:9
+            test-cc: /opt/rh/gcc-toolset-14/root/usr/bin/gcc
+            test-cxx: /opt/rh/gcc-toolset-14/root/usr/bin/g++
           - name: linux-aarch64
             os: ubuntu-24.04-arm
             container: quay.io/pypa/manylinux_2_34_aarch64
             python: /opt/python/cp312-cp312/bin/python
+            test-container: rockylinux/rockylinux:9
+            test-cc: /opt/rh/gcc-toolset-14/root/usr/bin/gcc
+            test-cxx: /opt/rh/gcc-toolset-14/root/usr/bin/g++
           - { name: windows-x86_64, os: windows-2025, msvc: x64 }
           - { name: windows-aarch64, os: windows-11-arm, msvc: arm64 }
           - { name: macos-aarch64, os: macos-26 }
-    container: ${{ matrix.container }}
-    env:
-      PYTHON: ${{ matrix.python || 'python' }}
-      MACOSX_DEPLOYMENT_TARGET: "26.0"
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    uses: ./.github/workflows/platform-packages.yml
+    with:
+      name: ${{ matrix.name }}
+      os: ${{ matrix.os }}
+      container: ${{ matrix.container || '' }}
+      python: ${{ matrix.python || 'python' }}
+      msvc: ${{ matrix.msvc || '' }}
+      test-container: ${{ matrix.test-container || '' }}
+      test-cc: ${{ matrix.test-cc || '' }}
+      test-cxx: ${{ matrix.test-cxx || '' }}
 
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
-        if: runner.os != 'Linux'
-        with:
-          python-version: "3.12"
-
-      - name: Install the build tools
-        run: |
-          case "$RUNNER_OS" in
-            Linux) command -v ninja >/dev/null || pipx install -q ninja ;;
-            macOS) brew install ninja && "$PYTHON" -m pip install -q delocate ;;
-            Windows) choco install ninja --no-progress -y ;;
-          esac
-          "$PYTHON" -m pip install -q build scikit-build-core
-
-      - uses: ./.github/actions/msvc
-        if: runner.os == 'Windows'
-        with:
-          arch: ${{ matrix.msvc }}
-
-      - name: Build the libs wheel and the archive from one build tree
-        run: |
-          "$PYTHON" -m build --wheel --no-isolation --outdir wheels-raw \
-            "-Cbuild-dir=$GITHUB_WORKSPACE/build-package" src/chrono_compute/python/chrono_compute_libs
-          cpack --config build-package/CPackConfig.cmake
-
-      - name: Repair the libs wheel
-        run: |
-          case "$RUNNER_OS" in
-            Linux) auditwheel repair --disable-isa-ext-check -w wheels wheels-raw/*.whl ;;
-            macOS) delocate-wheel -w wheels -v wheels-raw/*.whl ;;
-            Windows) mkdir -p wheels && cp wheels-raw/*.whl wheels/ ;;
-          esac
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: packages-${{ matrix.name }}
-          path: |
-            build-package/packages/*.zip
-            build-package/packages/*.tar.gz
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: libs-${{ matrix.name }}
-          path: wheels/*.whl
-
-  archive-test:
-    name: archive-test (${{ matrix.name }})
-    needs: archives
+  check:
+    needs: platform
     if: ${{ !cancelled() }}
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: linux-x86_64
-            os: ubuntu-24.04
-            container: rockylinux/rockylinux:9
-            cc: /opt/rh/gcc-toolset-14/root/usr/bin/gcc
-            cxx: /opt/rh/gcc-toolset-14/root/usr/bin/g++
-          - name: linux-aarch64
-            os: ubuntu-24.04-arm
-            container: rockylinux/rockylinux:9
-            cc: /opt/rh/gcc-toolset-14/root/usr/bin/gcc
-            cxx: /opt/rh/gcc-toolset-14/root/usr/bin/g++
-          - { name: windows-x86_64, os: windows-2025, msvc: x64 }
-          - { name: windows-aarch64, os: windows-11-arm, msvc: arm64 }
-          - { name: macos-aarch64, os: macos-26 }
-    container: ${{ matrix.container }}
-    env:
-      CC: ${{ matrix.cc }}
-      CXX: ${{ matrix.cxx }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Install the build tools
-        run: |
-          case "$RUNNER_OS" in
-            Linux) dnf install -y cmake make pkgconf-pkg-config gcc-toolset-14-gcc-c++ ;;
-            Windows) choco install ninja --no-progress -y ;;
-          esac
-
-      - uses: ./.github/actions/msvc
-        if: runner.os == 'Windows'
-        with:
-          arch: ${{ matrix.msvc }}
-
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: "{packages,libs}-${{ matrix.name }}"
+          pattern: "{libs,wheels}-*"
           merge-multiple: true
-          path: downloads
+          path: dist
 
-      - name: Build a consumer against the archive and against the libs wheel
-        env:
-          CMAKE_GENERATOR: ${{ runner.os == 'Windows' && 'Ninja' || 'Unix Makefiles' }}
+      - name: Check the metadata and sizes
         run: |
-          mkdir -p "$RUNNER_TEMP/unpacked"
-          for package in downloads/*; do
-            cmake -E chdir "$RUNNER_TEMP/unpacked" cmake -E tar xf "$GITHUB_WORKSPACE/$package" --touch
-          done
-
-          version=$(grep -oE '^[0-9]+\.[0-9]+\.[0-9]+' VERSION)
-          for prefix in "$RUNNER_TEMP"/unpacked/chrono-compute-* "$RUNNER_TEMP/unpacked/chrono_compute_libs"; do
-            build="build-$(basename "$prefix")"
-            cmake -S tests/install -B "$build" -DCMAKE_BUILD_TYPE=Release \
-              "-DCMAKE_PREFIX_PATH=$prefix" "-DCHRONO_COMPUTE_VERSION=$version"
-            cmake --build "$build"
-            PATH="$prefix/bin:$PATH" "$build/consumer"
-          done
+          pipx run twine check --strict dist/*
+          pipx run abi3audit --strict --report dist/chrono_compute-*-abi3-*.whl
+          ls -l dist
+          too_big=$(find dist -name '*.whl' -size +90M)
+          if [[ -n "$too_big" ]]; then
+            echo "::error::Wheels over 90 MB, close to PyPI's 100 MB limit: $too_big"
+            exit 1
+          fi

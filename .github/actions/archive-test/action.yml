@@ -1,0 +1,28 @@
+name: Archive consumer test
+description: Builds and runs a CMake consumer against each unpacked archive and libs wheel
+inputs:
+  packages:
+    description: Whitespace-separated paths or globs of the archives and libs wheels to test, relative to the workspace
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        PACKAGES: ${{ inputs.packages }}
+        CMAKE_GENERATOR: ${{ runner.os == 'Windows' && 'Ninja' || 'Unix Makefiles' }}
+      run: |
+        unpacked="$RUNNER_TEMP/unpacked"
+        mkdir -p "$unpacked"
+        for package in $PACKAGES; do
+          cmake -E chdir "$unpacked" cmake -E tar xf "$GITHUB_WORKSPACE/$package" --touch
+        done
+
+        version=$(grep -oE '^[0-9]+\.[0-9]+\.[0-9]+' VERSION)
+        for prefix in "$unpacked"/chrono-compute-* "$unpacked/chrono_compute_libs"; do
+          build="$RUNNER_TEMP/consumer-$(basename "$prefix")"
+          cmake -S tests/install -B "$build" -DCMAKE_BUILD_TYPE=Release \
+            "-DCMAKE_PREFIX_PATH=$prefix" "-DCHRONO_COMPUTE_VERSION=$version"
+          cmake --build "$build"
+          PATH="$prefix/bin:$PATH" "$build/consumer"
+        done

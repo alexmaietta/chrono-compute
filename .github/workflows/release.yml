@@ -15,12 +15,8 @@ jobs:
     needs: version
     uses: ./.github/workflows/packages.yml
 
-  wheels:
-    needs: packages
-    uses: ./.github/workflows/wheels.yml
-
   github:
-    needs: [version, packages, wheels]
+    needs: [version, packages]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
