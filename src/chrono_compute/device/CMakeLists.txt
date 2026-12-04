@@ -30,9 +30,9 @@ chrono_compute_library(
         execution/recording.cpp
         execution/recording.h
         execution/services.h
-        execution/staging.cpp
-        execution/staging.h
         execution/traffic.h
+        execution/transient_arena.cpp
+        execution/transient_arena.h
         memory/allocation.h
         memory/allocator.cpp
         memory/allocator.h

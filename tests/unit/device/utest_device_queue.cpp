@@ -152,6 +152,27 @@ TEST(Queue, ReusesStagingMemoryOnceReleased) {
     EXPECT_EQ(device->MemoryUsage().allocations, allocations);
 }
 
+TEST(Queue, ReusesStagingMemoryNoCommandUsed) {
+    const Ref<Device> device = Device::Create({Backend::Cpu});
+    CommandQueue& queue = device->GetQueue();
+    queue.Upload(std::vector<std::byte>(kStagedBytes));
+    const uint64_t allocations = device->MemoryUsage().allocations;
+
+    queue.Upload(std::vector<std::byte>(kStagedBytes));
+    EXPECT_EQ(device->MemoryUsage().allocations, allocations);
+}
+
+TEST(Queue, KeepsUploadsUntilTheirCopyRuns) {
+    const Ref<Device> device = Device::Create({Backend::Cpu});
+    CommandQueue& queue = device->GetQueue();
+    const Ref<Buffer> destination = device->CreateBuffer({kStagedBytes});
+    const std::vector<std::byte> first(kStagedBytes, std::byte{1});
+    queue.Copy(destination->All(), queue.Upload(first));
+
+    queue.Upload(std::vector<std::byte>(kStagedBytes, std::byte{2}));
+    EXPECT_EQ(queue.ReadAsync(destination->All()).Values<std::byte>(), first);
+}
+
 TEST(Queue, FreesOversizedStagingOnceReleased) {
     const Ref<Device> device = Device::Create({Backend::Cpu});
     device->GetQueue().Upload(std::vector<std::byte>(kOversizedBytes));
