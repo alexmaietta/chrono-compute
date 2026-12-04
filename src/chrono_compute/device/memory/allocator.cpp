@@ -8,6 +8,15 @@
 #include "chrono_compute/device/device.h"
 
 namespace chrono_compute::device {
+namespace {
+
+constexpr uint64_t kWordBytes = 4;
+
+uint64_t RoundUpToWords(uint64_t bytes) {
+    return (bytes + kWordBytes - 1) / kWordBytes * kWordBytes;
+}
+
+} // namespace
 
 Allocator::Allocator(backends::BackendDevice& backend) : m_backend(backend) {}
 
@@ -18,7 +27,7 @@ std::shared_ptr<const Allocation> Allocator::Allocate(uint64_t bytes, MemoryType
     while (allocated > peak && !m_ledger->peakBytes.compare_exchange_weak(peak, allocated)) {
     }
 
-    return Track(m_backend.Allocate(bytes, memory), bytes);
+    return Track(m_backend.Allocate(RoundUpToWords(bytes), memory), bytes);
 }
 
 Ref<Buffer> Allocator::Borrow(Device& device, util::Span<std::byte> memory,

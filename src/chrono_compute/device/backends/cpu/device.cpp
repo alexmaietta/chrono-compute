@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 #include <cstddef>
 #include <cstdint>
-#include <cstring>
 #include <new>
 #include <utility>
 
@@ -32,10 +31,8 @@ std::byte* RequireMemory(void* memory, uint64_t size) {
     return static_cast<std::byte*>(memory);
 }
 
-std::byte* AllocateZeroedHeap(uint64_t size) {
-    std::byte* memory = RequireMemory(::operator new(size_t(size), kAlignment, std::nothrow), size);
-    std::memset(memory, 0, size_t(size));
-    return memory;
+std::byte* AllocateHeap(uint64_t size) {
+    return RequireMemory(::operator new(size_t(size), kAlignment, std::nothrow), size);
 }
 
 std::byte* MapZeroedPages(uint64_t size) {
@@ -73,7 +70,7 @@ class HostAllocation : public Allocation {
 class HeapAllocation final : public HostAllocation {
   public:
     HeapAllocation(uint64_t size, MemoryType type)
-        : HostAllocation(AllocateZeroedHeap(size), size, type) {}
+        : HostAllocation(AllocateHeap(size), size, type) {}
 
     ~HeapAllocation() override {
         ::operator delete(Memory(), kAlignment);
@@ -83,7 +80,9 @@ class HeapAllocation final : public HostAllocation {
 class MappedAllocation final : public HostAllocation {
   public:
     MappedAllocation(uint64_t size, MemoryType type)
-        : HostAllocation(MapZeroedPages(size), size, type) {}
+        : HostAllocation(MapZeroedPages(size), size, type) {
+        zeroed = true;
+    }
 
     ~MappedAllocation() override {
 #ifdef _WIN32

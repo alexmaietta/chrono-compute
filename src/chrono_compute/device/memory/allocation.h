@@ -14,6 +14,7 @@ struct Allocation : Resource {
     uint64_t address = 0;
     uint64_t bytes = 0;
     util::Span<std::byte> host;
+    bool zeroed = false;
 };
 
 struct Location {

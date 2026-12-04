@@ -9,6 +9,7 @@
 
 #include "chrono_compute/device/backends/registry.h"
 #include "chrono_compute/device/execution/kernel_cache.h"
+#include "chrono_compute/device/execution/resource_initializer.h"
 #include "chrono_compute/device/execution/services.h"
 #include "chrono_compute/device/execution/traffic.h"
 #include "chrono_compute/device/memory/allocator.h"
@@ -61,7 +62,8 @@ struct Device::State {
           determinism(desc.determinism),
           backend(backends::FindBackend(adapter.backend).createDevice(adapter)),
           allocator(*backend),
-          kernels(*backend, backends::FindBackend(adapter.backend), desc.determinism) {}
+          kernels(*backend, backends::FindBackend(adapter.backend), desc.determinism),
+          initializer(backend->CreateQueue(), features, traffic) {}
 
     AdapterInfo adapter;
     Features features;
@@ -70,7 +72,8 @@ struct Device::State {
     Allocator allocator;
     KernelCache kernels;
     TrafficCounters traffic;
-    DeviceServices services{allocator, kernels, traffic};
+    ResourceInitializer initializer;
+    DeviceServices services{allocator, kernels, traffic, initializer};
     std::mutex mutex;
     std::map<QueueKind, std::vector<std::unique_ptr<CommandQueue>>> queues;
 };
@@ -137,8 +140,11 @@ Ref<Buffer> Device::CreateBuffer(const BufferDesc& desc) {
             fmt::format("buffer \"{}\" needs {} bytes, more than the {} a buffer holds on {}",
                         desc.label, desc.bytes, limit, m_state->adapter.name));
     }
-    return MakeRef<Buffer>(Ref<Device>(this), desc,
-                           m_state->allocator.Allocate(desc.bytes, desc.memory), 0);
+
+    std::shared_ptr<const Allocation> allocation =
+        m_state->allocator.Allocate(desc.bytes, desc.memory);
+    m_state->initializer.Zero(allocation);
+    return MakeRef<Buffer>(Ref<Device>(this), desc, std::move(allocation), 0);
 }
 
 Ref<Buffer> Device::CreateBuffer(util::Span<const std::byte> contents, std::string label) {

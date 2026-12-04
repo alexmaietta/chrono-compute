@@ -3,8 +3,6 @@
 
 #include <algorithm>
 #include <cstring>
-#include <deque>
-#include <functional>
 #include <mutex>
 #include <utility>
 #include <vector>
@@ -16,6 +14,7 @@
 #include "chrono_compute/device/execution/commands.h"
 #include "chrono_compute/device/execution/hazards.h"
 #include "chrono_compute/device/execution/kernel_cache.h"
+#include "chrono_compute/device/execution/queue_sink.h"
 #include "chrono_compute/device/execution/recording.h"
 #include "chrono_compute/device/execution/services.h"
 #include "chrono_compute/device/execution/traffic.h"
@@ -59,78 +58,34 @@ PointerUses FindPointerUses(const EntryPointInfo& entry, util::Span<const std::b
     return uses;
 }
 
-class QueueSink {
-  public:
-    explicit QueueSink(std::unique_ptr<backends::BackendQueue> backend);
-
-    uint64_t Submit(RecordedWork work);
-    void Retire(uint64_t completed);
-
-    uint64_t Submitted() const;
-    uint64_t Completed() const;
-    backends::BackendTimeline& Timeline() const;
-
-  private:
-    struct SubmittedWork {
-        uint64_t value = 0;
-        Retained retained;
-        HostCompletions completions;
-    };
-
-    std::deque<SubmittedWork> m_unfinished;
-    std::unique_ptr<backends::BackendQueue> m_backend;
-    backends::BackendTimeline& m_timeline;
-    uint64_t m_submitted = 0;
-};
-
-QueueSink::QueueSink(std::unique_ptr<backends::BackendQueue> backend)
-    : m_backend(std::move(backend)), m_timeline(m_backend->Timeline()) {}
-
-uint64_t QueueSink::Submit(RecordedWork work) {
-    m_submitted = m_backend->Submit(std::move(work.commands), std::move(work.waits));
-    m_unfinished.push_back({m_submitted, std::move(work.retained), std::move(work.completions)});
-    Retire(Completed());
-    return m_submitted;
-}
-
-void QueueSink::Retire(uint64_t completed) {
-    while (!m_unfinished.empty() && m_unfinished.front().value <= completed) {
-        for (const std::function<void()>& completion : m_unfinished.front().completions) {
-            completion();
-        }
-        m_unfinished.pop_front();
-    }
-}
-
-uint64_t QueueSink::Submitted() const {
-    return m_submitted;
-}
-
-uint64_t QueueSink::Completed() const {
-    return m_timeline.Completed();
-}
-
-backends::BackendTimeline& QueueSink::Timeline() const {
-    return m_timeline;
-}
-
 } // namespace
 
 struct CommandQueue::State {
     State(Device& device, std::unique_ptr<backends::BackendQueue> backend,
           const DeviceServices& services)
-        : traffic(services.traffic), arena(device, services.allocator), open(services.traffic),
-          sink(std::move(backend)) {}
+        : traffic(services.traffic), initializer(services.initializer),
+          arena(device, services.allocator), open(services.traffic), sink(std::move(backend)) {}
 
     uint64_t Pending() const {
         return open.Empty() ? sink.Submitted() : sink.Submitted() + 1;
     }
 
     uint64_t Submit() {
-        return open.Empty() ? sink.Submitted() : sink.Submit(open.Finish());
+        if (open.Empty()) {
+            return sink.Submitted();
+        }
+
+        initializer.Precede(open);
+        return sink.Submit(open.Finish());
+    }
+
+    void Retire(uint64_t completed) {
+        sink.Retire(completed);
+        initializer.Retire();
     }
 
     TrafficCounters& traffic;
+    ResourceInitializer& initializer;
     TransientArena arena;
     Recording open;
     QueueSink sink;
@@ -327,7 +282,7 @@ void CommandQueue::Wait(uint64_t value) {
 
     m_state->sink.Timeline().Wait(value);
     const std::lock_guard<std::mutex> lock(m_state->mutex);
-    m_state->sink.Retire(m_state->sink.Completed());
+    m_state->Retire(m_state->sink.Completed());
 }
 
 void CommandQueue::WaitIdle() {
@@ -342,7 +297,7 @@ uint64_t CommandQueue::Submitted() const {
 uint64_t CommandQueue::Completed() {
     const std::lock_guard<std::mutex> lock(m_state->mutex);
     const uint64_t completed = m_state->sink.Completed();
-    m_state->sink.Retire(completed);
+    m_state->Retire(completed);
     return completed;
 }
 

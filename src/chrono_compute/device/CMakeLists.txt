@@ -27,8 +27,12 @@ chrono_compute_library(
         execution/launch.cpp
         execution/operation.cpp
         execution/queue.cpp
+        execution/queue_sink.cpp
+        execution/queue_sink.h
         execution/recording.cpp
         execution/recording.h
+        execution/resource_initializer.cpp
+        execution/resource_initializer.h
         execution/services.h
         execution/traffic.h
         execution/transient_arena.cpp

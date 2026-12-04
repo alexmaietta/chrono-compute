@@ -12,6 +12,15 @@
 namespace chrono_compute::device {
 namespace {
 
+constexpr uint32_t kDirt = 0xDEADBEEF;
+
+Ref<Device> CreateDeviceWithout(const Features& withheld) {
+    DeviceDesc desc;
+    desc.backend = Backend::Cpu;
+    desc.withheld = withheld;
+    return Device::Create(desc);
+}
+
 TEST(Buffer, MayBeEmpty) {
     const Ref<Device> device = Device::Create({Backend::Cpu});
     const Ref<Buffer> empty = device->CreateBuffer({0, MemoryType::Device, "empty"});
@@ -32,6 +41,40 @@ TEST(Buffer, StartsZeroedAtEverySize) {
             device->GetQueue().ReadAsync(buffer->All()).Values<std::byte>();
         EXPECT_EQ(read, std::vector<std::byte>(bytes)) << bytes << " bytes";
     }
+}
+
+TEST(Buffer, StartsZeroedOnRecycledMemory) {
+    constexpr uint64_t kBytes = 12;
+    for (const Features& withheld : {Features{}, Features{Feature::HostMemoryAccess}}) {
+        const Ref<Device> device = CreateDeviceWithout(withheld);
+        CommandQueue& queue = device->GetQueue();
+        for (const MemoryType memory : {MemoryType::Device, MemoryType::Upload}) {
+            queue.Fill(device->CreateBuffer({kBytes, memory})->All(), kDirt);
+            queue.WaitIdle();
+
+            const Ref<Buffer> recycled = device->CreateBuffer({kBytes, memory});
+            EXPECT_EQ(queue.ReadAsync(recycled->All()).Values<std::byte>(),
+                      std::vector<std::byte>(kBytes))
+                << "memory type " << int(memory) << ", withholding host memory access "
+                << withheld.Has(Feature::HostMemoryAccess);
+        }
+    }
+}
+
+TEST(Buffer, FreesBuffersDroppedBeforeTheirClear) {
+    const Ref<Device> device = CreateDeviceWithout({Feature::HostMemoryAccess});
+    device->CreateBuffer({1000});
+
+    EXPECT_EQ(device->MemoryUsage().allocatedBytes, 0u);
+}
+
+TEST(Buffer, FreesClearedBuffersOnceTheirQueueFinishes) {
+    const Ref<Device> device = CreateDeviceWithout({Feature::HostMemoryAccess});
+    CommandQueue& queue = device->GetQueue();
+    queue.Fill(device->CreateBuffer({1000})->All(), kDirt);
+
+    queue.WaitIdle();
+    EXPECT_EQ(device->MemoryUsage().allocatedBytes, 0u);
 }
 
 TEST(Buffer, ShowsOnlyHostVisibleMemoryToTheHost) {
