@@ -33,6 +33,10 @@ TEST(Features, SubtractWithheldFeatures) {
 TEST(Adapter, NamesBackendsAndFeatures) {
     EXPECT_EQ(BackendName(Backend::Cpu), "cpu");
     EXPECT_EQ(FeatureName(Feature::HostMemoryAccess), "HostMemoryAccess");
+    EXPECT_EQ(FeatureName(Feature::DeterministicDoubles), "DeterministicDoubles");
+    for (size_t feature = 0; feature < kFeatureCount; ++feature) {
+        EXPECT_NE(FeatureName(Feature(feature)), "unknown") << feature;
+    }
 }
 
 TEST(Adapter, CpuBackendOffersOneHostAdapter) {
@@ -45,7 +49,9 @@ TEST(Adapter, CpuBackendOffersOneHostAdapter) {
     EXPECT_EQ(cpu.type, AdapterType::Cpu);
     EXPECT_GT(cpu.memoryBytes, 0u);
     EXPECT_EQ(cpu.limits.maxBufferBytes, cpu.memoryBytes);
-    EXPECT_TRUE(cpu.features.Has(Feature::HostMemoryAccess));
+    EXPECT_TRUE(
+        cpu.features.HasAll({Feature::HostMemoryAccess, Feature::Float64, Feature::Int64Atomics,
+                             Feature::FloatAtomics, Feature::DeterministicDoubles}));
 }
 
 TEST(Adapter, EnumeratingEveryBackendIncludesTheCpu) {

@@ -18,7 +18,11 @@ void BindDeviceAdapter(nb::module_& module) {
     nb::enum_<device::Backend>(module, "Backend").value("CPU", device::Backend::Cpu);
 
     nb::enum_<device::Feature>(module, "Feature")
-        .value("HOST_MEMORY_ACCESS", device::Feature::HostMemoryAccess);
+        .value("HOST_MEMORY_ACCESS", device::Feature::HostMemoryAccess)
+        .value("FLOAT64", device::Feature::Float64)
+        .value("INT64_ATOMICS", device::Feature::Int64Atomics)
+        .value("FLOAT_ATOMICS", device::Feature::FloatAtomics)
+        .value("DETERMINISTIC_DOUBLES", device::Feature::DeterministicDoubles);
 
     nb::class_<device::Features>(module, "Features")
         .def(nb::init<>())

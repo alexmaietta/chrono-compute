@@ -15,6 +15,14 @@ std::string_view FeatureName(Feature feature) {
     switch (feature) {
         case Feature::HostMemoryAccess:
             return "HostMemoryAccess";
+        case Feature::Float64:
+            return "Float64";
+        case Feature::Int64Atomics:
+            return "Int64Atomics";
+        case Feature::FloatAtomics:
+            return "FloatAtomics";
+        case Feature::DeterministicDoubles:
+            return "DeterministicDoubles";
     }
     return "unknown";
 }

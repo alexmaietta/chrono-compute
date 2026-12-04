@@ -14,9 +14,15 @@ namespace chrono_compute::device {
 
 enum class Backend : uint32_t { Cpu };
 
-enum class Feature : uint32_t { HostMemoryAccess };
+enum class Feature : uint32_t {
+    HostMemoryAccess,
+    Float64,
+    Int64Atomics,
+    FloatAtomics,
+    DeterministicDoubles,
+};
 
-inline constexpr size_t kFeatureCount = 1;
+inline constexpr size_t kFeatureCount = size_t(Feature::DeterministicDoubles) + 1;
 
 class Features {
   public:

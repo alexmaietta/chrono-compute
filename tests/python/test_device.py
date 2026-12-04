@@ -38,6 +38,13 @@ def test_features_combine_like_sets() -> None:
     assert device.feature_name(device.Feature.HOST_MEMORY_ACCESS) == "HostMemoryAccess"
 
 
+def test_cpu_runs_every_kernel_feature() -> None:
+    gpu = create_cpu_device()
+
+    assert all(gpu.has(feature) for feature in device.Feature)
+    assert device.feature_name(device.Feature.DETERMINISTIC_DOUBLES) == "DeterministicDoubles"
+
+
 def test_cpu_adapter_is_listed() -> None:
     (adapter,) = device.enumerate_adapters(device.Backend.CPU)
 
