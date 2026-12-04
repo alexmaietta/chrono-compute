@@ -28,7 +28,9 @@ class FiberContext {
     size_t m_mappedBytes = 0;
     const void* m_stackBottom = nullptr;
     size_t m_stackBytes = 0;
+#if defined(_WIN32)
     bool m_convertedThread = false;
+#endif
     void* m_sanitizerFiber = nullptr;
 };
 

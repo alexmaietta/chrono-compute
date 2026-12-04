@@ -177,13 +177,13 @@ FiberContext::FiberContext() : m_sanitizerFiber(CurrentSanitizerFiber()) {
 FiberContext::FiberContext(Entry entry)
     : m_entry(entry), m_stackBytes(kStackBytes), m_sanitizerFiber(CreateSanitizerFiber()) {
 #if defined(_WIN32)
-    m_handle = CreateFiberEx(kStackBytes, kStackBytes, 0, StartWindowsFiber, nullptr);
+    m_handle = CreateFiberEx(m_stackBytes, m_stackBytes, 0, StartWindowsFiber, nullptr);
     if (!m_handle) {
         throw util::OutOfMemoryError("creating a CPU lane fiber failed");
     }
 #else
     const size_t guard = size_t(sysconf(_SC_PAGESIZE));
-    m_mappedBytes = kStackBytes + guard;
+    m_mappedBytes = m_stackBytes + guard;
     m_mapping =
         mmap(nullptr, m_mappedBytes, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     if (m_mapping == MAP_FAILED) {
