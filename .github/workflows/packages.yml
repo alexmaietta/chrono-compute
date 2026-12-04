@@ -2,6 +2,11 @@ name: Packages
 
 on:
   workflow_call:
+    inputs:
+      macos-required:
+        description: Fail the run when a macOS job fails, which pushes relax because macOS runners are often unavailable.
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -40,6 +45,7 @@ jobs:
       test-container: ${{ matrix.test-container || '' }}
       test-cc: ${{ matrix.test-cc || '' }}
       test-cxx: ${{ matrix.test-cxx || '' }}
+      allow-failure: ${{ startsWith(matrix.os, 'macos') && !inputs.macos-required }}
 
   check:
     needs: platform

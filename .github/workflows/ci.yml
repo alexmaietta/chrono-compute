@@ -37,9 +37,13 @@ jobs:
 
   build:
     uses: ./.github/workflows/build.yml
+    with:
+      macos-required: false
 
   coverage:
     uses: ./.github/workflows/coverage.yml
 
   packages:
     uses: ./.github/workflows/packages.yml
+    with:
+      macos-required: false

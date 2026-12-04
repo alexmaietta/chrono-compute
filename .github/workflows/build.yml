@@ -2,6 +2,11 @@ name: Build
 
 on:
   workflow_call:
+    inputs:
+      macos-required:
+        description: Fail the run when a macOS job fails, which pushes relax because macOS runners are often unavailable.
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -15,6 +20,7 @@ jobs:
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
+    continue-on-error: ${{ startsWith(matrix.os, 'macos') && !inputs.macos-required }}
     strategy:
       fail-fast: false
       matrix:
