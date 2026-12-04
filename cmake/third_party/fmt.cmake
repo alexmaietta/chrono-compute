@@ -19,6 +19,7 @@ target_include_directories(
         "$<INSTALL_INTERFACE:${CHRONO_COMPUTE_FMT_INCLUDEDIR}>"
 )
 target_compile_definitions(chrono_compute_fmt INTERFACE FMT_HEADER_ONLY)
+target_compile_options(chrono_compute_fmt INTERFACE "$<$<CXX_COMPILER_ID:MSVC>:/utf-8>")
 set_target_properties(
     chrono_compute_fmt
     PROPERTIES
