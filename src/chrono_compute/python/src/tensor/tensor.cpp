@@ -73,7 +73,7 @@ void BindTensorClass(nb::module_& module) {
         .def("broadcast", &Tensor::Broadcast, "shape"_a)
         .def("reinterpret", &Tensor::Reinterpret, "dtype"_a)
         .def("require_element",
-             nb::overload_cast<tensor::DType, uint32_t>(&Tensor::RequireElement, nb::const_),
+             static_cast<void (Tensor::*)(tensor::DType, uint32_t) const>(&Tensor::RequireElement),
              "dtype"_a, "lanes"_a)
         .def("__repr__", [](const Tensor& tensor) {
             return fmt::format("Tensor({} {} with strides {})", tensor.Type(), tensor.Shape(),
