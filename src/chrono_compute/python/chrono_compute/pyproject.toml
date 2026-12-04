@@ -6,6 +6,7 @@ build-backend = "scikit_build_core.build"
 name = "chrono-compute"
 dynamic = ["version"]
 description = "Python bindings for Chrono Compute, a cross-platform, vendor-agnostic GPU compute and render hardware interface for simulation and rendering"
+readme = "README.md"
 license = "BSD-3-Clause"
 requires-python = ">=3.10"
 dependencies = ["chrono-compute-libs==0.1.0"]
@@ -49,7 +50,8 @@ repair-wheel-command = "auditwheel repair --exclude 'libchrono_compute_*' -w {de
 [tool.cibuildwheel.macos]
 archs = ["arm64"]
 environment = { MACOSX_DEPLOYMENT_TARGET = "26.0" }
-repair-wheel-command = "delocate-wheel --exclude libchrono_compute_ --require-archs {delocate_archs} -w {dest_dir} -v {wheel}"
+repair-wheel-command = "delocate-wheel --exclude libchrono_compute_ --ignore-missing-dependencies --require-archs {delocate_archs} -w {dest_dir} -v {wheel}"
 
 [tool.cibuildwheel.windows]
 archs = ["native"]
+repair-wheel-command = "delvewheel repair --exclude chrono_compute_*.dll -w {dest_dir} {wheel}"
