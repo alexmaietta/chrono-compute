@@ -1,21 +1,27 @@
 // SPDX-License-Identifier: BSD-3-Clause
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include <gtest/gtest.h>
 
 #include "compile.h"
+#include "unit/device/kernel_compiler/catch_error.h"
 
 namespace chrono_compute::device::kernel_compiler {
 namespace {
 
-CompiledModule CompileFixture(std::vector<KernelTarget> targets) {
+Request DescribeRequest(std::string_view fixture, std::vector<KernelTarget> targets) {
     Request request;
-    request.source = CHRONO_COMPUTE_TEST_FIXTURES "/reflected.slang";
+    request.source = std::string(CHRONO_COMPUTE_TEST_FIXTURES "/") + std::string(fixture);
     request.targets = std::move(targets);
     request.levels = {Determinism::None};
     request.includeDirectories = {CHRONO_COMPUTE_TEST_INCLUDE};
-    return CompileModule(request);
+    return request;
+}
+
+CompiledModule CompileFixture(std::vector<KernelTarget> targets) {
+    return CompileModule(DescribeRequest("reflected.slang", std::move(targets)));
 }
 
 std::vector<std::string> ListNames(const CompiledCode& code) {
@@ -56,6 +62,16 @@ TEST(KernelCompilerCompile, HipCompilesCudaSourceWithItsOwnPreludeAndDefine) {
     EXPECT_EQ(hip.bytes.find("slang-cuda-prelude"), std::string::npos);
     EXPECT_EQ(ListNames(cuda), (std::vector<std::string>{"Reflected"}));
     EXPECT_EQ(ListNames(hip), (std::vector<std::string>{"Reflected", "OnlyOnHip"}));
+}
+
+TEST(KernelCompilerCompile, DeterministicLevelsRejectFloatAtomicSums) {
+    Request request = DescribeRequest("float_sum.slang", {KernelTarget::Cpu});
+    CompileModule(request);
+    request.levels = {Determinism::CrossBackend};
+
+    const std::string message = test::CatchError([&] { CompileModule(request); });
+
+    EXPECT_NE(message.find("float AtomicAdd sums in arrival order"), std::string::npos) << message;
 }
 
 } // namespace

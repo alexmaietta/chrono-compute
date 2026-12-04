@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
+#include "chrono_compute/device/kernels/group.slang"
 #include "unit/device/kernels/group.h"
 
 namespace test::kernels {

@@ -44,11 +44,14 @@ chrono_compute_library(
         execution/launch.h
         execution/operation.h
         execution/queue.h
-        kernels/group.h
+        kernels/atomic.slang
+        kernels/group.slang
+        kernels/host_atomics.h
         kernels/host_prelude.h
         kernels/host_runtime.h
         kernels/ptr.h
         kernels/shared.h
+        kernels/wave.slang
         memory/buffer.h
         programs/entry_point.h
         ref.h

@@ -28,6 +28,7 @@ struct TargetProfile {
     std::string_view enumerator;
     SlangCompileTarget format;
     const char* profile;
+    util::Span<const char* const> capabilities;
     std::string_view prelude;
     util::Span<const char* const> defines;
     util::Span<const SlangOption> options;

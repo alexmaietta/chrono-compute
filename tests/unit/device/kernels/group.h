@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 #pragma once
 
-#include "chrono_compute/device/kernels/group.h"
+#include "chrono_compute/device/kernels/ptr.h"
 
 namespace test::kernels {
 

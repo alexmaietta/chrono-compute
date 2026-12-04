@@ -72,9 +72,15 @@ slang::CompilerOptionEntry IntOption(SlangOption option) {
     return entry;
 }
 
-std::vector<slang::CompilerOptionEntry>
-ListOptions(const Request& request, const TargetProfile& profile, Determinism level) {
+std::vector<slang::CompilerOptionEntry> ListOptions(slang::IGlobalSession& global,
+                                                    const Request& request,
+                                                    const TargetProfile& profile,
+                                                    Determinism level) {
     std::vector<slang::CompilerOptionEntry> options;
+    for (const char* capability : profile.capabilities) {
+        options.push_back(IntOption(
+            {slang::CompilerOptionName::Capability, int(global.findCapability(capability))}));
+    }
     for (const SlangOption& option : profile.options) {
         options.push_back(IntOption(option));
     }
@@ -116,7 +122,7 @@ ComPtr<slang::ISession> CreateSession(slang::IGlobalSession& global, const Reque
 
     const std::string determinism = std::to_string(uint32_t(level));
     const std::vector<slang::PreprocessorMacroDesc> macros = ListMacros(profile, determinism);
-    std::vector<slang::CompilerOptionEntry> options = ListOptions(request, profile, level);
+    std::vector<slang::CompilerOptionEntry> options = ListOptions(global, request, profile, level);
 
     slang::TargetDesc target;
     target.format = profile.format;

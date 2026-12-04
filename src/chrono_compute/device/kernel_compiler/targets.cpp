@@ -15,6 +15,11 @@ constexpr const char* kMetalDefines[] = {"CHRONO_COMPUTE_TARGET_METAL"};
 constexpr const char* kWgslDefines[] = {"CHRONO_COMPUTE_TARGET_WGSL"};
 constexpr const char* kCpuDefines[] = {"CHRONO_COMPUTE_TARGET_CPU"};
 
+constexpr const char* kSpirvCapabilities[] = {"spvGroupNonUniform", "spvGroupNonUniformBallot",
+                                              "spvGroupNonUniformShuffle",
+                                              "spvGroupNonUniformArithmetic"};
+constexpr util::Span<const char* const> kNoCapabilities;
+
 constexpr SlangOption kSpirvOptions[] = {
     {Option::GLSLForceScalarLayout, 1},
     {Option::VulkanUseEntryPointName, 1},
@@ -26,21 +31,21 @@ constexpr SlangOption kSpirvCrossBackendOptions[] = {
 constexpr util::Span<const SlangOption> kNoOptions;
 
 constexpr TargetProfile kTargets[] = {
-    {KernelTarget::Spirv, "spirv", "Spirv", SLANG_SPIRV, "spirv_1_6", "", kSpirvDefines,
-     kSpirvOptions, kSpirvCrossBackendOptions, CodeUnit::Module, Payload::Bytes,
+    {KernelTarget::Spirv, "spirv", "Spirv", SLANG_SPIRV, "spirv_1_6", kSpirvCapabilities, "",
+     kSpirvDefines, kSpirvOptions, kSpirvCrossBackendOptions, CodeUnit::Module, Payload::Bytes,
      CppLayout::Matches},
-    {KernelTarget::Cuda, "cuda", "Cuda", SLANG_CUDA_SOURCE, nullptr,
+    {KernelTarget::Cuda, "cuda", "Cuda", SLANG_CUDA_SOURCE, nullptr, kNoCapabilities,
      "#include \"slang-cuda-prelude.h\"\n", kCudaDefines, kNoOptions, kNoOptions, CodeUnit::Module,
      Payload::Bytes, CppLayout::Matches},
-    {KernelTarget::Hip, "hip", "Hip", SLANG_CUDA_SOURCE, nullptr,
+    {KernelTarget::Hip, "hip", "Hip", SLANG_CUDA_SOURCE, nullptr, kNoCapabilities,
      "#include \"chrono-compute-hip-prelude.h\"\n", kHipDefines, kNoOptions, kNoOptions,
      CodeUnit::Module, Payload::Bytes, CppLayout::Matches},
-    {KernelTarget::Metal, "metal", "Metal", SLANG_METAL, nullptr, "", kMetalDefines, kNoOptions,
-     kNoOptions, CodeUnit::Entry, Payload::Bytes, CppLayout::Matches},
-    {KernelTarget::Wgsl, "wgsl", "Wgsl", SLANG_WGSL, nullptr, "", kWgslDefines, kNoOptions,
-     kNoOptions, CodeUnit::Entry, Payload::Bytes, CppLayout::Differs},
-    {KernelTarget::Cpu, "cpu", "Cpu", SLANG_CPP_SOURCE, nullptr, "", kCpuDefines, kNoOptions,
-     kNoOptions, CodeUnit::Entry, Payload::HostCode, CppLayout::Matches},
+    {KernelTarget::Metal, "metal", "Metal", SLANG_METAL, nullptr, kNoCapabilities, "",
+     kMetalDefines, kNoOptions, kNoOptions, CodeUnit::Entry, Payload::Bytes, CppLayout::Matches},
+    {KernelTarget::Wgsl, "wgsl", "Wgsl", SLANG_WGSL, nullptr, kNoCapabilities, "", kWgslDefines,
+     kNoOptions, kNoOptions, CodeUnit::Entry, Payload::Bytes, CppLayout::Differs},
+    {KernelTarget::Cpu, "cpu", "Cpu", SLANG_CPP_SOURCE, nullptr, kNoCapabilities, "", kCpuDefines,
+     kNoOptions, kNoOptions, CodeUnit::Entry, Payload::HostCode, CppLayout::Matches},
 };
 
 constexpr std::string_view kDeterminismEnumerators[] = {"None", "RunToRun", "CrossBackend"};

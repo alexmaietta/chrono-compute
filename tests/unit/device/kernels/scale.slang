@@ -8,8 +8,6 @@ CHRONO_COMPUTE_KERNEL(Scale, ScaleParams, 64) {
     p.data[CHRONO_COMPUTE_THREAD] *= p.factor;
 }
 
-#ifndef CHRONO_COMPUTE_TARGET_WGSL
 [shader("compute")][numthreads(64, 1, 1)] void Clear() {}
-#endif
 
 } // namespace test::kernels

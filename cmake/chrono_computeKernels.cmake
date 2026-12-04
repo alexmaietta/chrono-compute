@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: BSD-3-Clause
 set(CHRONO_COMPUTE_KERNEL_TARGETS
-    "spirv;cuda;hip;metal;wgsl;cpu"
+    "spirv;cuda;hip;metal;cpu"
     CACHE STRING
-    "Kernel targets to generate code for, out of spirv, cuda, hip, metal, wgsl and cpu"
+    "Kernel targets to generate code for, out of spirv, cuda, hip, metal and cpu, and wgsl on request since WGSL has no pointers yet"
 )
 
 function(chrono_compute_target_kernels target)

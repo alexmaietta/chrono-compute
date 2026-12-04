@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 #pragma once
 
+#include "chrono_compute/device/kernels/host_atomics.h"
 #include "chrono_compute/device/kernels/host_runtime.h"
 #include "chrono_compute/device/programs/entry_point.h"
 #include "slang-cpp-prelude.h"

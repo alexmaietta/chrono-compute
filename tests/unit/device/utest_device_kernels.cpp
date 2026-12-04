@@ -89,10 +89,14 @@ TEST(Kernels, CudaIncludesItsPreludeRatherThanEmbeddingIt) {
     EXPECT_NE(source.find("Clear"), std::string_view::npos);
 }
 
-TEST(Kernels, MetalAndWgslHoldOneCodePerEntry) {
+TEST(Kernels, MetalHoldsOneCodePerEntry) {
+    const std::vector<const device::EmbeddedCode*> codes =
+        FindCodes(device::KernelTarget::Metal, device::Determinism::None);
+    ASSERT_EQ(codes.size(), 2u);
+
+    EXPECT_NE(codes[0]->bytes.data(), codes[1]->bytes.data());
     EXPECT_EQ(ListEntries(device::KernelTarget::Metal),
               (std::vector<std::string>{"Clear", "Scale"}));
-    EXPECT_EQ(ListEntries(device::KernelTarget::Wgsl), (std::vector<std::string>{"Scale"}));
 }
 
 TEST(Kernels, CpuRunsEachEntryOnTheHost) {
