@@ -42,18 +42,18 @@
     <div class="col-sm-12 col-lg-3 float-left d-flex flex-column text-right flex-justify-end pr-3">
       <div class="d-flex">
         <div class="mr-2">Lines:</div>
-        <div class="mr-2" style="margin: auto;">65 / 72</div>
-        <div class="Label--minw"><span class="coverage-high IssueLabel color-fg-on-emphasis mr-1">90.3%</span></div>
+        <div class="mr-2" style="margin: auto;">72 / 78</div>
+        <div class="Label--minw"><span class="coverage-high IssueLabel color-fg-on-emphasis mr-1">92.3%</span></div>
       </div>
       <div class="d-flex">
         <div class="mr-2">Branches:</div>
-        <div class="mr-2" style="margin: auto;">29 / 36</div>
-        <div class="Label--minw"><span class="coverage-medium IssueLabel color-fg-on-emphasis mr-1">80.6%</span></div>
+        <div class="mr-2" style="margin: auto;">32 / 40</div>
+        <div class="Label--minw"><span class="coverage-medium IssueLabel color-fg-on-emphasis mr-1">80.0%</span></div>
       </div>
       <div class="d-flex">
         <div class="mr-2">Functions:</div>
-        <div class="mr-2" style="margin: auto;">8 / 9</div>
-        <div class="Label--minw"><span class="coverage-medium IssueLabel color-fg-on-emphasis mr-1">88.9%</span></div>
+        <div class="mr-2" style="margin: auto;">9 / 10</div>
+        <div class="Label--minw"><span class="coverage-high IssueLabel color-fg-on-emphasis mr-1">90.0%</span></div>
       </div>
     </div>
   </div>
@@ -73,14 +73,14 @@
     <div role="rowheader" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2 sortable">Blocks</div>
   </div>
   <div class="Box-row Box-row--focus-gray py-2 d-flex">
-    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 col-md-2"><a href="#L157">chrono_compute::device::HostGroupBarrier() (src/chrono_compute/device/backends/cpu/lanes.cpp:157)</a>    </div>
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 col-md-2"><a href="#L165">chrono_compute::device::HostGroupBarrier() (src/chrono_compute/device/backends/cpu/lanes.cpp:165)</a>    </div>
     <div role="gridcell" class="color-fg-muted flex-auto min-width-0 d-flex flex-justify-end flex-wrap flex-items-baseline" data-sort="345728">called 345728 times</div>
     <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
     <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">-%</div>
     <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
   </div>
   <div class="Box-row Box-row--focus-gray py-2 d-flex">
-    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 col-md-2"><a href="#L161">chrono_compute::device::HostGroupMemory(unsigned int, unsigned long) (src/chrono_compute/device/backends/cpu/lanes.cpp:161)</a>    </div>
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 col-md-2"><a href="#L169">chrono_compute::device::HostGroupMemory(unsigned int, unsigned long) (src/chrono_compute/device/backends/cpu/lanes.cpp:169)</a>    </div>
     <div role="gridcell" class="color-fg-muted flex-auto min-width-0 d-flex flex-justify-end flex-wrap flex-items-baseline" data-sort="76928">called 76928 times</div>
     <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
     <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">-%</div>
@@ -94,6 +94,13 @@
     <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">0.0%</div>
   </div>
   <div class="Box-row Box-row--focus-gray py-2 d-flex">
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 col-md-2"><a href="#L132">chrono_compute::device::backends::cpu::(anonymous namespace)::GetLaneScheduler() (src/chrono_compute/device/backends/cpu/lanes.cpp:132)</a>    </div>
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 d-flex flex-justify-end flex-wrap flex-items-baseline" data-sort="500786">called 500786 times</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+  </div>
+  <div class="Box-row Box-row--focus-gray py-2 d-flex">
     <div role="gridcell" class="color-fg-muted flex-auto min-width-0 col-md-2"><a href="#L32">chrono_compute::device::backends::cpu::(anonymous namespace)::GroupArena::Claim(unsigned int, unsigned long) (src/chrono_compute/device/backends/cpu/lanes.cpp:32)</a>    </div>
     <div role="gridcell" class="color-fg-muted flex-auto min-width-0 d-flex flex-justify-end flex-wrap flex-items-baseline" data-sort="76928">called 76928 times</div>
     <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">87.5%</div>
@@ -101,9 +108,9 @@
     <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">71.0%</div>
   </div>
   <div class="Box-row Box-row--focus-gray py-2 d-flex">
-    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 col-md-2"><a href="#L110">chrono_compute::device::backends::cpu::(anonymous namespace)::LaneScheduler::Claim(unsigned int, unsigned long) (src/chrono_compute/device/backends/cpu/lanes.cpp:110)</a>    </div>
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 col-md-2"><a href="#L108">chrono_compute::device::backends::cpu::(anonymous namespace)::LaneScheduler::Claim(unsigned int, unsigned long) (src/chrono_compute/device/backends/cpu/lanes.cpp:108)</a>    </div>
     <div role="gridcell" class="color-fg-muted flex-auto min-width-0 d-flex flex-justify-end flex-wrap flex-items-baseline" data-sort="76928">called 76928 times</div>
-    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">80.0%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">85.7%</div>
     <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">50.0%</div>
     <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">75.0%</div>
   </div>
@@ -115,21 +122,21 @@
     <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">97.0%</div>
   </div>
   <div class="Box-row Box-row--focus-gray py-2 d-flex">
-    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 col-md-2"><a href="#L131">chrono_compute::device::backends::cpu::(anonymous namespace)::LaneScheduler::RunLanes() (src/chrono_compute/device/backends/cpu/lanes.cpp:131)</a>    </div>
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 col-md-2"><a href="#L137">chrono_compute::device::backends::cpu::(anonymous namespace)::LaneScheduler::RunLanes() (src/chrono_compute/device/backends/cpu/lanes.cpp:137)</a>    </div>
     <div role="gridcell" class="color-fg-muted flex-auto min-width-0 d-flex flex-justify-end flex-wrap flex-items-baseline" data-sort="256">called 256 times</div>
     <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
-    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">-%</div>
-    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">50.0%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">86.0%</div>
   </div>
   <div class="Box-row Box-row--focus-gray py-2 d-flex">
     <div role="gridcell" class="color-fg-muted flex-auto min-width-0 col-md-2"><a href="#L103">chrono_compute::device::backends::cpu::(anonymous namespace)::LaneScheduler::Sync() (src/chrono_compute/device/backends/cpu/lanes.cpp:103)</a>    </div>
     <div role="gridcell" class="color-fg-muted flex-auto min-width-0 d-flex flex-justify-end flex-wrap flex-items-baseline" data-sort="345728">called 345728 times</div>
-    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">80.0%</div>
-    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">50.0%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
+    <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">-%</div>
     <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">75.0%</div>
   </div>
   <div class="Box-row Box-row--focus-gray py-2 d-flex">
-    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 col-md-2"><a href="#L143">chrono_compute::device::backends::cpu::RunCooperativeGroups(chrono_compute::device::backends::cpu::CooperativeKernel const&amp;, chrono_compute::device::GroupRange const&amp;) (src/chrono_compute/device/backends/cpu/lanes.cpp:143)</a>    </div>
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 col-md-2"><a href="#L151">chrono_compute::device::backends::cpu::RunCooperativeGroups(chrono_compute::device::backends::cpu::CooperativeKernel const&amp;, chrono_compute::device::GroupRange const&amp;) (src/chrono_compute/device/backends/cpu/lanes.cpp:151)</a>    </div>
     <div role="gridcell" class="color-fg-muted flex-auto min-width-0 d-flex flex-justify-end flex-wrap flex-items-baseline" data-sort="33">called 33 times</div>
     <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
     <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
@@ -144,8 +151,8 @@
   <div class="Box-header d-flex flex-space-between sticky">
     lanes.cpp
     <div class="toggle-buttons">
-      <button type="button" class="button_toggle_coveredLine show_coveredLine" value="coveredLine" title="Toggle covered lines">58 covered</button>
-      <button type="button" class="button_toggle_uncoveredLine show_uncoveredLine" value="uncoveredLine" title="Toggle uncovered lines">7 uncovered</button>
+      <button type="button" class="button_toggle_coveredLine show_coveredLine" value="coveredLine" title="Toggle covered lines">65 covered</button>
+      <button type="button" class="button_toggle_uncoveredLine show_uncoveredLine" value="uncoveredLine" title="Toggle uncovered lines">6 uncovered</button>
       <button type="button" class="button_toggle_partialCoveredLine show_partialCoveredLine" value="partialCoveredLine" title="Toggle partial covered lines">7 partial covered</button>
     </div>
     <div class="nav">
@@ -977,61 +984,280 @@
       <tr>
         <td class="text-right src linenos"><a class="normal" id="L104" href="#L104">104</a></td>
         <td class="text-right src linenos ws-unset">
-          <details class="normal details-overlay">
-            <summary>1/2</summary>
-            <div class="text-left position-absolute color-bg-subtle p-3 mt-2" style="z-index: 1;">
-              <div class="color-fg-danger">&cross; Branch 0 not taken.</div>
-              <div class="color-taken-branch">&check; Branch 1 taken 345728 times.</div>
-            </div>
-          </details>
         </td>
-        <td class="linecount partialCoveredLine show_partialCoveredLine pr-2 pl-2 color-fg-muted text-right">345728</td>
-        <td class="src partialCoveredLine show_partialCoveredLine"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">m_kernel</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">691456</td>
+        <td class="src coveredLine show_coveredLine"><span class="w">        </span><span class="n">RequireKernel</span><span class="p">(</span><span class="s">"a group barrier ran outside a cooperative group"</span><span class="p">);</span></td>
       </tr>
       <tr>
         <td class="text-right src linenos"><a class="normal" id="L105" href="#L105">105</a></td>
-        <td class="text-right src linenos ws-unset">
-        </td>
-        <td class="linecount uncoveredLine show_uncoveredLine pr-2 pl-2 color-fg-muted text-right">&cross;</td>
-        <td class="src uncoveredLine show_uncoveredLine"><span class="w">            </span><span class="n">Abort</span><span class="p">(</span><span class="s">"a group barrier ran outside a cooperative group"</span><span class="p">);</span></td>
-      </tr>
-      <tr>
-        <td class="text-right src linenos"><a class="normal" id="L106" href="#L106">106</a></td>
-        <td class="text-right src linenos ws-unset">
-        </td>
-        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
-        <td class="src"><span class="w">        </span><span class="p">}</span></td>
-      </tr>
-      <tr>
-        <td class="text-right src linenos"><a class="normal" id="L107" href="#L107">107</a></td>
         <td class="text-right src linenos ws-unset">
         </td>
         <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">345728</td>
         <td class="src coveredLine show_coveredLine"><span class="w">        </span><span class="n">m_lanes</span><span class="p">[</span><span class="n">m_current</span><span class="p">]</span><span class="o">-&gt;</span><span class="n">SwitchTo</span><span class="p">(</span><span class="n">m_host</span><span class="p">);</span></td>
       </tr>
       <tr>
-        <td class="text-right src linenos"><a class="normal" id="L108" href="#L108">108</a></td>
+        <td class="text-right src linenos"><a class="normal" id="L106" href="#L106">106</a></td>
         <td class="text-right src linenos ws-unset">
         </td>
         <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">345728</td>
         <td class="src coveredLine show_coveredLine"><span class="w">    </span><span class="p">}</span></td>
       </tr>
       <tr>
-        <td class="text-right src linenos"><a class="normal" id="L109" href="#L109">109</a></td>
+        <td class="text-right src linenos"><a class="normal" id="L107" href="#L107">107</a></td>
         <td class="text-right src linenos ws-unset">
         </td>
         <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
         <td class="src"></td>
       </tr>
       <tr>
-        <td class="text-right src linenos"><a class="normal" id="L110" href="#L110">110</a></td>
+        <td class="text-right src linenos"><a class="normal" id="L108" href="#L108">108</a></td>
         <td class="text-right src linenos ws-unset">
         </td>
         <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">76928</td>
         <td class="src coveredLine show_coveredLine"><span class="w">    </span><span class="kt">void</span><span class="o">*</span><span class="w"> </span><span class="n">Claim</span><span class="p">(</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">bytes</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
       </tr>
       <tr>
+        <td class="text-right src linenos"><a class="normal" id="L109" href="#L109">109</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">153856</td>
+        <td class="src coveredLine show_coveredLine"><span class="w">        </span><span class="n">RequireKernel</span><span class="p">(</span><span class="s">"group-shared memory was used outside a cooperative group"</span><span class="p">);</span></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L110" href="#L110">110</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">153856</td>
+        <td class="src coveredLine show_coveredLine"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">m_arena</span><span class="p">.</span><span class="n">Claim</span><span class="p">(</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">bytes</span><span class="p">);</span></td>
+      </tr>
+      <tr>
         <td class="text-right src linenos"><a class="normal" id="L111" href="#L111">111</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src"><span class="w">    </span><span class="p">}</span></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L112" href="#L112">112</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src"></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L113" href="#L113">113</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src"><span class="w">  </span><span class="k">private</span><span class="o">:</span></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L114" href="#L114">114</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src"><span class="w">    </span><span class="p">[[</span><span class="na">noreturn</span><span class="p">]]</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">RunLanes</span><span class="p">();</span></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L115" href="#L115">115</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src"></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L116" href="#L116">116</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">499584</td>
+        <td class="src coveredLine show_coveredLine"><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">CooperativeKernel</span><span class="o">&amp;</span><span class="w"> </span><span class="nf">RequireKernel</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">misuse</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{</span></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L117" href="#L117">117</a></td>
+        <td class="text-right src linenos ws-unset">
+          <details class="normal details-overlay">
+            <summary>2/4</summary>
+            <div class="text-left position-absolute color-bg-subtle p-3 mt-2" style="z-index: 1;">
+              <div class="color-fg-danger">&cross; Branch 0 not taken.</div>
+              <div class="color-taken-branch">&check; Branch 1 taken 76928 times.</div>
+              <div class="color-fg-danger">&cross; Branch 2 not taken.</div>
+              <div class="color-taken-branch">&check; Branch 3 taken 345728 times.</div>
+            </div>
+          </details>
+        </td>
+        <td class="linecount partialCoveredLine show_partialCoveredLine pr-2 pl-2 color-fg-muted text-right">422656</td>
+        <td class="src partialCoveredLine show_partialCoveredLine"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">m_kernel</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L118" href="#L118">118</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount uncoveredLine show_uncoveredLine pr-2 pl-2 color-fg-muted text-right">&cross;</td>
+        <td class="src uncoveredLine show_uncoveredLine"><span class="w">            </span><span class="n">Abort</span><span class="p">(</span><span class="n">misuse</span><span class="p">);</span></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L119" href="#L119">119</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src"><span class="w">        </span><span class="p">}</span></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L120" href="#L120">120</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">422656</td>
+        <td class="src coveredLine show_coveredLine"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="o">*</span><span class="n">m_kernel</span><span class="p">;</span></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L121" href="#L121">121</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src"><span class="w">    </span><span class="p">}</span></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L122" href="#L122">122</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src"></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L123" href="#L123">123</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src"><span class="w">    </span><span class="n">FiberContext</span><span class="w"> </span><span class="n">m_host</span><span class="p">;</span></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L124" href="#L124">124</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">unique_ptr</span><span class="o">&lt;</span><span class="n">FiberContext</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">m_lanes</span><span class="p">;</span></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L125" href="#L125">125</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">ThreadIndex</span><span class="o">&gt;</span><span class="w"> </span><span class="n">m_threads</span><span class="p">;</span></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L126" href="#L126">126</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">uint8_t</span><span class="o">&gt;</span><span class="w"> </span><span class="n">m_finished</span><span class="p">;</span></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L127" href="#L127">127</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src"><span class="w">    </span><span class="n">GroupArena</span><span class="w"> </span><span class="n">m_arena</span><span class="p">;</span></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L128" href="#L128">128</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src"><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">CooperativeKernel</span><span class="o">*</span><span class="w"> </span><span class="n">m_kernel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">;</span></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L129" href="#L129">129</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src"><span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">m_current</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L130" href="#L130">130</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src"><span class="p">};</span></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L131" href="#L131">131</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src"></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L132" href="#L132">132</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">500786</td>
+        <td class="src coveredLine show_coveredLine"><span class="n">LaneScheduler</span><span class="o">&amp;</span><span class="w"> </span><span class="nf">GetLaneScheduler</span><span class="p">()</span><span class="w"> </span><span class="p">{</span></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L133" href="#L133">133</a></td>
+        <td class="text-right src linenos ws-unset">
+          <details class="normal details-overlay">
+            <summary>2/2</summary>
+            <div class="text-left position-absolute color-bg-subtle p-3 mt-2" style="z-index: 1;">
+              <div class="color-taken-branch">&check; Branch 0 taken 4 times.</div>
+              <div class="color-taken-branch">&check; Branch 1 taken 500782 times.</div>
+            </div>
+          </details>
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">500786</td>
+        <td class="src coveredLine show_coveredLine"><span class="w">    </span><span class="k">thread_local</span><span class="w"> </span><span class="n">LaneScheduler</span><span class="w"> </span><span class="n">scheduler</span><span class="p">;</span></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L134" href="#L134">134</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">500786</td>
+        <td class="src coveredLine show_coveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">scheduler</span><span class="p">;</span></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L135" href="#L135">135</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src"><span class="p">}</span></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L136" href="#L136">136</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src"></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L137" href="#L137">137</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">256</td>
+        <td class="src coveredLine show_coveredLine"><span class="kt">void</span><span class="w"> </span><span class="nf">LaneScheduler::RunLanes</span><span class="p">()</span><span class="w"> </span><span class="p">{</span></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L138" href="#L138">138</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">76928</td>
+        <td class="src coveredLine show_coveredLine"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(;;)</span><span class="w"> </span><span class="p">{</span></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L139" href="#L139">139</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">76928</td>
+        <td class="src coveredLine show_coveredLine"><span class="w">        </span><span class="n">LaneScheduler</span><span class="o">&amp;</span><span class="w"> </span><span class="n">lanes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">GetLaneScheduler</span><span class="p">();</span></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L140" href="#L140">140</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">76928</td>
+        <td class="src coveredLine show_coveredLine"><span class="w">        </span><span class="k">const</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">lane</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">lanes</span><span class="p">.</span><span class="n">m_current</span><span class="p">;</span></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L141" href="#L141">141</a></td>
         <td class="text-right src linenos ws-unset">
           <details class="normal details-overlay">
             <summary>1/2</summary>
@@ -1042,234 +1268,80 @@
           </details>
         </td>
         <td class="linecount partialCoveredLine show_partialCoveredLine pr-2 pl-2 color-fg-muted text-right">76928</td>
-        <td class="src partialCoveredLine show_partialCoveredLine"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">m_kernel</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
+        <td class="src partialCoveredLine show_partialCoveredLine"><span class="w">        </span><span class="k">const</span><span class="w"> </span><span class="n">CooperativeKernel</span><span class="o">&amp;</span><span class="w"> </span><span class="n">kernel</span><span class="w"> </span><span class="o">=</span></td>
       </tr>
       <tr>
-        <td class="text-right src linenos"><a class="normal" id="L112" href="#L112">112</a></td>
-        <td class="text-right src linenos ws-unset">
-        </td>
-        <td class="linecount uncoveredLine show_uncoveredLine pr-2 pl-2 color-fg-muted text-right">&cross;</td>
-        <td class="src uncoveredLine show_uncoveredLine"><span class="w">            </span><span class="n">Abort</span><span class="p">(</span><span class="s">"group-shared memory was used outside a cooperative group"</span><span class="p">);</span></td>
-      </tr>
-      <tr>
-        <td class="text-right src linenos"><a class="normal" id="L113" href="#L113">113</a></td>
-        <td class="text-right src linenos ws-unset">
-        </td>
-        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
-        <td class="src"><span class="w">        </span><span class="p">}</span></td>
-      </tr>
-      <tr>
-        <td class="text-right src linenos"><a class="normal" id="L114" href="#L114">114</a></td>
+        <td class="text-right src linenos"><a class="normal" id="L142" href="#L142">142</a></td>
         <td class="text-right src linenos ws-unset">
         </td>
         <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">76928</td>
-        <td class="src coveredLine show_coveredLine"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">m_arena</span><span class="p">.</span><span class="n">Claim</span><span class="p">(</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">bytes</span><span class="p">);</span></td>
+        <td class="src coveredLine show_coveredLine"><span class="w">            </span><span class="n">lanes</span><span class="p">.</span><span class="n">RequireKernel</span><span class="p">(</span><span class="s">"a lane ran outside a cooperative group"</span><span class="p">);</span></td>
       </tr>
       <tr>
-        <td class="text-right src linenos"><a class="normal" id="L115" href="#L115">115</a></td>
-        <td class="text-right src linenos ws-unset">
-        </td>
-        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
-        <td class="src"><span class="w">    </span><span class="p">}</span></td>
-      </tr>
-      <tr>
-        <td class="text-right src linenos"><a class="normal" id="L116" href="#L116">116</a></td>
-        <td class="text-right src linenos ws-unset">
-        </td>
-        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
-        <td class="src"></td>
-      </tr>
-      <tr>
-        <td class="text-right src linenos"><a class="normal" id="L117" href="#L117">117</a></td>
-        <td class="text-right src linenos ws-unset">
-        </td>
-        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
-        <td class="src"><span class="w">  </span><span class="k">private</span><span class="o">:</span></td>
-      </tr>
-      <tr>
-        <td class="text-right src linenos"><a class="normal" id="L118" href="#L118">118</a></td>
-        <td class="text-right src linenos ws-unset">
-        </td>
-        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
-        <td class="src"><span class="w">    </span><span class="p">[[</span><span class="na">noreturn</span><span class="p">]]</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">RunLanes</span><span class="p">();</span></td>
-      </tr>
-      <tr>
-        <td class="text-right src linenos"><a class="normal" id="L119" href="#L119">119</a></td>
-        <td class="text-right src linenos ws-unset">
-        </td>
-        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
-        <td class="src"></td>
-      </tr>
-      <tr>
-        <td class="text-right src linenos"><a class="normal" id="L120" href="#L120">120</a></td>
-        <td class="text-right src linenos ws-unset">
-        </td>
-        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
-        <td class="src"><span class="w">    </span><span class="n">FiberContext</span><span class="w"> </span><span class="n">m_host</span><span class="p">;</span></td>
-      </tr>
-      <tr>
-        <td class="text-right src linenos"><a class="normal" id="L121" href="#L121">121</a></td>
-        <td class="text-right src linenos ws-unset">
-        </td>
-        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
-        <td class="src"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">unique_ptr</span><span class="o">&lt;</span><span class="n">FiberContext</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">m_lanes</span><span class="p">;</span></td>
-      </tr>
-      <tr>
-        <td class="text-right src linenos"><a class="normal" id="L122" href="#L122">122</a></td>
-        <td class="text-right src linenos ws-unset">
-        </td>
-        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
-        <td class="src"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">ThreadIndex</span><span class="o">&gt;</span><span class="w"> </span><span class="n">m_threads</span><span class="p">;</span></td>
-      </tr>
-      <tr>
-        <td class="text-right src linenos"><a class="normal" id="L123" href="#L123">123</a></td>
-        <td class="text-right src linenos ws-unset">
-        </td>
-        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
-        <td class="src"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">uint8_t</span><span class="o">&gt;</span><span class="w"> </span><span class="n">m_finished</span><span class="p">;</span></td>
-      </tr>
-      <tr>
-        <td class="text-right src linenos"><a class="normal" id="L124" href="#L124">124</a></td>
-        <td class="text-right src linenos ws-unset">
-        </td>
-        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
-        <td class="src"><span class="w">    </span><span class="n">GroupArena</span><span class="w"> </span><span class="n">m_arena</span><span class="p">;</span></td>
-      </tr>
-      <tr>
-        <td class="text-right src linenos"><a class="normal" id="L125" href="#L125">125</a></td>
-        <td class="text-right src linenos ws-unset">
-        </td>
-        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
-        <td class="src"><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">CooperativeKernel</span><span class="o">*</span><span class="w"> </span><span class="n">m_kernel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">;</span></td>
-      </tr>
-      <tr>
-        <td class="text-right src linenos"><a class="normal" id="L126" href="#L126">126</a></td>
-        <td class="text-right src linenos ws-unset">
-        </td>
-        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
-        <td class="src"><span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">m_current</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span></td>
-      </tr>
-      <tr>
-        <td class="text-right src linenos"><a class="normal" id="L127" href="#L127">127</a></td>
-        <td class="text-right src linenos ws-unset">
-        </td>
-        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
-        <td class="src"><span class="p">};</span></td>
-      </tr>
-      <tr>
-        <td class="text-right src linenos"><a class="normal" id="L128" href="#L128">128</a></td>
-        <td class="text-right src linenos ws-unset">
-        </td>
-        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
-        <td class="src"></td>
-      </tr>
-      <tr>
-        <td class="text-right src linenos"><a class="normal" id="L129" href="#L129">129</a></td>
-        <td class="text-right src linenos ws-unset">
-        </td>
-        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">500786</td>
-        <td class="src coveredLine show_coveredLine"><span class="k">thread_local</span><span class="w"> </span><span class="n">LaneScheduler</span><span class="w"> </span><span class="n">t_lanes</span><span class="p">;</span></td>
-      </tr>
-      <tr>
-        <td class="text-right src linenos"><a class="normal" id="L130" href="#L130">130</a></td>
-        <td class="text-right src linenos ws-unset">
-        </td>
-        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
-        <td class="src"></td>
-      </tr>
-      <tr>
-        <td class="text-right src linenos"><a class="normal" id="L131" href="#L131">131</a></td>
-        <td class="text-right src linenos ws-unset">
-        </td>
-        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">256</td>
-        <td class="src coveredLine show_coveredLine"><span class="kt">void</span><span class="w"> </span><span class="nf">LaneScheduler::RunLanes</span><span class="p">()</span><span class="w"> </span><span class="p">{</span></td>
-      </tr>
-      <tr>
-        <td class="text-right src linenos"><a class="normal" id="L132" href="#L132">132</a></td>
+        <td class="text-right src linenos"><a class="normal" id="L143" href="#L143">143</a></td>
         <td class="text-right src linenos ws-unset">
         </td>
         <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">76928</td>
-        <td class="src coveredLine show_coveredLine"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(;;)</span><span class="w"> </span><span class="p">{</span></td>
+        <td class="src coveredLine show_coveredLine"><span class="w">        </span><span class="n">kernel</span><span class="p">.</span><span class="n">runThread</span><span class="p">(</span><span class="n">lanes</span><span class="p">.</span><span class="n">m_threads</span><span class="p">[</span><span class="n">lane</span><span class="p">],</span><span class="w"> </span><span class="n">kernel</span><span class="p">.</span><span class="n">params</span><span class="p">);</span></td>
       </tr>
       <tr>
-        <td class="text-right src linenos"><a class="normal" id="L133" href="#L133">133</a></td>
-        <td class="text-right src linenos ws-unset">
-        </td>
-        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">76928</td>
-        <td class="src coveredLine show_coveredLine"><span class="w">        </span><span class="n">LaneScheduler</span><span class="o">&amp;</span><span class="w"> </span><span class="n">lanes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">t_lanes</span><span class="p">;</span></td>
-      </tr>
-      <tr>
-        <td class="text-right src linenos"><a class="normal" id="L134" href="#L134">134</a></td>
-        <td class="text-right src linenos ws-unset">
-        </td>
-        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">76928</td>
-        <td class="src coveredLine show_coveredLine"><span class="w">        </span><span class="k">const</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">lane</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">lanes</span><span class="p">.</span><span class="n">m_current</span><span class="p">;</span></td>
-      </tr>
-      <tr>
-        <td class="text-right src linenos"><a class="normal" id="L135" href="#L135">135</a></td>
-        <td class="text-right src linenos ws-unset">
-        </td>
-        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">76928</td>
-        <td class="src coveredLine show_coveredLine"><span class="w">        </span><span class="n">lanes</span><span class="p">.</span><span class="n">m_kernel</span><span class="o">-&gt;</span><span class="n">runThread</span><span class="p">(</span><span class="n">lanes</span><span class="p">.</span><span class="n">m_threads</span><span class="p">[</span><span class="n">lane</span><span class="p">],</span><span class="w"> </span><span class="n">lanes</span><span class="p">.</span><span class="n">m_kernel</span><span class="o">-&gt;</span><span class="n">params</span><span class="p">);</span></td>
-      </tr>
-      <tr>
-        <td class="text-right src linenos"><a class="normal" id="L136" href="#L136">136</a></td>
+        <td class="text-right src linenos"><a class="normal" id="L144" href="#L144">144</a></td>
         <td class="text-right src linenos ws-unset">
         </td>
         <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">76928</td>
         <td class="src coveredLine show_coveredLine"><span class="w">        </span><span class="n">lanes</span><span class="p">.</span><span class="n">m_finished</span><span class="p">[</span><span class="n">lane</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span></td>
       </tr>
       <tr>
-        <td class="text-right src linenos"><a class="normal" id="L137" href="#L137">137</a></td>
+        <td class="text-right src linenos"><a class="normal" id="L145" href="#L145">145</a></td>
         <td class="text-right src linenos ws-unset">
         </td>
         <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">76928</td>
         <td class="src coveredLine show_coveredLine"><span class="w">        </span><span class="n">lanes</span><span class="p">.</span><span class="n">m_lanes</span><span class="p">[</span><span class="n">lane</span><span class="p">]</span><span class="o">-&gt;</span><span class="n">SwitchTo</span><span class="p">(</span><span class="n">lanes</span><span class="p">.</span><span class="n">m_host</span><span class="p">);</span></td>
       </tr>
       <tr>
-        <td class="text-right src linenos"><a class="normal" id="L138" href="#L138">138</a></td>
+        <td class="text-right src linenos"><a class="normal" id="L146" href="#L146">146</a></td>
         <td class="text-right src linenos ws-unset">
         </td>
         <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">76672</td>
         <td class="src coveredLine show_coveredLine"><span class="w">    </span><span class="p">}</span></td>
       </tr>
       <tr>
-        <td class="text-right src linenos"><a class="normal" id="L139" href="#L139">139</a></td>
+        <td class="text-right src linenos"><a class="normal" id="L147" href="#L147">147</a></td>
         <td class="text-right src linenos ws-unset">
         </td>
         <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
         <td class="src"><span class="p">}</span></td>
       </tr>
       <tr>
-        <td class="text-right src linenos"><a class="normal" id="L140" href="#L140">140</a></td>
+        <td class="text-right src linenos"><a class="normal" id="L148" href="#L148">148</a></td>
         <td class="text-right src linenos ws-unset">
         </td>
         <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
         <td class="src"></td>
       </tr>
       <tr>
-        <td class="text-right src linenos"><a class="normal" id="L141" href="#L141">141</a></td>
+        <td class="text-right src linenos"><a class="normal" id="L149" href="#L149">149</a></td>
         <td class="text-right src linenos ws-unset">
         </td>
         <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
         <td class="src"><span class="p">}</span><span class="w"> </span><span class="c1">// namespace</span></td>
       </tr>
       <tr>
-        <td class="text-right src linenos"><a class="normal" id="L142" href="#L142">142</a></td>
+        <td class="text-right src linenos"><a class="normal" id="L150" href="#L150">150</a></td>
         <td class="text-right src linenos ws-unset">
         </td>
         <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
         <td class="src"></td>
       </tr>
       <tr>
-        <td class="text-right src linenos"><a class="normal" id="L143" href="#L143">143</a></td>
+        <td class="text-right src linenos"><a class="normal" id="L151" href="#L151">151</a></td>
         <td class="text-right src linenos ws-unset">
         </td>
         <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">33</td>
         <td class="src coveredLine show_coveredLine"><span class="kt">void</span><span class="w"> </span><span class="n">RunCooperativeGroups</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">CooperativeKernel</span><span class="o">&amp;</span><span class="w"> </span><span class="n">kernel</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">GroupRange</span><span class="o">&amp;</span><span class="w"> </span><span class="n">groups</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
       </tr>
       <tr>
-        <td class="text-right src linenos"><a class="normal" id="L144" href="#L144">144</a></td>
+        <td class="text-right src linenos"><a class="normal" id="L152" href="#L152">152</a></td>
         <td class="text-right src linenos ws-unset">
           <details class="normal details-overlay">
             <summary>2/2</summary>
@@ -1283,7 +1355,7 @@
         <td class="src coveredLine show_coveredLine"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">z</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">groups</span><span class="p">.</span><span class="n">begin</span><span class="p">.</span><span class="n">z</span><span class="p">;</span><span class="w"> </span><span class="n">z</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">groups</span><span class="p">.</span><span class="n">end</span><span class="p">.</span><span class="n">z</span><span class="p">;</span><span class="w"> </span><span class="o">++</span><span class="n">z</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
       </tr>
       <tr>
-        <td class="text-right src linenos"><a class="normal" id="L145" href="#L145">145</a></td>
+        <td class="text-right src linenos"><a class="normal" id="L153" href="#L153">153</a></td>
         <td class="text-right src linenos ws-unset">
           <details class="normal details-overlay">
             <summary>2/2</summary>
@@ -1297,7 +1369,7 @@
         <td class="src coveredLine show_coveredLine"><span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">groups</span><span class="p">.</span><span class="n">begin</span><span class="p">.</span><span class="n">y</span><span class="p">;</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">groups</span><span class="p">.</span><span class="n">end</span><span class="p">.</span><span class="n">y</span><span class="p">;</span><span class="w"> </span><span class="o">++</span><span class="n">y</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
       </tr>
       <tr>
-        <td class="text-right src linenos"><a class="normal" id="L146" href="#L146">146</a></td>
+        <td class="text-right src linenos"><a class="normal" id="L154" href="#L154">154</a></td>
         <td class="text-right src linenos ws-unset">
           <details class="normal details-overlay">
             <summary>2/2</summary>
@@ -1311,94 +1383,38 @@
         <td class="src coveredLine show_coveredLine"><span class="w">            </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">groups</span><span class="p">.</span><span class="n">begin</span><span class="p">.</span><span class="n">x</span><span class="p">;</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">groups</span><span class="p">.</span><span class="n">end</span><span class="p">.</span><span class="n">x</span><span class="p">;</span><span class="w"> </span><span class="o">++</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
       </tr>
       <tr>
-        <td class="text-right src linenos"><a class="normal" id="L147" href="#L147">147</a></td>
-        <td class="text-right src linenos ws-unset">
-        </td>
-        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">1202</td>
-        <td class="src coveredLine show_coveredLine"><span class="w">                </span><span class="n">t_lanes</span><span class="p">.</span><span class="n">Run</span><span class="p">(</span><span class="n">kernel</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="p">,</span><span class="w"> </span><span class="n">z</span><span class="p">});</span></td>
-      </tr>
-      <tr>
-        <td class="text-right src linenos"><a class="normal" id="L148" href="#L148">148</a></td>
-        <td class="text-right src linenos ws-unset">
-        </td>
-        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
-        <td class="src"><span class="w">            </span><span class="p">}</span></td>
-      </tr>
-      <tr>
-        <td class="text-right src linenos"><a class="normal" id="L149" href="#L149">149</a></td>
-        <td class="text-right src linenos ws-unset">
-        </td>
-        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
-        <td class="src"><span class="w">        </span><span class="p">}</span></td>
-      </tr>
-      <tr>
-        <td class="text-right src linenos"><a class="normal" id="L150" href="#L150">150</a></td>
-        <td class="text-right src linenos ws-unset">
-        </td>
-        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
-        <td class="src"><span class="w">    </span><span class="p">}</span></td>
-      </tr>
-      <tr>
-        <td class="text-right src linenos"><a class="normal" id="L151" href="#L151">151</a></td>
-        <td class="text-right src linenos ws-unset">
-        </td>
-        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">33</td>
-        <td class="src coveredLine show_coveredLine"><span class="p">}</span></td>
-      </tr>
-      <tr>
-        <td class="text-right src linenos"><a class="normal" id="L152" href="#L152">152</a></td>
-        <td class="text-right src linenos ws-unset">
-        </td>
-        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
-        <td class="src"></td>
-      </tr>
-      <tr>
-        <td class="text-right src linenos"><a class="normal" id="L153" href="#L153">153</a></td>
-        <td class="text-right src linenos ws-unset">
-        </td>
-        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
-        <td class="src"><span class="p">}</span><span class="w"> </span><span class="c1">// namespace chrono_compute::device::backends::cpu</span></td>
-      </tr>
-      <tr>
-        <td class="text-right src linenos"><a class="normal" id="L154" href="#L154">154</a></td>
-        <td class="text-right src linenos ws-unset">
-        </td>
-        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
-        <td class="src"></td>
-      </tr>
-      <tr>
         <td class="text-right src linenos"><a class="normal" id="L155" href="#L155">155</a></td>
         <td class="text-right src linenos ws-unset">
         </td>
-        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
-        <td class="src"><span class="k">namespace</span><span class="w"> </span><span class="nn">chrono_compute</span><span class="o">::</span><span class="nn">device</span><span class="w"> </span><span class="p">{</span></td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">1202</td>
+        <td class="src coveredLine show_coveredLine"><span class="w">                </span><span class="n">GetLaneScheduler</span><span class="p">().</span><span class="n">Run</span><span class="p">(</span><span class="n">kernel</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="p">,</span><span class="w"> </span><span class="n">z</span><span class="p">});</span></td>
       </tr>
       <tr>
         <td class="text-right src linenos"><a class="normal" id="L156" href="#L156">156</a></td>
         <td class="text-right src linenos ws-unset">
         </td>
         <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
-        <td class="src"></td>
+        <td class="src"><span class="w">            </span><span class="p">}</span></td>
       </tr>
       <tr>
         <td class="text-right src linenos"><a class="normal" id="L157" href="#L157">157</a></td>
         <td class="text-right src linenos ws-unset">
         </td>
-        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">345728</td>
-        <td class="src coveredLine show_coveredLine"><span class="kt">void</span><span class="w"> </span><span class="nf">HostGroupBarrier</span><span class="p">()</span><span class="w"> </span><span class="p">{</span></td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src"><span class="w">        </span><span class="p">}</span></td>
       </tr>
       <tr>
         <td class="text-right src linenos"><a class="normal" id="L158" href="#L158">158</a></td>
         <td class="text-right src linenos ws-unset">
         </td>
-        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">345728</td>
-        <td class="src coveredLine show_coveredLine"><span class="w">    </span><span class="n">backends</span><span class="o">::</span><span class="n">cpu</span><span class="o">::</span><span class="n">t_lanes</span><span class="p">.</span><span class="n">Sync</span><span class="p">();</span></td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src"><span class="w">    </span><span class="p">}</span></td>
       </tr>
       <tr>
         <td class="text-right src linenos"><a class="normal" id="L159" href="#L159">159</a></td>
         <td class="text-right src linenos ws-unset">
         </td>
-        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">345728</td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">33</td>
         <td class="src coveredLine show_coveredLine"><span class="p">}</span></td>
       </tr>
       <tr>
@@ -1412,22 +1428,22 @@
         <td class="text-right src linenos"><a class="normal" id="L161" href="#L161">161</a></td>
         <td class="text-right src linenos ws-unset">
         </td>
-        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">76928</td>
-        <td class="src coveredLine show_coveredLine"><span class="kt">void</span><span class="o">*</span><span class="w"> </span><span class="nf">HostGroupMemory</span><span class="p">(</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">bytes</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src"><span class="p">}</span><span class="w"> </span><span class="c1">// namespace chrono_compute::device::backends::cpu</span></td>
       </tr>
       <tr>
         <td class="text-right src linenos"><a class="normal" id="L162" href="#L162">162</a></td>
         <td class="text-right src linenos ws-unset">
         </td>
-        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">76928</td>
-        <td class="src coveredLine show_coveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">backends</span><span class="o">::</span><span class="n">cpu</span><span class="o">::</span><span class="n">t_lanes</span><span class="p">.</span><span class="n">Claim</span><span class="p">(</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">bytes</span><span class="p">);</span></td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src"></td>
       </tr>
       <tr>
         <td class="text-right src linenos"><a class="normal" id="L163" href="#L163">163</a></td>
         <td class="text-right src linenos ws-unset">
         </td>
         <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
-        <td class="src"><span class="p">}</span></td>
+        <td class="src"><span class="k">namespace</span><span class="w"> </span><span class="nn">chrono_compute</span><span class="o">::</span><span class="nn">device</span><span class="w"> </span><span class="p">{</span></td>
       </tr>
       <tr>
         <td class="text-right src linenos"><a class="normal" id="L164" href="#L164">164</a></td>
@@ -1440,11 +1456,67 @@
         <td class="text-right src linenos"><a class="normal" id="L165" href="#L165">165</a></td>
         <td class="text-right src linenos ws-unset">
         </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">345728</td>
+        <td class="src coveredLine show_coveredLine"><span class="kt">void</span><span class="w"> </span><span class="nf">HostGroupBarrier</span><span class="p">()</span><span class="w"> </span><span class="p">{</span></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L166" href="#L166">166</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">345728</td>
+        <td class="src coveredLine show_coveredLine"><span class="w">    </span><span class="n">backends</span><span class="o">::</span><span class="n">cpu</span><span class="o">::</span><span class="n">GetLaneScheduler</span><span class="p">().</span><span class="n">Sync</span><span class="p">();</span></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L167" href="#L167">167</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">345728</td>
+        <td class="src coveredLine show_coveredLine"><span class="p">}</span></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L168" href="#L168">168</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src"></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L169" href="#L169">169</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">76928</td>
+        <td class="src coveredLine show_coveredLine"><span class="kt">void</span><span class="o">*</span><span class="w"> </span><span class="nf">HostGroupMemory</span><span class="p">(</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">bytes</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L170" href="#L170">170</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">76928</td>
+        <td class="src coveredLine show_coveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">backends</span><span class="o">::</span><span class="n">cpu</span><span class="o">::</span><span class="n">GetLaneScheduler</span><span class="p">().</span><span class="n">Claim</span><span class="p">(</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">bytes</span><span class="p">);</span></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L171" href="#L171">171</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src"><span class="p">}</span></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L172" href="#L172">172</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
+        <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
+        <td class="src"></td>
+      </tr>
+      <tr>
+        <td class="text-right src linenos"><a class="normal" id="L173" href="#L173">173</a></td>
+        <td class="text-right src linenos ws-unset">
+        </td>
         <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
         <td class="src"><span class="p">}</span><span class="w"> </span><span class="c1">// namespace chrono_compute::device</span></td>
       </tr>
       <tr>
-        <td class="text-right src linenos"><a class="normal" id="L166" href="#L166">166</a></td>
+        <td class="text-right src linenos"><a class="normal" id="L174" href="#L174">174</a></td>
         <td class="text-right src linenos ws-unset">
         </td>
         <td class="linecount pr-2 pl-2 color-fg-muted text-right"></td>
@@ -1457,7 +1529,7 @@
         <hr class="block-separator"/>
         <footer class="text-center">
           Created using <a href="http://gcovr.com/en/8.9">GCOVR (Version 8.9)</a>
-          at 2026-12-04 20:20:08+00:00
+          at 2026-12-05 15:06:39+00:00
         </footer>
       </div>
     </div>
