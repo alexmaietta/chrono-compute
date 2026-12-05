@@ -111,19 +111,27 @@ class PoolBlock {
 
 struct PooledBlocks {
     void Return(PoolBlock& block, uint32_t offset, uint32_t units) {
+        std::unique_ptr<PoolBlock> freedAfterUnlock;
         const std::lock_guard<std::mutex> lock(mutex);
         block.Give(offset, units);
-        if (!block.Unused()) {
-            return;
+        if (block.Unused()) {
+            freedAfterUnlock = DetachSpare(block);
         }
+    }
 
+    std::unique_ptr<PoolBlock> DetachSpare(const PoolBlock& block) {
         std::vector<std::unique_ptr<PoolBlock>>& typed = blocks[size_t(block.Type())];
         const auto unused = std::count_if(typed.begin(), typed.end(),
                                           [](const auto& held) { return held->Unused(); });
-        if (unused > 1) {
-            typed.erase(std::find_if(typed.begin(), typed.end(),
-                                     [&](const auto& held) { return held.get() == &block; }));
+        if (unused < 2) {
+            return nullptr;
         }
+
+        const auto found = std::find_if(typed.begin(), typed.end(),
+                                        [&](const auto& held) { return held.get() == &block; });
+        std::unique_ptr<PoolBlock> spare = std::move(*found);
+        typed.erase(found);
+        return spare;
     }
 
     std::mutex mutex;
@@ -166,16 +174,19 @@ BlockPool::BlockPool(backends::BackendDevice& backend)
 std::shared_ptr<const Allocation> BlockPool::Allocate(uint64_t bytes, MemoryType memory) {
     const uint32_t units =
         uint32_t(std::max<uint64_t>(DivideRoundingUp(bytes, kAllocationAlignment), 1));
-    const std::lock_guard<std::mutex> lock(m_blocks->mutex);
-    std::vector<std::unique_ptr<PoolBlock>>& typed = m_blocks->blocks[size_t(memory)];
-    for (const std::unique_ptr<PoolBlock>& block : typed) {
-        if (const std::optional<TakenRange> taken = block->Take(units)) {
-            return std::make_shared<PooledAllocation>(m_blocks, *block, *taken, units);
+    {
+        const std::lock_guard<std::mutex> lock(m_blocks->mutex);
+        for (const std::unique_ptr<PoolBlock>& block : m_blocks->blocks[size_t(memory)]) {
+            if (const std::optional<TakenRange> taken = block->Take(units)) {
+                return std::make_shared<PooledAllocation>(m_blocks, *block, *taken, units);
+            }
         }
     }
 
-    typed.push_back(std::make_unique<PoolBlock>(m_backend.Allocate(kBlockBytes, memory), memory));
-    PoolBlock& block = *typed.back();
+    auto added = std::make_unique<PoolBlock>(m_backend.Allocate(kBlockBytes, memory), memory);
+    PoolBlock& block = *added;
+    const std::lock_guard<std::mutex> lock(m_blocks->mutex);
+    m_blocks->blocks[size_t(memory)].push_back(std::move(added));
     return std::make_shared<PooledAllocation>(m_blocks, block, *block.Take(units), units);
 }
 

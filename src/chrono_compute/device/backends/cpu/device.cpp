@@ -120,7 +120,7 @@ class CpuDevice final : public BackendDevice {
         return std::make_shared<BorrowedAllocation>(memory, std::move(keep));
     }
 
-    std::unique_ptr<BackendQueue> CreateQueue() override {
+    std::unique_ptr<BackendQueue> CreateQueue(QueueKind) override {
         return std::make_unique<CpuQueue>(m_health);
     }
 

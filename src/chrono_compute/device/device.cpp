@@ -62,7 +62,7 @@ struct Device::State {
           backend(backends::FindBackend(adapter.backend).createDevice(adapter, health)),
           allocator(*backend),
           kernels(*backend, backends::FindBackend(adapter.backend), desc.determinism),
-          initializer(backend->CreateQueue(), features) {}
+          initializer(backend->CreateQueue(QueueKind::Copy), features) {}
 
     AdapterInfo adapter;
     Features features;
@@ -199,8 +199,8 @@ TrafficStats Device::Traffic() const {
 }
 
 CommandQueue& Device::AddQueue(QueueKind kind) {
-    auto sink = std::make_unique<QueueSink>(m_state->backend->CreateQueue(), m_state->initializer,
-                                            m_state->traffic);
+    auto sink = std::make_unique<QueueSink>(m_state->backend->CreateQueue(kind),
+                                            m_state->initializer, m_state->traffic);
     const std::shared_ptr<CommandQueue> queue(
         new CommandQueue(*this, kind, std::move(sink), m_state->services));
     m_state->queues[kind].push_back(queue);

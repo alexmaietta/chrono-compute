@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "chrono_compute/device/execution/commands.h"
+#include "chrono_compute/device/execution/operation.h"
 #include "chrono_compute/device/memory/allocation.h"
 #include "chrono_compute/device/memory/buffer.h"
 #include "chrono_compute/device/programs/entry_point.h"
@@ -48,7 +49,7 @@ class BackendDevice {
     virtual std::shared_ptr<const Allocation> Allocate(uint64_t bytes, MemoryType memory) = 0;
     virtual std::shared_ptr<const Allocation> Borrow(util::Span<std::byte> memory,
                                                      std::shared_ptr<void> keep) = 0;
-    virtual std::unique_ptr<BackendQueue> CreateQueue() = 0;
+    virtual std::unique_ptr<BackendQueue> CreateQueue(QueueKind kind) = 0;
     virtual std::shared_ptr<const BackendKernel> LoadKernel(const EmbeddedCode& code,
                                                             const EntryPointInfo& entry) = 0;
 };
