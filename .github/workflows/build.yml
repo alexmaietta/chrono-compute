@@ -41,14 +41,48 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Install Ninja, ccache and pkg-config
+      - name: Install Ninja, ccache, pkg-config and lavapipe
         timeout-minutes: 10
         run: |
           case "$RUNNER_OS" in
-            Linux) sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update && sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install -y ninja-build ccache pkg-config ;;
-            macOS) brew install ninja ccache ;;
-            Windows) choco install ninja ccache --no-progress -y ;;
+            Linux)
+              sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update && sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install -y ninja-build ccache pkg-config libvulkan1 mesa-vulkan-drivers
+              icd=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json | head -n1)
+              {
+                echo "VK_DRIVER_FILES=$icd"
+                echo "VK_ICD_FILENAMES=$icd"
+              } >> "$GITHUB_ENV"
+              ;;
+            macOS)
+              brew install ninja ccache mesa vulkan-loader
+              prefix=$(brew --prefix)
+              icd=$(ls "$prefix"/share/vulkan/icd.d/lvp_icd*.json | head -n1)
+              {
+                echo "VK_DRIVER_FILES=$icd"
+                echo "VK_ICD_FILENAMES=$icd"
+                echo "DYLD_FALLBACK_LIBRARY_PATH=$prefix/lib:/usr/local/lib:/usr/lib"
+              } >> "$GITHUB_ENV"
+              ;;
+            Windows)
+              choco install ninja ccache --no-progress -y
+              vulkan="$RUNNER_TEMP/vulkan"
+              mkdir -p "$vulkan" && cd "$vulkan"
+              curl -fsSL --retry 3 -o mesa.7z https://github.com/pal1000/mesa-dist-win/releases/download/26.2.4/mesa3d-26.2.4-release-msvc.7z
+              curl -fsSL --retry 3 -o loader.zip https://sdk.lunarg.com/sdk/download/1.4.363.0/windows/VulkanRT-X64-1.4.363.0-Components.zip
+              echo "351fc8c8b695878ffb3eaa044b3ead08672a48b1a045e3c3e3975811df0f6695  mesa.7z" | sha256sum -c -
+              echo "a25a927aa8b9f0371048f1861cf88ac3b9bc9b1fb332c42d897c8ab32695769a  loader.zip" | sha256sum -c -
+              7z x -y -omesa mesa.7z > /dev/null
+              7z x -y -oloader loader.zip > /dev/null
+              cp loader/*/x64/vulkan-1.dll mesa/x64/
+              cygpath -w "$vulkan/mesa/x64" >> "$GITHUB_PATH"
+              reg add 'HKLM\SOFTWARE\Khronos\Vulkan\Drivers' //f //t REG_DWORD //d 0 \
+                //v "$(cygpath -w "$vulkan/mesa/x64/lvp_icd.x86_64.json")"
+              ;;
           esac
+
+      - uses: ./.github/actions/vulkan-validation
+        if: (runner.os == 'Linux' && runner.arch == 'X64') || runner.os == 'macOS'
+        timeout-minutes: 10
 
       - name: Pin CMake to Ubuntu 22.04's 3.22
         if: runner.os == 'Linux'
@@ -95,6 +129,8 @@ jobs:
           key: ccache-${{ matrix.name }}-${{ github.sha }}
 
       - name: Test
+        env:
+          CHRONO_COMPUTE_TEST_BACKEND: cpu,vulkan
         run: ctest --preset ci -j
 
       - name: Type-check the Python tests against the stubs

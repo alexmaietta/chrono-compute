@@ -25,11 +25,16 @@ jobs:
 
       - run: python -m pip install gcovr
 
-      - name: Install Ninja, ccache and pkg-config
+      - name: Install Ninja, ccache, pkg-config and lavapipe
         timeout-minutes: 10
         run: |
           sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update
-          sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install -y ninja-build ccache pkg-config
+          sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install -y ninja-build ccache pkg-config libvulkan1 mesa-vulkan-drivers
+          icd=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json | head -n1)
+          {
+            echo "VK_DRIVER_FILES=$icd"
+            echo "VK_ICD_FILENAMES=$icd"
+          } >> "$GITHUB_ENV"
 
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -47,6 +52,8 @@ jobs:
           ccache --show-stats
 
       - name: Test
+        env:
+          CHRONO_COMPUTE_TEST_BACKEND: cpu,vulkan
         run: ctest --preset coverage -j
 
       - name: Report
