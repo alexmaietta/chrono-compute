@@ -197,7 +197,7 @@ Operation CommandQueue::Launch(const EntryPointInfo& entry, const Extent& extent
 
     const std::vector<PointerUse> uses =
         FindPointerUses(entry, params, m_state->services.allocator);
-    std::vector<Access> accesses;
+    std::vector<ResourceAccess> accesses;
     for (const PointerUse& use : uses) {
         const uint64_t bytes = use.allocation->bytes - use.start;
         accesses.push_back({*use.allocation, use.start, bytes, AccessMode::Write});
@@ -316,6 +316,64 @@ backends::TimelinePoint CommandQueue::FlushThrough(uint64_t value) {
         m_state->Submit();
     }
     return {m_state->sink->Timeline(), value};
+}
+
+Operation CommandQueue::Write(const Texture&, const TextureRegion&, util::Span<const std::byte>) {
+    util::ThrowUnimplemented("CommandQueue::Write to a texture");
+}
+
+Download CommandQueue::ReadAsync(const Texture&, const TextureRegion&) {
+    util::ThrowUnimplemented("CommandQueue::ReadAsync from a texture");
+}
+
+Operation CommandQueue::Copy(const Texture&, const TextureRegion&, const Texture&,
+                             const TextureRegion&) {
+    util::ThrowUnimplemented("CommandQueue::Copy between textures");
+}
+
+Operation CommandQueue::Copy(const Texture&, const TextureRegion&, const BufferRange&) {
+    util::ThrowUnimplemented("CommandQueue::Copy from a buffer to a texture");
+}
+
+Operation CommandQueue::Copy(const BufferRange&, const Texture&, const TextureRegion&) {
+    util::ThrowUnimplemented("CommandQueue::Copy from a texture to a buffer");
+}
+
+Operation CommandQueue::GenerateMips(const Texture&) {
+    util::ThrowUnimplemented("CommandQueue::GenerateMips");
+}
+
+Operation CommandQueue::Launch(const EntryPointInfo&, const Extent&, util::Span<const std::byte>,
+                               util::Span<const Access>) {
+    util::ThrowUnimplemented("CommandQueue::Launch with declared accesses");
+}
+
+Operation CommandQueue::Record(const ExtensionCommandRecord&) {
+    util::ThrowUnimplemented("CommandQueue::Record");
+}
+
+void CommandQueue::Wait(Timeline&, uint64_t) {
+    util::ThrowUnimplemented("CommandQueue::Wait on a timeline");
+}
+
+void CommandQueue::Signal(Timeline&, uint64_t) {
+    util::ThrowUnimplemented("CommandQueue::Signal");
+}
+
+int64_t CommandQueue::NativeStream() const {
+    util::ThrowUnimplemented("CommandQueue::NativeStream");
+}
+
+void CommandQueue::FollowStream(int64_t) {
+    util::ThrowUnimplemented("CommandQueue::FollowStream");
+}
+
+void CommandQueue::MakeStreamWait(const Operation&, int64_t) {
+    util::ThrowUnimplemented("CommandQueue::MakeStreamWait");
+}
+
+std::optional<std::chrono::nanoseconds> CommandQueue::GpuTime(const Operation&) const {
+    util::ThrowUnimplemented("CommandQueue::GpuTime");
 }
 
 } // namespace chrono_compute::device

@@ -51,7 +51,14 @@ std::chrono::seconds ReadStallLimit() {
     return std::chrono::seconds(seconds);
 }
 
+constexpr Stages kUnmappedStages =
+    Stages::AccelBuild | Stages::RayTracing | Stages::Vertex | Stages::Fragment | Stages::Host;
+
 VkPipelineStageFlags2 MapStages(Stages stages) {
+    if (Includes(stages, kUnmappedStages)) {
+        util::ThrowUnimplemented("barriers around ray tracing, raster and host stages on Vulkan");
+    }
+
     VkPipelineStageFlags2 mapped = VK_PIPELINE_STAGE_2_NONE;
     if (Includes(stages, Stages::Transfer)) {
         mapped |= VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT;

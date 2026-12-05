@@ -26,6 +26,7 @@ chrono_compute_library(
         backends/vulkan/vulkan.h
         device.cpp
         execution/commands.h
+        execution/extension.cpp
         execution/graph.cpp
         execution/health.cpp
         execution/health.h
@@ -41,6 +42,7 @@ chrono_compute_library(
         execution/services.h
         execution/sinks.cpp
         execution/sinks.h
+        execution/timeline.cpp
         execution/transient_arena.cpp
         execution/transient_arena.h
         memory/alignment.h
@@ -53,15 +55,24 @@ chrono_compute_library(
         memory/pool.h
         memory/resource.cpp
         memory/resource.h
+        memory/texture.cpp
+        native/cuda.cpp
+        native/hip.cpp
+        native/metal.cpp
+        native/vulkan.cpp
         ref.cpp
         runtime.cpp
     PUBLIC_HEADERS
         adapter.h
         device.h
+        execution/access.h
+        execution/extension.h
         execution/graph.h
         execution/launch.h
         execution/operation.h
         execution/queue.h
+        execution/timeline.h
+        interop.h
         kernels/atomic.slang
         kernels/group.slang
         kernels/host_atomics.h
@@ -69,8 +80,14 @@ chrono_compute_library(
         kernels/host_runtime.h
         kernels/ptr.h
         kernels/shared.h
+        kernels/textures.h
         kernels/wave.slang
         memory/buffer.h
+        memory/texture.h
+        native/cuda.h
+        native/hip.h
+        native/metal.h
+        native/vulkan.h
         programs/entry_point.h
         ref.h
         runtime.h

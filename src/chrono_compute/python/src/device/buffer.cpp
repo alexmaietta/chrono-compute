@@ -24,13 +24,15 @@ void BindDeviceBuffer(nb::module_& module) {
         .def(
             "__init__",
             [](device::BufferDesc* desc, uint64_t bytes, device::MemoryType memory,
-               std::string label) {
-                new (desc) device::BufferDesc{bytes, memory, std::move(label)};
+               std::string label, bool exportable) {
+                new (desc) device::BufferDesc{bytes, memory, std::move(label), exportable};
             },
-            "bytes"_a, "memory"_a = device::MemoryType::Device, "label"_a = "")
+            "bytes"_a, "memory"_a = device::MemoryType::Device, "label"_a = "",
+            "exportable"_a = false)
         .def_rw("bytes", &device::BufferDesc::bytes)
         .def_rw("memory", &device::BufferDesc::memory)
-        .def_rw("label", &device::BufferDesc::label);
+        .def_rw("label", &device::BufferDesc::label)
+        .def_rw("exportable", &device::BufferDesc::exportable);
 
     nb::class_<device::MemoryStats>(module, "MemoryStats")
         .def(nb::init<>())
@@ -50,7 +52,8 @@ void BindDeviceBuffer(nb::module_& module) {
         .def_prop_ro("address", &device::Buffer::Address)
         .def("host_view", &device::Buffer::HostView, nb::keep_alive<0, 1>())
         .def("slice", &device::Buffer::Slice, "offset"_a, "bytes"_a)
-        .def("all", &device::Buffer::All);
+        .def("all", &device::Buffer::All)
+        .def("export", &device::Buffer::Export);
 
     nb::class_<device::BufferRange>(module, "BufferRange")
         .def(nb::init<device::Ref<device::Buffer>, uint64_t, uint64_t>(), "buffer"_a, "offset"_a,

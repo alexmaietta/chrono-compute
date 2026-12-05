@@ -12,13 +12,16 @@ if sys.platform == "win32" and importlib.util.find_spec("chrono_compute_libs") i
 from . import _chrono_compute
 from ._chrono_compute import device, profiler, tensor, util
 
-sys.modules.update(
-    {
-        value.__name__: value
-        for value in vars(_chrono_compute).values()
-        if isinstance(value, ModuleType)
-    }
-)
+
+def _register_submodules(parent: ModuleType) -> None:
+    for value in vars(parent).values():
+        ours = isinstance(value, ModuleType) and value.__name__.startswith(__name__ + ".")
+        if ours and value.__name__ not in sys.modules:
+            sys.modules[value.__name__] = value
+            _register_submodules(value)
+
+
+_register_submodules(_chrono_compute)
 
 __version__ = util.get_build_info().full_version
 

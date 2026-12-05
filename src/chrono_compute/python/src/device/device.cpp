@@ -32,9 +32,13 @@ void BindDevice(nb::module_& module) {
     BindDeviceBuffer(module);
     BindDeviceLaunch(module);
     BindDeviceOperation(module);
+    BindDeviceTexture(module);
+    BindDeviceInterop(module);
+    BindDeviceAccess(module);
     BindDeviceQueue(module);
     BindDeviceClass(module);
     BindDeviceRuntime(module);
+    BindDeviceNative(module);
 }
 
 PythonMemory HoldPythonMemory(const nb::object& memory) {
@@ -64,13 +68,46 @@ namespace {
 void BindDeviceClass(nb::module_& module) {
     using device::Device;
 
+    const nb::class_<device::Adoption> adoptionClass(module, "Adoption");
+
     nb::class_<device::DeviceDesc>(module, "DeviceDesc")
         .def(nb::init<>())
         .def_rw("backend", &device::DeviceDesc::backend)
         .def_rw("adapter", &device::DeviceDesc::adapter)
         .def_rw("required", &device::DeviceDesc::required)
         .def_rw("withheld", &device::DeviceDesc::withheld)
-        .def_rw("determinism", &device::DeviceDesc::determinism);
+        .def_rw("determinism", &device::DeviceDesc::determinism)
+        .def_prop_rw(
+            "adoption",
+            [](const device::DeviceDesc& desc) {
+                return std::const_pointer_cast<device::Adoption>(desc.adoption);
+            },
+            [](device::DeviceDesc& desc, std::shared_ptr<device::Adoption> adoption) {
+                desc.adoption = std::move(adoption);
+            },
+            nb::arg("adoption").none());
+
+    nb::enum_<device::QueuePriority>(module, "QueuePriority")
+        .value("LOW", device::QueuePriority::Low)
+        .value("NORMAL", device::QueuePriority::Normal)
+        .value("HIGH", device::QueuePriority::High);
+
+    nb::class_<device::QueueDesc>(module, "QueueDesc")
+        .def(nb::init<>())
+        .def(
+            "__init__",
+            [](device::QueueDesc* desc, device::QueueKind kind, device::QueuePriority priority,
+               bool timing) { new (desc) device::QueueDesc{kind, priority, timing}; },
+            "kind"_a, "priority"_a = device::QueuePriority::Normal, "timing"_a = false)
+        .def_rw("kind", &device::QueueDesc::kind)
+        .def_rw("priority", &device::QueueDesc::priority)
+        .def_rw("timing", &device::QueueDesc::timing);
+
+    nb::class_<device::HeapBudget>(module, "HeapBudget")
+        .def(nb::init<>())
+        .def_rw("used_bytes", &device::HeapBudget::usedBytes)
+        .def_rw("budget_bytes", &device::HeapBudget::budgetBytes)
+        .def_rw("device_local", &device::HeapBudget::deviceLocal);
 
     module.def("enumerate_adapters", &device::EnumerateAdapters, "backend"_a = nb::none());
 
@@ -96,13 +133,27 @@ void BindDeviceClass(nb::module_& module) {
             "kind"_a = device::QueueKind::Compute, nb::keep_alive<0, 1>())
         .def(
             "create_queue",
-            [](Device& device, device::QueueKind kind) {
-                return device.CreateQueue(kind).shared_from_this();
+            [](Device& device, const device::QueueDesc& desc) {
+                return device.CreateQueue(desc).shared_from_this();
             },
-            "kind"_a = device::QueueKind::Compute, nb::keep_alive<0, 1>())
+            "desc"_a = device::QueueDesc{}, nb::keep_alive<0, 1>())
+        .def(
+            "adopt_stream",
+            [](Device& device, int64_t stream) {
+                return device.AdoptStream(stream).shared_from_this();
+            },
+            "stream"_a, nb::keep_alive<0, 1>())
+        .def("import_buffer", &Device::ImportBuffer, "memory"_a, "label"_a = "")
+        .def("create_texture", &Device::CreateTexture, "desc"_a)
+        .def("import_texture", &Device::ImportTexture, "memory"_a, "desc"_a)
+        .def("create_sampler", &Device::CreateSampler, "desc"_a)
+        .def("supports", &Device::Supports, "format"_a, "usage"_a)
+        .def("create_timeline", &Device::CreateTimeline, "desc"_a = device::TimelineDesc{})
+        .def("import_timeline", &Device::ImportTimeline, "timeline"_a)
         .def("flush", &Device::Flush)
         .def("synchronize", &Device::Synchronize, nb::call_guard<nb::gil_scoped_release>())
         .def("memory_usage", &Device::MemoryUsage)
+        .def("memory_budget", &Device::MemoryBudget)
         .def("traffic", &Device::Traffic);
 }
 

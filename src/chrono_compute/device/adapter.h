@@ -15,7 +15,7 @@
 
 namespace chrono_compute::device {
 
-enum class Backend : uint32_t { Cpu, Vulkan };
+enum class Backend : uint32_t { Cpu, Vulkan, Cuda, Hip, Metal };
 
 enum class Feature : uint32_t {
     HostMemoryAccess,
@@ -27,9 +27,25 @@ enum class Feature : uint32_t {
     DeterministicDoubles,
     Storage8Bit,
     Storage16Bit,
+    NativeGraphs,
+    ExternalMemory,
+    ExternalTimelines,
+    Raster,
+    Present,
+    MeshShaders,
+    RayQuery,
+    AccelStructures,
+    RayTracingPipeline,
+    OpacityMicromaps,
+    ClusterAccels,
+    PartitionedAccels,
+    SphereAccels,
+    CooperativeVectors,
+    GpuTimestamps,
+    SparseResidency,
 };
 
-inline constexpr size_t kFeatureCount = size_t(Feature::Storage16Bit) + 1;
+inline constexpr size_t kFeatureCount = size_t(Feature::SparseResidency) + 1;
 
 class Features {
   public:
@@ -84,6 +100,12 @@ struct Limits {
     uint32_t maxParamBytes = 0;
     uint32_t maxGroupThreads = 0;
     std::vector<uint32_t> waveSizes;
+    uint32_t maxTextureSize1D = 0;
+    uint32_t maxTextureSize2D = 0;
+    uint32_t maxTextureSize3D = 0;
+    uint32_t maxTextureSizeCube = 0;
+    uint32_t maxTextureLayers = 0;
+    uint32_t maxSamplers = 0;
 };
 
 inline constexpr size_t kUuidBytes = 16;

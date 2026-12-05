@@ -8,6 +8,7 @@ Checks: >
   -bugprone-macro-parentheses,
   cert-err58-cpp,
   clang-analyzer-*,
+  -clang-analyzer-optin.core.EnumCastOutOfRange,
   -clang-analyzer-optin.performance.Padding,
   concurrency-mt-unsafe,
   cppcoreguidelines-missing-std-forward,

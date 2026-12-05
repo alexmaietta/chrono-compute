@@ -70,7 +70,7 @@ class QueueSink final : public SubmissionSink {
 };
 
 struct CapturedGraph : RecordedGraph {
-    std::vector<Access> accesses;
+    std::vector<ResourceAccess> accesses;
     Retained retained;
     std::map<size_t, std::shared_ptr<const Allocation>> updatedParams;
     Stages stages = Stages::None;

@@ -85,18 +85,49 @@ endforeach()
 add_custom_target(chrono_compute_python_package ALL DEPENDS ${chrono_compute_python_copies})
 add_dependencies(_chrono_compute chrono_compute_python_package)
 
+set(chrono_compute_stub_modules
+    _chrono_compute
+    ${chrono_compute_python_modules}
+    device.cuda
+    device.hip
+    device.metal
+    device.vulkan
+)
 set(chrono_compute_stub_files "")
-foreach(stub IN ITEMS _chrono_compute ${chrono_compute_python_modules})
+foreach(stub IN LISTS chrono_compute_stub_modules)
+    string(
+        REPLACE "."
+        "/"
+        stub_path
+        "${stub}"
+    )
+    set(stub_file "${stub_path}.pyi")
+    foreach(other IN LISTS chrono_compute_stub_modules)
+        string(
+            FIND "${other}"
+            "${stub}."
+            child
+        )
+        if(child EQUAL 0)
+            set(stub_file "${stub_path}/__init__.pyi")
+        endif()
+    endforeach()
+    string(
+        REPLACE "."
+        "_"
+        stub_target
+        "${stub}"
+    )
     nanobind_add_stub(
-        chrono_compute_stub_${stub}
+        chrono_compute_stub_${stub_target}
         MODULE chrono_compute.${stub}
         PYTHON_PATH "${CHRONO_COMPUTE_PYTHON_DIR}"
-        OUTPUT "${chrono_compute_package_dir}/${stub}.pyi"
+        OUTPUT "${chrono_compute_package_dir}/${stub_file}"
         DEPENDS
             _chrono_compute
             chrono_compute_python_package
     )
-    list(APPEND chrono_compute_stub_files "${chrono_compute_package_dir}/${stub}.pyi")
+    list(APPEND chrono_compute_stub_files "${stub_file}")
 endforeach()
 
 if(CHRONO_COMPUTE_BUILD_TESTS)
@@ -121,10 +152,9 @@ endif()
 
 if(SKBUILD)
     install(TARGETS _chrono_compute LIBRARY DESTINATION chrono_compute)
-    install(
-        FILES
-            ${chrono_compute_python_sources}
-            ${chrono_compute_stub_files}
-        DESTINATION chrono_compute
-    )
+    install(FILES ${chrono_compute_python_sources} DESTINATION chrono_compute)
+    foreach(stub_file IN LISTS chrono_compute_stub_files)
+        get_filename_component(stub_directory "chrono_compute/${stub_file}" DIRECTORY)
+        install(FILES "${chrono_compute_package_dir}/${stub_file}" DESTINATION "${stub_directory}")
+    endforeach()
 endif()

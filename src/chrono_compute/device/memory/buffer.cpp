@@ -54,6 +54,10 @@ BufferRange Buffer::All() {
     return Slice(0, m_desc.bytes);
 }
 
+ExportedMemory Buffer::Export() const {
+    util::ThrowUnimplemented("Buffer::Export");
+}
+
 Ref<Buffer> BufferAccess::Create(Ref<Device> device, BufferDesc desc,
                                  std::shared_ptr<const Allocation> storage,
                                  uint64_t storageOffset) {

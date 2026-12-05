@@ -31,6 +31,14 @@ void BindDeviceQueue(nb::module_& module);
 
 void BindDeviceRuntime(nb::module_& module);
 
+void BindDeviceTexture(nb::module_& module);
+
+void BindDeviceInterop(nb::module_& module);
+
+void BindDeviceAccess(nb::module_& module);
+
+void BindDeviceNative(nb::module_& module);
+
 struct PythonMemory {
     util::Span<std::byte> bytes;
     std::shared_ptr<void> keep;

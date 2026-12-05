@@ -42,7 +42,18 @@ def test_features_combine_like_sets() -> None:
 def test_cpu_runs_every_kernel_feature() -> None:
     gpu = create_cpu_device()
 
-    assert all(gpu.has(feature) for feature in device.Feature)
+    kernel_features = [
+        device.Feature.HOST_MEMORY_ACCESS,
+        device.Feature.HOST_MEMORY_IMPORT,
+        device.Feature.FLOAT64,
+        device.Feature.INT64_ATOMICS,
+        device.Feature.FLOAT_ATOMICS,
+        device.Feature.DETERMINISTIC_FLOATS,
+        device.Feature.DETERMINISTIC_DOUBLES,
+        device.Feature.STORAGE8_BIT,
+        device.Feature.STORAGE16_BIT,
+    ]
+    assert all(gpu.has(feature) for feature in kernel_features)
     assert device.feature_name(device.Feature.DETERMINISTIC_DOUBLES) == "DeterministicDoubles"
     assert device.feature_name(device.Feature.DETERMINISTIC_FLOATS) == "DeterministicFloats"
     assert device.feature_name(device.Feature.STORAGE8_BIT) == "Storage8Bit"

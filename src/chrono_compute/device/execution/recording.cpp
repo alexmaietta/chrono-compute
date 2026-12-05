@@ -10,7 +10,7 @@
 
 namespace chrono_compute::device {
 
-void Recording::Record(Command command, util::Span<const Access> accesses, Stages stages) {
+void Recording::Record(Command command, util::Span<const ResourceAccess> accesses, Stages stages) {
     if (m_hazards.Conflicts(accesses)) {
         SeparatePhase();
     }
@@ -24,8 +24,9 @@ void Recording::RecordCopy(const BufferRange& destination, const BufferRange& so
     const Location to = BufferAccess::Locate(destination);
     const Location from = BufferAccess::Locate(source);
     const uint64_t bytes = source.Bytes();
-    const Access accesses[] = {{from.allocation.get(), from.offset, bytes, AccessMode::Read},
-                               {to.allocation.get(), to.offset, bytes, AccessMode::Write}};
+    const ResourceAccess accesses[] = {
+        {from.allocation.get(), from.offset, bytes, AccessMode::Read},
+        {to.allocation.get(), to.offset, bytes, AccessMode::Write}};
     Record(CopyCommand{to, from, bytes}, accesses, Stages::Transfer);
     Retain(BufferAccess::Storage(destination));
     Retain(BufferAccess::Storage(source));
@@ -34,7 +35,7 @@ void Recording::RecordCopy(const BufferRange& destination, const BufferRange& so
 void Recording::RecordFill(const BufferRange& destination, uint32_t value) {
     const Location to = BufferAccess::Locate(destination);
     const uint64_t bytes = destination.Bytes();
-    const Access access{to.allocation.get(), to.offset, bytes, AccessMode::Write};
+    const ResourceAccess access{to.allocation.get(), to.offset, bytes, AccessMode::Write};
     Record(FillCommand{to, bytes, value}, {&access, 1}, Stages::Transfer);
     Retain(BufferAccess::Storage(destination));
 }
@@ -86,13 +87,13 @@ void Recording::ClosePhase() {
     }
 }
 
-bool HazardTracker::Conflicts(util::Span<const Access> accesses) const {
+bool HazardTracker::Conflicts(util::Span<const ResourceAccess> accesses) const {
     return std::any_of(accesses.begin(), accesses.end(),
-                       [this](const Access& access) { return Conflicts(access); });
+                       [this](const ResourceAccess& access) { return Conflicts(access); });
 }
 
-void HazardTracker::Add(util::Span<const Access> accesses) {
-    for (const Access& access : accesses) {
+void HazardTracker::Add(util::Span<const ResourceAccess> accesses) {
+    for (const ResourceAccess& access : accesses) {
         Touched& touched = m_touched[&access.resource.get()];
         ByteRanges& ranges = access.mode == AccessMode::Read ? touched.reads : touched.writes;
         ranges.Add(access.offset, access.offset + access.bytes);
@@ -103,7 +104,7 @@ void HazardTracker::Clear() {
     m_touched.clear();
 }
 
-bool HazardTracker::Conflicts(const Access& access) const {
+bool HazardTracker::Conflicts(const ResourceAccess& access) const {
     const auto found = m_touched.find(&access.resource.get());
     if (found == m_touched.end()) {
         return false;

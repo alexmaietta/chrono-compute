@@ -7,6 +7,7 @@
 #include <string>
 #include <string_view>
 
+#include "chrono_compute/device/interop.h"
 #include "chrono_compute/device/ref.h"
 #include "chrono_compute/device_export.h"
 #include "chrono_compute/util/span.h"
@@ -23,6 +24,7 @@ struct BufferDesc {
     uint64_t bytes = 0;
     MemoryType memory = MemoryType::Device;
     std::string label;
+    bool exportable = false;
 };
 
 struct MemoryStats {
@@ -45,6 +47,8 @@ class CHRONO_COMPUTE_DEVICE_API Buffer : public RefCounted {
 
     BufferRange Slice(uint64_t offset, uint64_t bytes);
     BufferRange All();
+
+    ExportedMemory Export() const;
 
   private:
     friend class BufferAccess;

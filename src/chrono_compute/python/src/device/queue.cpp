@@ -3,6 +3,8 @@
 
 #include <vector>
 
+#include <nanobind/stl/chrono.h>
+#include <nanobind/stl/optional.h>
 #include <nanobind/stl/shared_ptr.h>
 #include <nanobind/stl/variant.h>
 #include <nanobind/stl/vector.h>
@@ -37,8 +39,14 @@ void BindDeviceQueue(nb::module_& module) {
                  return device::Ref<device::Device>(&queue.GetDevice());
              })
         .def_prop_ro("kind", &CommandQueue::Kind)
-        .def("write", &CommandQueue::Write, "destination"_a, "bytes"_a)
-        .def("copy", &CommandQueue::Copy, "destination"_a, "source"_a)
+        .def("write",
+             nb::overload_cast<const device::BufferRange&, util::Span<const std::byte>>(
+                 &CommandQueue::Write),
+             "destination"_a, "bytes"_a)
+        .def("copy",
+             nb::overload_cast<const device::BufferRange&, const device::BufferRange&>(
+                 &CommandQueue::Copy),
+             "destination"_a, "source"_a)
         .def("fill", &CommandQueue::Fill, "destination"_a, "value"_a)
         .def("upload", &CommandQueue::Upload, "bytes"_a)
         .def("scratch", &CommandQueue::Scratch, "bytes"_a)
@@ -54,12 +62,42 @@ void BindDeviceQueue(nb::module_& module) {
              nb::overload_cast<const device::BufferRange&, util::Span<std::byte>>(
                  &CommandQueue::ReadAsync),
              "source"_a, "destination"_a, nb::keep_alive<0, 3>())
+        .def("write",
+             nb::overload_cast<const device::Texture&, const device::TextureRegion&,
+                               util::Span<const std::byte>>(&CommandQueue::Write),
+             "destination"_a, "region"_a, "bytes"_a)
+        .def("read_async",
+             nb::overload_cast<const device::Texture&, const device::TextureRegion&>(
+                 &CommandQueue::ReadAsync),
+             "source"_a, "region"_a)
+        .def("copy",
+             nb::overload_cast<const device::Texture&, const device::TextureRegion&,
+                               const device::Texture&, const device::TextureRegion&>(
+                 &CommandQueue::Copy),
+             "destination"_a, "to"_a, "source"_a, "from_"_a)
+        .def("copy",
+             nb::overload_cast<const device::Texture&, const device::TextureRegion&,
+                               const device::BufferRange&>(&CommandQueue::Copy),
+             "destination"_a, "to"_a, "source"_a)
+        .def("copy",
+             nb::overload_cast<const device::BufferRange&, const device::Texture&,
+                               const device::TextureRegion&>(&CommandQueue::Copy),
+             "destination"_a, "source"_a, "from_"_a)
+        .def("generate_mips", &CommandQueue::GenerateMips, "texture"_a)
         .def(
             "launch",
             [](CommandQueue& queue, const device::EntryPointInfo& entry,
                const device::Extent& extent,
                util::Span<const std::byte> params) { return queue.Launch(entry, extent, params); },
             "entry"_a, "extent"_a, "params"_a = nb::bytes("", 0))
+        .def(
+            "launch",
+            [](CommandQueue& queue, const device::EntryPointInfo& entry,
+               const device::Extent& extent, util::Span<const std::byte> params,
+               const std::vector<device::Access>& accesses) {
+                return queue.Launch(entry, extent, params, accesses);
+            },
+            "entry"_a, "extent"_a, "params"_a, "accesses"_a)
         .def(
             "launch",
             [](CommandQueue& queue, const device::Graph& graph) { return queue.Launch(graph); },
@@ -76,10 +114,18 @@ void BindDeviceQueue(nb::module_& module) {
         .def("follow", &CommandQueue::Follow, "operation"_a)
         .def("mark", &CommandQueue::Mark)
         .def("flush", &CommandQueue::Flush)
-        .def("wait", &CommandQueue::Wait, "value"_a, nb::call_guard<nb::gil_scoped_release>())
+        .def("wait", nb::overload_cast<uint64_t>(&CommandQueue::Wait), "value"_a,
+             nb::call_guard<nb::gil_scoped_release>())
         .def("wait_idle", &CommandQueue::WaitIdle, nb::call_guard<nb::gil_scoped_release>())
         .def("submitted", &CommandQueue::Submitted)
-        .def("completed", &CommandQueue::Completed);
+        .def("completed", &CommandQueue::Completed)
+        .def("wait", nb::overload_cast<device::Timeline&, uint64_t>(&CommandQueue::Wait),
+             "timeline"_a, "value"_a, nb::call_guard<nb::gil_scoped_release>())
+        .def("signal", &CommandQueue::Signal, "timeline"_a, "value"_a)
+        .def("native_stream", &CommandQueue::NativeStream)
+        .def("follow_stream", &CommandQueue::FollowStream, "stream"_a)
+        .def("make_stream_wait", &CommandQueue::MakeStreamWait, "operation"_a, "stream"_a)
+        .def("gpu_time", &CommandQueue::GpuTime, "operation"_a);
 }
 
 } // namespace chrono_compute::python

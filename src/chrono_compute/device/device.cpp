@@ -142,7 +142,12 @@ std::vector<AdapterInfo> EnumerateAdapters(std::optional<Backend> backend) {
     return adapters;
 }
 
+Adoption::~Adoption() = default;
+
 Ref<Device> Device::Create(const DeviceDesc& desc) {
+    if (desc.adoption) {
+        util::ThrowUnimplemented("device adoption");
+    }
     return Ref<Device>(new Device(SelectAdapter(desc), desc));
 }
 
@@ -187,6 +192,9 @@ Determinism Device::GetDeterminism() const {
 }
 
 Ref<Buffer> Device::CreateBuffer(const BufferDesc& desc) {
+    if (desc.exportable) {
+        util::ThrowUnimplemented("exportable buffers");
+    }
     const uint64_t limit = m_state->adapter.limits.maxBufferBytes;
     if (desc.bytes > limit) {
         throw util::OutOfMemoryError(
@@ -221,18 +229,57 @@ Ref<Buffer> Device::Borrow(util::Span<std::byte> memory, std::shared_ptr<void> k
                                 std::move(borrowed.storage), borrowed.offset);
 }
 
+Ref<Buffer> Device::ImportBuffer(const ExportedMemory&, std::string_view) {
+    util::ThrowUnimplemented("Device::ImportBuffer");
+}
+
+Ref<Texture> Device::CreateTexture(const TextureDesc&) {
+    util::ThrowUnimplemented("Device::CreateTexture");
+}
+
+Ref<Texture> Device::ImportTexture(const ExportedMemory&, const TextureDesc&) {
+    util::ThrowUnimplemented("Device::ImportTexture");
+}
+
+Ref<Sampler> Device::CreateSampler(const SamplerDesc&) {
+    util::ThrowUnimplemented("Device::CreateSampler");
+}
+
+bool Device::Supports(Format, TextureUsage) const {
+    return false;
+}
+
+Ref<Timeline> Device::CreateTimeline(const TimelineDesc&) {
+    util::ThrowUnimplemented("Device::CreateTimeline");
+}
+
+Ref<Timeline> Device::ImportTimeline(const ExportedTimeline&) {
+    util::ThrowUnimplemented("Device::ImportTimeline");
+}
+
 CommandQueue& Device::GetQueue(QueueKind kind) {
     const std::lock_guard<std::mutex> lock(m_state->mutex);
     const std::vector<std::shared_ptr<CommandQueue>>& queues = m_state->queues[kind];
     return queues.empty() ? AddQueue(kind) : *queues.front();
 }
 
-CommandQueue& Device::CreateQueue(QueueKind kind) {
-    const std::lock_guard<std::mutex> lock(m_state->mutex);
-    if (m_state->queues[kind].empty()) {
-        AddQueue(kind);
+CommandQueue& Device::CreateQueue(const QueueDesc& desc) {
+    if (desc.priority != QueuePriority::Normal) {
+        util::ThrowUnimplemented("queue priorities");
     }
-    return AddQueue(kind);
+    if (desc.timing) {
+        util::ThrowUnimplemented("queue timing");
+    }
+
+    const std::lock_guard<std::mutex> lock(m_state->mutex);
+    if (m_state->queues[desc.kind].empty()) {
+        AddQueue(desc.kind);
+    }
+    return AddQueue(desc.kind);
+}
+
+CommandQueue& Device::AdoptStream(int64_t) {
+    util::ThrowUnimplemented("Device::AdoptStream");
 }
 
 void Device::Flush() {
@@ -250,6 +297,10 @@ void Device::Synchronize() {
 
 MemoryStats Device::MemoryUsage() const {
     return m_state->allocator.Stats();
+}
+
+std::vector<HeapBudget> Device::MemoryBudget() const {
+    util::ThrowUnimplemented("Device::MemoryBudget");
 }
 
 TrafficStats Device::Traffic() const {

@@ -98,6 +98,20 @@ def test_graph_updates_change_kernel_params() -> None:
     assert struct.unpack("<f", queue.read_async(values.all()).bytes()) == (5.0,)
 
 
+def test_launches_with_declared_accesses_are_unimplemented() -> None:
+    gpu = create_cpu_device()
+    values = gpu.create_buffer(device.BufferDesc(4))
+    access = device.Access(values.all(), device.AccessMode.WRITE)
+    params = ADD_PARAMS.pack(values.address, 1, 1.0)
+
+    with pytest.raises(util.UnsupportedError, match="declared accesses isn't implemented yet"):
+        gpu.get_queue().launch(
+            chrono_compute_consumer.add_scalar, device.Threads(1), params, [access]
+        )
+    assert access.mode == device.AccessMode.WRITE
+    assert device.Stages.TRANSFER | device.Stages.COMPUTE != device.Stages.NONE
+
+
 def test_launches_refuse_params_of_the_wrong_size() -> None:
     queue = create_cpu_device().get_queue()
 

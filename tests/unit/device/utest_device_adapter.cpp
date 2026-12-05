@@ -38,10 +38,19 @@ TEST(Features, SubtractWithheldFeatures) {
 
 TEST(Adapter, NamesBackendsAndFeatures) {
     EXPECT_EQ(BackendName(Backend::Cpu), "cpu");
+    EXPECT_EQ(BackendName(Backend::Cuda), "cuda");
+    EXPECT_EQ(BackendName(Backend::Hip), "hip");
+    EXPECT_EQ(BackendName(Backend::Metal), "metal");
     EXPECT_EQ(FeatureName(Feature::HostMemoryAccess), "HostMemoryAccess");
     EXPECT_EQ(FeatureName(Feature::DeterministicDoubles), "DeterministicDoubles");
     for (size_t feature = 0; feature < kFeatureCount; ++feature) {
         EXPECT_NE(FeatureName(Feature(feature)), "unknown") << feature;
+    }
+}
+
+TEST(Adapter, BackendsWithoutAnImplementationListNoAdapters) {
+    for (const Backend backend : {Backend::Cuda, Backend::Hip, Backend::Metal}) {
+        EXPECT_TRUE(EnumerateAdapters(backend).empty()) << BackendName(backend);
     }
 }
 
@@ -86,6 +95,7 @@ TEST(Adapter, CpuBackendOffersOneHostAdapter) {
     EXPECT_EQ(cpu.limits.maxBufferBytes, cpu.memoryBytes);
     EXPECT_EQ(cpu.limits.maxGroupThreads, kCpuCooperativeLanes);
     EXPECT_EQ(cpu.limits.waveSizes, std::vector<uint32_t>{1});
+    EXPECT_EQ(cpu.limits.maxTextureSize2D, 0u);
     EXPECT_TRUE(cpu.features.HasAll({Feature::HostMemoryAccess, Feature::HostMemoryImport,
                                      Feature::Float64, Feature::Int64Atomics, Feature::FloatAtomics,
                                      Feature::DeterministicFloats, Feature::DeterministicDoubles,

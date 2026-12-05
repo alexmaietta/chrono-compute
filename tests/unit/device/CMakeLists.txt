@@ -15,6 +15,8 @@ chrono_compute_test(
         utest_device_lifetime.cpp
         utest_device_queue.cpp
         utest_device_runtime.cpp
+        utest_device_texture.cpp
+        utest_device_unimplemented.cpp
 )
 chrono_compute_target_kernels(
     chrono_compute_device_tests

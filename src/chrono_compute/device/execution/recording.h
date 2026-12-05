@@ -18,9 +18,7 @@
 
 namespace chrono_compute::device {
 
-enum class AccessMode : uint32_t { Read, Write };
-
-struct Access {
+struct ResourceAccess {
     std::reference_wrapper<const Resource> resource;
     uint64_t offset = 0;
     uint64_t bytes = 0;
@@ -29,8 +27,8 @@ struct Access {
 
 class HazardTracker {
   public:
-    bool Conflicts(util::Span<const Access> accesses) const;
-    void Add(util::Span<const Access> accesses);
+    bool Conflicts(util::Span<const ResourceAccess> accesses) const;
+    void Add(util::Span<const ResourceAccess> accesses);
     void Clear();
 
   private:
@@ -48,7 +46,7 @@ class HazardTracker {
         ByteRanges writes;
     };
 
-    bool Conflicts(const Access& access) const;
+    bool Conflicts(const ResourceAccess& access) const;
 
     std::unordered_map<const Resource*, Touched> m_touched;
 };
@@ -70,7 +68,7 @@ struct RecordedWork {
 
 class Recording {
   public:
-    void Record(Command command, util::Span<const Access> accesses, Stages stages);
+    void Record(Command command, util::Span<const ResourceAccess> accesses, Stages stages);
     void RecordCopy(const BufferRange& destination, const BufferRange& source);
     void RecordFill(const BufferRange& destination, uint32_t value);
     void CountCopiedBytes(uint64_t bytes);
