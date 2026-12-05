@@ -60,6 +60,7 @@ uint64_t CaptureSink::Submit(RecordedWork work) {
                           std::make_move_iterator(work.commands.end()));
     graph.retained.insert(graph.retained.end(), std::make_move_iterator(work.retained.begin()),
                           std::make_move_iterator(work.retained.end()));
+    graph.stages |= work.stages;
     graph.barriers += work.barriers;
     return ++m_submitted;
 }

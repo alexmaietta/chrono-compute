@@ -211,7 +211,7 @@ Operation CommandQueue::Launch(const EntryPointInfo& entry, const Extent& extent
         m_state->open.Retain(spilled.GetBuffer().Storage());
         launch.params = EncodeAddress(spilled.Address());
     }
-    m_state->open.Record(std::move(launch), accesses);
+    m_state->open.Record(std::move(launch), accesses, Stages::Compute);
     for (const PointerUse& use : uses) {
         m_state->open.Retain(use.allocation);
     }

@@ -5,6 +5,7 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <optional>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
@@ -62,6 +63,7 @@ struct RecordedWork {
     std::vector<backends::TimelinePoint> waits;
     Retained retained;
     HostCompletions completions;
+    Stages stages = Stages::None;
     uint64_t barriers = 0;
 };
 
@@ -69,7 +71,7 @@ Location Locate(const BufferRange& range);
 
 class Recording {
   public:
-    void Record(Command command, util::Span<const Access> accesses);
+    void Record(Command command, util::Span<const Access> accesses, Stages stages);
     void RecordCopy(const BufferRange& destination, const BufferRange& source);
     void RecordFill(const BufferRange& destination, uint32_t value);
     void RecordGraph(const std::shared_ptr<const CapturedGraph>& graph);
@@ -86,9 +88,14 @@ class Recording {
     RecordedWork Finish();
 
   private:
+    void SeparatePhase();
+    void ClosePhase();
+
     HazardTracker m_hazards;
     std::unordered_set<const Resource*> m_retainedResources;
     RecordedWork m_work;
+    Stages m_phaseStages = Stages::None;
+    std::optional<size_t> m_openBarrier;
 };
 
 } // namespace chrono_compute::device

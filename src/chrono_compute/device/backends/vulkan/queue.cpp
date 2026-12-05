@@ -51,6 +51,17 @@ std::chrono::seconds ReadStallLimit() {
     return std::chrono::seconds(seconds);
 }
 
+VkPipelineStageFlags2 MapStages(Stages stages) {
+    VkPipelineStageFlags2 mapped = VK_PIPELINE_STAGE_2_NONE;
+    if (Includes(stages, Stages::Transfer)) {
+        mapped |= VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT;
+    }
+    if (Includes(stages, Stages::Compute)) {
+        mapped |= VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT;
+    }
+    return mapped;
+}
+
 struct BufferPlace {
     VkBuffer buffer = VK_NULL_HANDLE;
     VkDeviceSize offset = 0;
@@ -91,8 +102,10 @@ class CommandRecorder {
         Dispatch(launch.groups);
     }
 
-    void operator()(const BarrierCommand&) const {
-        Order(kOrderAll);
+    void operator()(const BarrierCommand& barrier) const {
+        Order({VK_STRUCTURE_TYPE_MEMORY_BARRIER_2, nullptr, MapStages(barrier.before),
+               VK_ACCESS_2_MEMORY_WRITE_BIT, MapStages(barrier.after),
+               VK_ACCESS_2_MEMORY_READ_BIT | VK_ACCESS_2_MEMORY_WRITE_BIT});
     }
 
     void operator()(const GraphCommand& graph) const {

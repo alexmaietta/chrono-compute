@@ -206,6 +206,27 @@ TEST_P(Launches, BarriersOnlySeparateLaunchesSharingABuffer) {
     EXPECT_EQ(device->Traffic().barriers, 1u);
 }
 
+TEST_P(Launches, BarriersOrderEveryStageOnEitherSide) {
+    const Ref<Device> device = CreateDevice();
+    CommandQueue& queue = device->GetQueue();
+    const Ref<Buffer> launched = CreateValues(*device, {1.0f});
+    const Ref<Buffer> source = CreateValues(*device, {5.0f});
+    const Ref<Buffer> staged = device->CreateBuffer({sizeof(float)});
+    const Ref<Buffer> copied = device->CreateBuffer({sizeof(float)});
+    queue.Flush();
+    const uint64_t barriersBefore = device->Traffic().barriers;
+
+    queue.Launch(AddScalar, Threads(1), {launched->All(), 1, 1.0f});
+    queue.Copy(staged->All(), source->All());
+    queue.Copy(copied->All(), staged->All());
+    queue.Launch(AddScalar, Threads(1), {launched->All(), 1, 1.0f});
+    queue.Flush();
+
+    EXPECT_EQ(device->Traffic().barriers - barriersBefore, 1u);
+    EXPECT_EQ(queue.ReadAsync(launched->All()).Values<float>(), std::vector<float>{3.0f});
+    EXPECT_EQ(queue.ReadAsync(copied->All()).Values<float>(), std::vector<float>{5.0f});
+}
+
 TEST_P(Launches, RuntimeLaunchesOnTheCurrentQueue) {
     const Ref<Device> device = GetDevice();
     const ScopedDevice scope(device);

@@ -14,13 +14,13 @@ Location Locate(const BufferRange& range) {
     return {*buffer.Storage(), buffer.StorageOffset() + range.Offset()};
 }
 
-void Recording::Record(Command command, util::Span<const Access> accesses) {
+void Recording::Record(Command command, util::Span<const Access> accesses, Stages stages) {
     if (m_hazards.Conflicts(accesses)) {
-        m_work.commands.emplace_back(BarrierCommand{});
-        m_hazards.Clear();
-        ++m_work.barriers;
+        SeparatePhase();
     }
     m_hazards.Add(accesses);
+    m_phaseStages |= stages;
+    m_work.stages |= stages;
     m_work.commands.push_back(std::move(command));
 }
 
@@ -30,7 +30,7 @@ void Recording::RecordCopy(const BufferRange& destination, const BufferRange& so
     const uint64_t bytes = source.Bytes();
     const Access accesses[] = {{from.allocation.get(), from.offset, bytes, AccessMode::Read},
                                {to.allocation.get(), to.offset, bytes, AccessMode::Write}};
-    Record(CopyCommand{to, from, bytes}, accesses);
+    Record(CopyCommand{to, from, bytes}, accesses, Stages::Transfer);
     Retain(destination.GetBuffer().Storage());
     Retain(source.GetBuffer().Storage());
 }
@@ -39,12 +39,12 @@ void Recording::RecordFill(const BufferRange& destination, uint32_t value) {
     const Location to = Locate(destination);
     const uint64_t bytes = destination.Bytes();
     const Access access{to.allocation.get(), to.offset, bytes, AccessMode::Write};
-    Record(FillCommand{to, bytes, value}, {&access, 1});
+    Record(FillCommand{to, bytes, value}, {&access, 1}, Stages::Transfer);
     Retain(destination.GetBuffer().Storage());
 }
 
 void Recording::RecordGraph(const std::shared_ptr<const CapturedGraph>& graph) {
-    Record(GraphCommand{*graph}, graph->accesses);
+    Record(GraphCommand{*graph}, graph->accesses, graph->stages);
     Retain(graph);
     m_work.barriers += graph->barriers;
 }
@@ -62,9 +62,27 @@ bool Recording::Empty() const {
 }
 
 RecordedWork Recording::Finish() {
+    ClosePhase();
+    m_openBarrier.reset();
+    m_phaseStages = Stages::None;
     m_hazards.Clear();
     m_retainedResources.clear();
     return std::exchange(m_work, {});
+}
+
+void Recording::SeparatePhase() {
+    ClosePhase();
+    m_openBarrier = m_work.commands.size();
+    m_work.commands.emplace_back(BarrierCommand{m_phaseStages, Stages::None});
+    m_phaseStages = Stages::None;
+    m_hazards.Clear();
+    ++m_work.barriers;
+}
+
+void Recording::ClosePhase() {
+    if (m_openBarrier) {
+        std::get<BarrierCommand>(m_work.commands[*m_openBarrier]).after = m_phaseStages;
+    }
 }
 
 bool HazardTracker::Conflicts(util::Span<const Access> accesses) const {

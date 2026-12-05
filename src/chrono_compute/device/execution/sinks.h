@@ -73,6 +73,7 @@ struct CapturedGraph : RecordedGraph {
     std::vector<Access> accesses;
     Retained retained;
     std::map<size_t, std::shared_ptr<const Allocation>> updatedParams;
+    Stages stages = Stages::None;
     uint64_t barriers = 0;
 };
 

@@ -55,7 +55,8 @@ void ResourceInitializer::SubmitClears() {
         }
 
         const Access access{*allocation, 0, allocation->bytes, AccessMode::Write};
-        clears.Record(FillCommand{{*allocation, 0}, allocation->bytes, 0}, {&access, 1});
+        clears.Record(FillCommand{{*allocation, 0}, allocation->bytes, 0}, {&access, 1},
+                      Stages::Transfer);
         clears.Retain(allocation);
     }
 
