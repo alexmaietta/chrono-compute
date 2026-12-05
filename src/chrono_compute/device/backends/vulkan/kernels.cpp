@@ -172,7 +172,7 @@ std::vector<std::string_view> FindMissingSupport(const Context& context,
 
 uint32_t CountPushBytes(const Context& context, const EntryPointInfo& entry) {
     const size_t pushBytes =
-        (entry.ParamBytes() + kPushAlignment - 1) / kPushAlignment * kPushAlignment;
+        (entry.PassedBytes() + kPushAlignment - 1) / kPushAlignment * kPushAlignment;
     const uint32_t limit = context.properties.base.properties.limits.maxPushConstantsSize;
     if (pushBytes > limit) {
         throw util::UnsupportedError(

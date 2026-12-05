@@ -52,23 +52,23 @@ void Walk<M : IElementMove>(StridedWalk walk, M move, uint thread) {
     }
 }
 
-CHRONO_COMPUTE_KERNEL(CopyStrided8, StridedWalk, kWalkThreads) {
-    Walk(p, WordMove<uint8_t>(), CHRONO_COMPUTE_THREAD);
+CHRONO_COMPUTE_KERNEL(CopyStrided8, Ptr<StridedWalk>, kWalkThreads) {
+    Walk(*p, WordMove<uint8_t>(), CHRONO_COMPUTE_THREAD);
 }
 
-CHRONO_COMPUTE_KERNEL(CopyStrided16, StridedWalk, kWalkThreads) {
-    Walk(p, WordMove<uint16_t>(), CHRONO_COMPUTE_THREAD);
+CHRONO_COMPUTE_KERNEL(CopyStrided16, Ptr<StridedWalk>, kWalkThreads) {
+    Walk(*p, WordMove<uint16_t>(), CHRONO_COMPUTE_THREAD);
 }
 
-CHRONO_COMPUTE_KERNEL(CopyStrided32, StridedWalk, kWalkThreads) {
-    Walk(p, WordMove<uint>(), CHRONO_COMPUTE_THREAD);
+CHRONO_COMPUTE_KERNEL(CopyStrided32, Ptr<StridedWalk>, kWalkThreads) {
+    Walk(*p, WordMove<uint>(), CHRONO_COMPUTE_THREAD);
 }
 
-CHRONO_COMPUTE_KERNEL(CopyStrided64, StridedWalk, kWalkThreads) {
-    Walk(p, WordMove<uint64_t>(), CHRONO_COMPUTE_THREAD);
+CHRONO_COMPUTE_KERNEL(CopyStrided64, Ptr<StridedWalk>, kWalkThreads) {
+    Walk(*p, WordMove<uint64_t>(), CHRONO_COMPUTE_THREAD);
 }
 
-CHRONO_COMPUTE_KERNEL(ConvertStrided, ConvertParams, kWalkThreads) {
+CHRONO_COMPUTE_KERNEL(ConvertStrided, Ptr<ConvertParams>, kWalkThreads) {
     ConvertMove move;
     move.sourceType = p.sourceType;
     move.destinationType = p.destinationType;

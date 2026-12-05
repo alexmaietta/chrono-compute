@@ -47,6 +47,18 @@ TEST(KernelCompilerEmit, HeaderChecksTheParamsLayoutAgainstCpp) {
         << header;
 }
 
+TEST(KernelCompilerEmit, EntryPointsSayHowTheirParamsPass) {
+    KernelEntry byAddress = DescribeEntry();
+    byAddress.passing = ParamsPassing::ByAddress;
+
+    const std::string header =
+        FormatHeader(DescribeRequest(CHRONO_COMPUTE_TEST_FIXTURES "/reflected.slang"), {byAddress});
+
+    EXPECT_TRUE(Contains(header, "kReflectedPointerOffsets, "
+                                 "::chrono_compute::device::ParamsPassing::ByAddress};"))
+        << header;
+}
+
 TEST(KernelCompilerEmit, ParamsNeedAHeaderDeclaringThemForCpp) {
     const std::string message = test::CatchError(
         [] { FormatHeader(DescribeRequest("undeclared/undeclared.slang"), {DescribeEntry()}); });

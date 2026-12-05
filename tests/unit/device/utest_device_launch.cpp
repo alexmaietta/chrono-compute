@@ -18,11 +18,14 @@ namespace {
 
 using ::test::kernels::AddParams;
 using ::test::kernels::AddScalar;
+using ::test::kernels::AddTable;
 using ::test::kernels::CopyParams;
 using ::test::kernels::CopyValues;
 using ::test::kernels::GroupParams;
+using ::test::kernels::kTableAddends;
 using ::test::kernels::ReverseTiles;
 using ::test::kernels::SumGroups;
+using ::test::kernels::TableParams;
 
 constexpr uint32_t kParallelValues = (1u << 17) + 3;
 constexpr uint32_t kSumThreads = 64;
@@ -73,6 +76,23 @@ TEST_P(Launches, FindsPointersInNestedParams) {
 
     EXPECT_EQ(queue.ReadAsync(destination->All()).Values<float>(),
               (std::vector<float>{2.0f, 3.0f, 0.0f}));
+}
+
+TEST_P(Launches, PassesLargeParamsByAddress) {
+    const Ref<Device> device = GetDevice();
+    CommandQueue& queue = device->GetQueue();
+    const uint32_t count = kTableAddends + 4;
+    const Ref<Buffer> values = CreateValues(*device, std::vector<float>(count, 0.5f));
+    TableParams params{values->All(), count};
+    std::vector<float> expected(count);
+    for (uint32_t i = 0; i < count; ++i) {
+        params.addends[i % kTableAddends] = float(i % kTableAddends);
+        expected[i] = 0.5f + float(i % kTableAddends);
+    }
+
+    queue.Launch(AddTable, Threads(count), params);
+
+    EXPECT_EQ(queue.ReadAsync(values->All()).Values<float>(), expected);
 }
 
 TEST_P(Launches, KeepsPointedBuffersUntilItRuns) {

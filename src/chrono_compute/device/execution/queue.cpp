@@ -205,6 +205,12 @@ Operation CommandQueue::Launch(const EntryPointInfo& entry, const Extent& extent
         m_state->services.kernels.Load(entry), groups, {params.begin(), params.end()}};
 
     const std::unique_lock<std::mutex> lock = m_state->LockToRecord();
+    if (entry.Passing() == ParamsPassing::ByAddress) {
+        const BufferRange spilled = m_state->arena.Take(params.size(), MemoryType::Upload);
+        std::copy(params.begin(), params.end(), spilled.HostView().begin());
+        m_state->open.Retain(spilled.GetBuffer().Storage());
+        launch.params = EncodeAddress(spilled.Address());
+    }
     m_state->open.Record(std::move(launch), accesses);
     for (const PointerUse& use : uses) {
         m_state->open.Retain(use.allocation);

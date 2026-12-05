@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <string>
+#include <utility>
 
 #include <fmt/format.h>
 #include <slang-com-ptr.h>
@@ -70,15 +71,31 @@ ParamsLayout DescribeLayout(slang::TypeLayoutReflection& type) {
     return layout;
 }
 
+std::optional<ReflectedParams> ReflectParams(slang::TypeLayoutReflection& type) {
+    using Kind = slang::TypeReflection::Kind;
+    if (type.getKind() == Kind::Struct) {
+        return ReflectedParams{QualifiedName(*type.getType()), DescribeLayout(type),
+                               ParamsPassing::ByValue};
+    }
+
+    slang::TypeLayoutReflection* pointee =
+        type.getKind() == Kind::Pointer ? type.getElementTypeLayout() : nullptr;
+    if (pointee == nullptr || pointee->getKind() != Kind::Struct) {
+        return std::nullopt;
+    }
+    return ReflectedParams{QualifiedName(*pointee->getType()), DescribeLayout(*pointee),
+                           ParamsPassing::ByAddress};
+}
+
 std::optional<ReflectedParams> FindParams(slang::EntryPointReflection& entry) {
     std::optional<ReflectedParams> found;
     for (unsigned i = 0; i < entry.getParameterCount(); ++i) {
         slang::VariableLayoutReflection* parameter = entry.getParameterByIndex(i);
-        slang::TypeLayoutReflection* type = parameter->getTypeLayout();
-        const bool isParams = parameter->getSemanticName() == nullptr &&
-                              parameter->getCategory() == slang::ParameterCategory::Uniform &&
-                              type->getKind() == slang::TypeReflection::Kind::Struct;
-        if (!isParams) {
+        const bool isUniform = parameter->getSemanticName() == nullptr &&
+                               parameter->getCategory() == slang::ParameterCategory::Uniform;
+        std::optional<ReflectedParams> params =
+            isUniform ? ReflectParams(*parameter->getTypeLayout()) : std::nullopt;
+        if (!params) {
             continue;
         }
         if (found) {
@@ -86,7 +103,7 @@ std::optional<ReflectedParams> FindParams(slang::EntryPointReflection& entry) {
                                           "take a single params struct",
                                           entry.getName()));
         }
-        found = ReflectedParams{QualifiedName(*type->getType()), DescribeLayout(*type)};
+        found = std::move(params);
     }
     return found;
 }

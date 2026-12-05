@@ -25,6 +25,10 @@ void BindDeviceEntryPoint(nb::module_& module) {
         .value("RUN_TO_RUN", device::Determinism::RunToRun)
         .value("CROSS_BACKEND", device::Determinism::CrossBackend);
 
+    nb::enum_<device::ParamsPassing>(module, "ParamsPassing")
+        .value("BY_VALUE", device::ParamsPassing::ByValue)
+        .value("BY_ADDRESS", device::ParamsPassing::ByAddress);
+
     nb::class_<device::Size3>(module, "Size3")
         .def(
             "__init__",
@@ -44,6 +48,8 @@ void BindDeviceEntryPoint(nb::module_& module) {
         .def_prop_ro("module", &device::EntryPointInfo::Module, nb::rv_policy::reference)
         .def_prop_ro("name", &device::EntryPointInfo::Name)
         .def_prop_ro("param_bytes", &device::EntryPointInfo::ParamBytes)
+        .def_prop_ro("passing", &device::EntryPointInfo::Passing)
+        .def_prop_ro("passed_bytes", &device::EntryPointInfo::PassedBytes)
         .def_prop_ro("group_size", &device::EntryPointInfo::GroupSize)
         .def_prop_ro("pointer_offsets", [](const device::EntryPointInfo& entry) {
             const util::Span<const uint32_t> offsets = entry.PointerOffsets();

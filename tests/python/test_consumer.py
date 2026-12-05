@@ -44,6 +44,16 @@ def test_entry_points_describe_their_kernels() -> None:
     assert entry.param_bytes == 24
     assert entry.group_size.x == 64
     assert entry.pointer_offsets == [8, 16]
+    assert entry.passing == device.ParamsPassing.BY_VALUE
+    assert entry.passed_bytes == 24
+
+
+def test_entry_points_pass_large_params_by_address() -> None:
+    entry = chrono_compute_consumer.add_table
+
+    assert entry.passing == device.ParamsPassing.BY_ADDRESS
+    assert entry.param_bytes == 4096
+    assert entry.passed_bytes == 8
 
 
 def test_other_modules_kernels_launch_from_python() -> None:

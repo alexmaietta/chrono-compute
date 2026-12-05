@@ -89,10 +89,12 @@ void AppendEntryPoint(std::string& out, std::string_view module, const KernelEnt
     }
 
     const std::string params = entry.paramsType.value_or("::chrono_compute::device::NoParams");
+    const std::string_view passing =
+        entry.passing == ParamsPassing::ByAddress ? "ByAddress" : "ByValue";
     out += fmt::format("inline constexpr ::chrono_compute::device::EntryPoint<{}> {}{{{}, \"{}\", "
-                       "{{{}, {}, {}}}, {}}};\n",
+                       "{{{}, {}, {}}}, {}, ::chrono_compute::device::ParamsPassing::{}}};\n",
                        params, entry.name, module, entry.name, entry.groupSize.x, entry.groupSize.y,
-                       entry.groupSize.z, pointers);
+                       entry.groupSize.z, pointers, passing);
 }
 
 void AppendLayoutChecks(std::string& out, const KernelEntry& entry) {

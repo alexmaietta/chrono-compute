@@ -27,6 +27,7 @@ struct ParamsLayout {
 struct ReflectedParams {
     std::string type;
     ParamsLayout layout;
+    ParamsPassing passing = ParamsPassing::ByValue;
 };
 
 struct ReflectedEntry {
@@ -52,6 +53,7 @@ struct KernelEntry {
     Size3 groupSize;
     std::optional<std::string> paramsType;
     std::optional<ParamsLayout> layout;
+    ParamsPassing passing = ParamsPassing::ByValue;
 };
 
 } // namespace chrono_compute::device::kernel_compiler

@@ -45,6 +45,8 @@ struct PointerUse {
 
 void RequireParamBytes(const EntryPointInfo& entry, util::Span<const std::byte> params);
 
+std::vector<std::byte> EncodeAddress(uint64_t address);
+
 std::vector<PointerUse> FindPointerUses(const EntryPointInfo& entry,
                                         util::Span<const std::byte> params,
                                         const Allocator& allocator);

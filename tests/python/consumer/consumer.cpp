@@ -33,6 +33,8 @@ NB_MODULE(chrono_compute_consumer, module) {
 
     module.attr("add_scalar") = nb::cast(
         static_cast<const EntryPointInfo&>(test::kernels::AddScalar), nb::rv_policy::reference);
+    module.attr("add_table") = nb::cast(static_cast<const EntryPointInfo&>(test::kernels::AddTable),
+                                        nb::rv_policy::reference);
     module.attr("copy_values") = nb::cast(
         static_cast<const EntryPointInfo&>(test::kernels::CopyValues), nb::rv_policy::reference);
 }

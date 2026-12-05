@@ -16,6 +16,8 @@ namespace chrono_compute::device {
 namespace {
 
 using ::test::kernels::AddScalar;
+using ::test::kernels::AddTable;
+using ::test::kernels::TableParams;
 
 constexpr uint32_t kFloats = 4;
 constexpr uint64_t kBytes = kFloats * sizeof(float);
@@ -70,6 +72,28 @@ TEST_P(Graphs, UpdatesChangeTheParamsOfLaterLaunches) {
     queue.Launch(*graph);
 
     EXPECT_EQ(ReadFloats(queue, values->All()), std::vector<float>(kFloats, 11.0f));
+}
+
+TEST_P(Graphs, UpdatesParamsPassedByAddressWithoutTouchingPendingLaunches) {
+    const Ref<Device> device = GetDevice();
+    CommandQueue& queue = device->GetQueue();
+    const Ref<Buffer> values = device->CreateBuffer({kBytes});
+    TableParams params{values->All(), 1};
+    params.addends[0] = 1.0f;
+    const Ref<Graph> graph = queue.Capture(
+        [&](CommandQueue& recorder) { recorder.Launch(AddTable, Threads(1), params); });
+
+    queue.Launch(*graph);
+    params.addends[0] = 2.0f;
+    graph->Update(AddTable, params);
+    queue.Launch(*graph);
+    const float pendingUpdate = ReadFloats(queue, values->All())[0];
+    params.addends[0] = 4.0f;
+    graph->Update(AddTable, params);
+    queue.Launch(*graph);
+
+    EXPECT_EQ(pendingUpdate, 3.0f);
+    EXPECT_EQ(ReadFloats(queue, values->All())[0], 7.0f);
 }
 
 TEST_P(Graphs, RefusesUpdatesThatPointAtOtherBuffers) {

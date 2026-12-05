@@ -3,6 +3,7 @@
 
 #include <cstdint>
 #include <deque>
+#include <map>
 #include <memory>
 #include <string_view>
 #include <vector>
@@ -71,6 +72,7 @@ class QueueSink final : public SubmissionSink {
 struct CapturedGraph : RecordedGraph {
     std::vector<Access> accesses;
     Retained retained;
+    std::map<size_t, std::shared_ptr<const Allocation>> updatedParams;
     uint64_t barriers = 0;
 };
 

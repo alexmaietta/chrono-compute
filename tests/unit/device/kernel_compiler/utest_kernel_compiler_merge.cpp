@@ -12,10 +12,16 @@ namespace {
 
 constexpr uint32_t kGroupThreads = 64;
 constexpr size_t kParamsBytes = 16;
+constexpr size_t kParamsBytesPastMinimum = 132;
+
+ReflectedParams DescribeParams(ParamsPassing passing, size_t bytes = kParamsBytes) {
+    return {"::Params", {bytes, {{"data", 0}, {"count", 8}}, {0}}, passing};
+}
 
 ReflectedEntry DescribeEntry(std::string name, std::vector<uint32_t> pointerOffsets = {0}) {
-    const ParamsLayout layout{kParamsBytes, {{"data", 0}, {"count", 8}}, std::move(pointerOffsets)};
-    return {std::move(name), {kGroupThreads, 1, 1}, ReflectedParams{"::Params", layout}};
+    ReflectedParams params = DescribeParams(ParamsPassing::ByValue);
+    params.layout.pointerOffsets = std::move(pointerOffsets);
+    return {std::move(name), {kGroupThreads, 1, 1}, params};
 }
 
 CompiledCode DescribeCode(KernelTarget target, std::vector<ReflectedEntry> entries) {
@@ -64,6 +70,39 @@ TEST(KernelCompilerMerge, LayoutsMustAgreeAcrossTargets) {
     });
 
     EXPECT_EQ(message, "Fill lays out ::Params differently for spirv and metal");
+}
+
+TEST(KernelCompilerMerge, PassingMustAgreeAcrossTargets) {
+    const ReflectedEntry byAddress{
+        "Fill", {kGroupThreads, 1, 1}, DescribeParams(ParamsPassing::ByAddress)};
+
+    const std::string message = test::CatchError([&] {
+        MergeEntries({DescribeCode(KernelTarget::Spirv, {DescribeEntry("Fill")}),
+                      DescribeCode(KernelTarget::Cpu, {byAddress})});
+    });
+
+    EXPECT_EQ(message, "Fill takes its params by value for spirv but by address for cpu");
+}
+
+TEST(KernelCompilerMerge, OnlyParamsByAddressMayPassTheVulkanMinimum) {
+    const ReflectedEntry large{"Fill",
+                               {kGroupThreads, 1, 1},
+                               DescribeParams(ParamsPassing::ByValue, kParamsBytesPastMinimum)};
+    const ReflectedEntry largeByAddress{
+        "Fill",
+        {kGroupThreads, 1, 1},
+        DescribeParams(ParamsPassing::ByAddress, kParamsBytesPastMinimum)};
+
+    const std::string message =
+        test::CatchError([&] { MergeEntries({DescribeCode(KernelTarget::Cpu, {large})}); });
+    const std::vector<KernelEntry> merged =
+        MergeEntries({DescribeCode(KernelTarget::Cpu, {largeByAddress})});
+
+    EXPECT_EQ(message, "Fill takes 132 bytes of params by value, more than the 128 every Vulkan "
+                       "device accepts, so declare them as uniform Ptr<::Params> to pass them by "
+                       "address");
+    ASSERT_EQ(merged.size(), 1u);
+    EXPECT_EQ(merged[0].passing, ParamsPassing::ByAddress);
 }
 
 } // namespace

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: BSD-3-Clause
 #include "chrono_compute/device/execution/graph.h"
 
+#include <algorithm>
+#include <cstring>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -21,21 +23,22 @@ std::shared_ptr<CapturedGraph> Duplicate(const CapturedGraph& graph) {
     copy->commands = graph.commands;
     copy->accesses = graph.accesses;
     copy->retained = graph.retained;
+    copy->updatedParams = graph.updatedParams;
     copy->barriers = graph.barriers;
     return copy;
 }
 
-LaunchCommand& FindLaunch(CapturedGraph& graph, const EntryPointInfo& entry,
-                          const backends::BackendKernel& kernel, size_t index) {
+size_t FindLaunch(const CapturedGraph& graph, const EntryPointInfo& entry,
+                  const backends::BackendKernel& kernel, size_t index) {
     size_t seen = 0;
-    for (Command& command : graph.commands) {
-        auto* launch = std::get_if<LaunchCommand>(&command);
+    for (size_t position = 0; position < graph.commands.size(); ++position) {
+        const auto* launch = std::get_if<LaunchCommand>(&graph.commands[position]);
         const bool matches = launch && &launch->kernel.get() == &kernel;
         if (!matches) {
             continue;
         }
         if (seen == index) {
-            return *launch;
+            return position;
         }
         ++seen;
     }
@@ -55,6 +58,18 @@ void RequireSamePointers(const EntryPointInfo& entry, const std::vector<PointerU
                                       "graph captured, which needs a new capture",
                                       entry.Name()));
     }
+}
+
+util::Span<const std::byte> ReadParams(const EntryPointInfo& entry, const LaunchCommand& launch,
+                                       const Allocator& allocator) {
+    if (entry.Passing() == ParamsPassing::ByValue) {
+        return launch.params;
+    }
+
+    uint64_t address = 0;
+    std::memcpy(&address, launch.params.data(), sizeof(address));
+    const std::shared_ptr<const Allocation> spilled = allocator.Find(address);
+    return spilled->host.subspan(address - spilled->address, entry.ParamBytes());
 }
 
 } // namespace
@@ -79,9 +94,20 @@ void Graph::Update(const EntryPointInfo& entry, util::Span<const std::byte> para
     if (!IsSoleOwner(m_captured)) {
         m_captured = Duplicate(*m_captured);
     }
-    LaunchCommand& launch = FindLaunch(*m_captured, entry, kernel, index);
-    RequireSamePointers(entry, FindPointerUses(entry, launch.params, m_services.allocator), uses);
-    launch.params.assign(params.begin(), params.end());
+    const size_t position = FindLaunch(*m_captured, entry, kernel, index);
+    LaunchCommand& launch = std::get<LaunchCommand>(m_captured->commands[position]);
+    const util::Span<const std::byte> before = ReadParams(entry, launch, m_services.allocator);
+    RequireSamePointers(entry, FindPointerUses(entry, before, m_services.allocator), uses);
+    if (entry.Passing() == ParamsPassing::ByValue) {
+        launch.params.assign(params.begin(), params.end());
+        return;
+    }
+
+    std::shared_ptr<const Allocation> spilled =
+        m_services.allocator.Allocate(params.size(), MemoryType::Upload);
+    std::copy(params.begin(), params.end(), spilled->host.begin());
+    launch.params = EncodeAddress(spilled->address);
+    m_captured->updatedParams[position] = std::move(spilled);
 }
 
 std::shared_ptr<const CapturedGraph> Graph::Share() const {

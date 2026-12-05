@@ -24,4 +24,14 @@ struct CopyParams {
 };
 CHRONO_COMPUTE_CHECK_SIZE(CopyParams, 24);
 
+CHRONO_COMPUTE_CONSTANT uint kTableAddends = 1020;
+
+struct TableParams {
+    chrono_compute::device::Ptr<float> values;
+    uint count;
+    uint padding;
+    float addends[kTableAddends];
+};
+CHRONO_COMPUTE_CHECK_SIZE(TableParams, 4096);
+
 } // namespace test::kernels

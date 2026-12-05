@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <string>
+#include <string_view>
 
 #include <fmt/format.h>
 
@@ -11,6 +12,8 @@
 
 namespace chrono_compute::device::kernel_compiler {
 namespace {
+
+constexpr size_t kMaxParamBytesByValue = 128;
 
 struct MergedEntry {
     KernelEntry entry;
@@ -23,6 +26,14 @@ std::optional<std::string> FindParamsType(const ReflectedEntry& reflected) {
         return std::nullopt;
     }
     return reflected.params->type;
+}
+
+ParamsPassing FindPassing(const ReflectedEntry& reflected) {
+    return reflected.params ? reflected.params->passing : ParamsPassing::ByValue;
+}
+
+std::string_view DescribePassing(ParamsPassing passing) {
+    return passing == ParamsPassing::ByAddress ? "by address" : "by value";
 }
 
 std::string DescribeParams(const std::optional<std::string>& type) {
@@ -56,6 +67,13 @@ void RequireAgreement(const MergedEntry& merged, const ReflectedEntry& reflected
         throw util::Error(fmt::format("{} takes {} for {} but {} for {}", entry.name,
                                       DescribeParams(entry.paramsType), first, DescribeParams(type),
                                       second));
+    }
+
+    const ParamsPassing passing = FindPassing(reflected);
+    if (passing != entry.passing) {
+        throw util::Error(fmt::format("{} takes its params {} for {} but {} for {}", entry.name,
+                                      DescribePassing(entry.passing), first,
+                                      DescribePassing(passing), second));
     }
 
     const Size3 size = reflected.groupSize;
@@ -96,9 +114,21 @@ MergedEntry& FindOrAdd(std::vector<MergedEntry>& merged, const ReflectedEntry& r
     }
 
     return merged.emplace_back(
-        MergedEntry{{reflected.name, reflected.groupSize, FindParamsType(reflected), std::nullopt},
+        MergedEntry{{reflected.name, reflected.groupSize, FindParamsType(reflected), std::nullopt,
+                     FindPassing(reflected)},
                     target,
                     target});
+}
+
+void RequireParamsByValueFit(const KernelEntry& entry) {
+    const bool tooLarge = entry.passing == ParamsPassing::ByValue && entry.layout &&
+                          entry.layout->bytes > kMaxParamBytesByValue;
+    if (tooLarge) {
+        throw util::Error(fmt::format(
+            "{} takes {} bytes of params by value, more than the {} every Vulkan device accepts, "
+            "so declare them as uniform Ptr<{}> to pass them by address",
+            entry.name, entry.layout->bytes, kMaxParamBytesByValue, entry.paramsType.value_or("")));
+    }
 }
 
 } // namespace
@@ -116,6 +146,7 @@ std::vector<KernelEntry> MergeEntries(const std::vector<CompiledCode>& codes) {
     std::vector<KernelEntry> entries;
     entries.reserve(merged.size());
     for (MergedEntry& entry : merged) {
+        RequireParamsByValueFit(entry.entry);
         entries.push_back(std::move(entry.entry));
     }
     return entries;

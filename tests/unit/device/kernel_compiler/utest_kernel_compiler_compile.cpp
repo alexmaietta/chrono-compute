@@ -85,5 +85,20 @@ TEST(KernelCompilerCompile, WarningsFailOnlyWhenTheyAreErrors) {
     EXPECT_NE(message.find("error[E30081]"), std::string::npos) << message;
 }
 
+TEST(KernelCompilerCompile, PointerParamsPassByAddressWithTheirPointeeLayout) {
+    const CompiledModule compiled = CompileModule(
+        DescribeRequest("by_address.slang", {KernelTarget::Spirv, KernelTarget::Cpu}));
+
+    ASSERT_EQ(compiled.codes.size(), 2u);
+    for (const CompiledCode& code : compiled.codes) {
+        ASSERT_EQ(code.entries.size(), 1u);
+        const ReflectedParams params = code.entries[0].params.value_or(ReflectedParams{});
+        EXPECT_EQ(params.type, "::fixture::ReflectedParams");
+        EXPECT_EQ(params.passing, ParamsPassing::ByAddress);
+        EXPECT_EQ(params.layout.bytes, 40u);
+        EXPECT_EQ(params.layout.pointerOffsets, (std::vector<uint32_t>{0, 16}));
+    }
+}
+
 } // namespace
 } // namespace chrono_compute::device::kernel_compiler

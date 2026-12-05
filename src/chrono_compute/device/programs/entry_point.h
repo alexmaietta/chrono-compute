@@ -14,6 +14,8 @@ enum class KernelTarget : uint32_t { Spirv, Cuda, Hip, Metal, Cpu };
 
 enum class Determinism : uint32_t { None, RunToRun, CrossBackend };
 
+enum class ParamsPassing : uint32_t { ByValue, ByAddress };
+
 struct Index3 {
     uint32_t x = 0;
     uint32_t y = 0;
@@ -65,9 +67,10 @@ template <class P> constexpr size_t kParamBytes = std::is_empty_v<P> ? 0 : sizeo
 class EntryPointInfo {
   public:
     constexpr EntryPointInfo(const KernelModule& module, std::string_view name, size_t paramBytes,
-                             Size3 groupSize, util::Span<const uint32_t> pointerOffsets)
+                             Size3 groupSize, util::Span<const uint32_t> pointerOffsets,
+                             ParamsPassing passing)
         : m_module(&module), m_name(name), m_paramBytes(paramBytes), m_groupSize(groupSize),
-          m_pointerOffsets(pointerOffsets) {}
+          m_pointerOffsets(pointerOffsets), m_passing(passing) {}
 
     const KernelModule& Module() const {
         return *m_module;
@@ -79,6 +82,14 @@ class EntryPointInfo {
 
     size_t ParamBytes() const {
         return m_paramBytes;
+    }
+
+    ParamsPassing Passing() const {
+        return m_passing;
+    }
+
+    size_t PassedBytes() const {
+        return m_passing == ParamsPassing::ByAddress ? sizeof(uint64_t) : m_paramBytes;
     }
 
     Size3 GroupSize() const {
@@ -95,6 +106,7 @@ class EntryPointInfo {
     size_t m_paramBytes;
     Size3 m_groupSize;
     util::Span<const uint32_t> m_pointerOffsets;
+    ParamsPassing m_passing;
 };
 
 template <class P> class EntryPoint : public EntryPointInfo {
@@ -104,8 +116,9 @@ template <class P> class EntryPoint : public EntryPointInfo {
     using Params = P;
 
     constexpr EntryPoint(const KernelModule& module, std::string_view name, Size3 groupSize,
-                         util::Span<const uint32_t> pointerOffsets = {})
-        : EntryPointInfo(module, name, kParamBytes<P>, groupSize, pointerOffsets) {}
+                         util::Span<const uint32_t> pointerOffsets = {},
+                         ParamsPassing passing = ParamsPassing::ByValue)
+        : EntryPointInfo(module, name, kParamBytes<P>, groupSize, pointerOffsets, passing) {}
 };
 
 template <class P> util::Span<const std::byte> AsParamBytes(const P& params) {

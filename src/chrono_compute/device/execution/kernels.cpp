@@ -43,6 +43,12 @@ const EmbeddedCode& KernelCache::SelectCode(const EntryPointInfo& entry) const {
     return *selected;
 }
 
+std::vector<std::byte> EncodeAddress(uint64_t address) {
+    std::vector<std::byte> bytes(sizeof(address));
+    std::memcpy(bytes.data(), &address, sizeof(address));
+    return bytes;
+}
+
 void RequireParamBytes(const EntryPointInfo& entry, util::Span<const std::byte> params) {
     if (params.size() != entry.ParamBytes()) {
         throw util::Error(fmt::format("kernel {} takes {} bytes of params, not {}", entry.Name(),
