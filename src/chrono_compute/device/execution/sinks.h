@@ -75,6 +75,7 @@ struct CapturedGraph : RecordedGraph {
     std::map<size_t, std::shared_ptr<const Allocation>> updatedParams;
     Stages stages = Stages::None;
     uint64_t barriers = 0;
+    uint64_t copiedBytes = 0;
 };
 
 class CaptureSink final : public SubmissionSink {

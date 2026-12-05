@@ -23,6 +23,7 @@ QueueSink::QueueSink(std::unique_ptr<backends::BackendQueue> backend,
 uint64_t QueueSink::Submit(RecordedWork work) {
     m_initializer.Precede(work);
     m_traffic.barriers += work.barriers;
+    m_traffic.copiedBytes += work.copiedBytes;
     const uint64_t value = m_backend->Submit(std::move(work.commands), std::move(work.waits));
     m_log.Add(value, std::move(work.retained), std::move(work.completions));
     Retire(Completed());
@@ -62,6 +63,7 @@ uint64_t CaptureSink::Submit(RecordedWork work) {
                           std::make_move_iterator(work.retained.end()));
     graph.stages |= work.stages;
     graph.barriers += work.barriers;
+    graph.copiedBytes += work.copiedBytes;
     return ++m_submitted;
 }
 

@@ -174,6 +174,24 @@ TEST_P(Graphs, ClearsBuffersCreatedWhileCapturingBeforeTheyRun) {
     EXPECT_EQ(ReadFloats(queue, result->All()), std::vector<float>(kFloats, 1.0f));
 }
 
+TEST_P(Graphs, CountsItsCopiesOnEveryLaunch) {
+    const Ref<Device> device = GetDevice();
+    CommandQueue& queue = device->GetQueue();
+    const Ref<Buffer> source = device->CreateBuffer({kBytes});
+    const Ref<Buffer> destination = device->CreateBuffer({kBytes});
+    queue.WaitIdle();
+    const uint64_t before = device->Traffic().copiedBytes;
+
+    const Ref<Graph> graph = queue.Capture(
+        [&](CommandQueue& recorder) { recorder.Copy(destination->All(), source->All()); });
+    EXPECT_EQ(device->Traffic().copiedBytes, before);
+
+    queue.Launch(*graph);
+    queue.Launch(*graph);
+    queue.WaitIdle();
+    EXPECT_EQ(device->Traffic().copiedBytes, before + 2 * kBytes);
+}
+
 TEST_P(Graphs, CountsItsBarriersOnEveryLaunch) {
     const Ref<Device> device = GetDevice();
     CommandQueue& queue = device->GetQueue();

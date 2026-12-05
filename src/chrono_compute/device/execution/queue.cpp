@@ -96,7 +96,7 @@ Operation CommandQueue::Copy(const BufferRange& destination, const BufferRange& 
     const std::unique_lock<std::mutex> lock = m_state->LockToRecord();
     if (bytes > 0) {
         m_state->open.RecordCopy(destination, source);
-        m_state->services.traffic.copiedBytes += bytes;
+        m_state->open.CountCopiedBytes(bytes);
     }
     return Operation(shared_from_this(), m_state->Pending());
 }

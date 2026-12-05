@@ -65,6 +65,7 @@ struct RecordedWork {
     HostCompletions completions;
     Stages stages = Stages::None;
     uint64_t barriers = 0;
+    uint64_t copiedBytes = 0;
 };
 
 class Recording {
@@ -72,6 +73,7 @@ class Recording {
     void Record(Command command, util::Span<const Access> accesses, Stages stages);
     void RecordCopy(const BufferRange& destination, const BufferRange& source);
     void RecordFill(const BufferRange& destination, uint32_t value);
+    void CountCopiedBytes(uint64_t bytes);
     void RecordGraph(const std::shared_ptr<const CapturedGraph>& graph);
     void Follow(backends::TimelinePoint point);
     void RunWhenComplete(std::function<void()> completion);

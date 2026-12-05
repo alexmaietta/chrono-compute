@@ -26,6 +26,7 @@ std::shared_ptr<CapturedGraph> Duplicate(const CapturedGraph& graph) {
     copy->updatedParams = graph.updatedParams;
     copy->stages = graph.stages;
     copy->barriers = graph.barriers;
+    copy->copiedBytes = graph.copiedBytes;
     return copy;
 }
 

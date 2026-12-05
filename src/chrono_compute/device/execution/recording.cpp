@@ -39,10 +39,15 @@ void Recording::RecordFill(const BufferRange& destination, uint32_t value) {
     Retain(BufferAccess::Storage(destination));
 }
 
+void Recording::CountCopiedBytes(uint64_t bytes) {
+    m_work.copiedBytes += bytes;
+}
+
 void Recording::RecordGraph(const std::shared_ptr<const CapturedGraph>& graph) {
     Record(GraphCommand{*graph}, graph->accesses, graph->stages);
     Retain(graph);
     m_work.barriers += graph->barriers;
+    m_work.copiedBytes += graph->copiedBytes;
 }
 
 void Recording::Follow(backends::TimelinePoint point) {
