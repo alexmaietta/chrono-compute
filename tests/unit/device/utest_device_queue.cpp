@@ -8,6 +8,7 @@
 
 #include "chrono_compute/device/device.h"
 #include "chrono_compute/util/error.h"
+#include "support/backends.h"
 
 namespace chrono_compute::device {
 namespace {
@@ -15,12 +16,16 @@ namespace {
 constexpr uint64_t kStagedBytes = 600 * 1024;
 constexpr uint64_t kOversizedBytes = 2 << 20;
 
-Ref<Device> CreateDeviceWithout(Feature withheld) {
-    DeviceDesc desc;
-    desc.backend = Backend::Cpu;
-    desc.withheld = {withheld};
-    return Device::Create(desc);
-}
+class Queue : public test::BackendTest {
+  protected:
+    Ref<Device> CreateDeviceWithout(Feature withheld) const {
+        DeviceDesc desc;
+        desc.withheld = {withheld};
+        return CreateDevice(desc);
+    }
+};
+
+CHRONO_COMPUTE_INSTANTIATE_BACKEND_TESTS(Queue);
 
 void FinishASubmission(Device& device) {
     CommandQueue& queue = device.GetQueue();
@@ -28,8 +33,8 @@ void FinishASubmission(Device& device) {
     queue.WaitIdle();
 }
 
-TEST(Queue, WritesAndReadsBack) {
-    const Ref<Device> device = Device::Create({Backend::Cpu});
+TEST_P(Queue, WritesAndReadsBack) {
+    const Ref<Device> device = GetDevice();
     CommandQueue& queue = device->GetQueue();
     const Ref<Buffer> buffer = device->CreateBuffer({12});
     const std::vector<uint32_t> written = {1, 2, 3};
@@ -38,8 +43,8 @@ TEST(Queue, WritesAndReadsBack) {
     EXPECT_EQ(queue.ReadAsync(buffer->All()).Values<uint32_t>(), written);
 }
 
-TEST(Queue, CopiesBetweenBuffers) {
-    const Ref<Device> device = Device::Create({Backend::Cpu});
+TEST_P(Queue, CopiesBetweenBuffers) {
+    const Ref<Device> device = GetDevice();
     CommandQueue& queue = device->GetQueue();
     const Ref<Buffer> source = device->CreateBuffer({8});
     const Ref<Buffer> destination = device->CreateBuffer({8});
@@ -51,8 +56,8 @@ TEST(Queue, CopiesBetweenBuffers) {
               (std::vector<uint32_t>{0, 5}));
 }
 
-TEST(Queue, FillsWithARepeatedWord) {
-    const Ref<Device> device = Device::Create({Backend::Cpu});
+TEST_P(Queue, FillsWithARepeatedWord) {
+    const Ref<Device> device = GetDevice();
     CommandQueue& queue = device->GetQueue();
     const Ref<Buffer> buffer = device->CreateBuffer({12});
 
@@ -62,8 +67,8 @@ TEST(Queue, FillsWithARepeatedWord) {
     EXPECT_THROW(queue.Fill(buffer->Slice(2, 4), 0), util::Error);
 }
 
-TEST(Queue, RejectsCopiesThatOverlapOrOverflow) {
-    const Ref<Device> device = Device::Create({Backend::Cpu});
+TEST_P(Queue, RejectsCopiesThatOverlapOrOverflow) {
+    const Ref<Device> device = GetDevice();
     CommandQueue& queue = device->GetQueue();
     const Ref<Buffer> buffer = device->CreateBuffer({16});
 
@@ -72,14 +77,14 @@ TEST(Queue, RejectsCopiesThatOverlapOrOverflow) {
     EXPECT_NO_THROW(queue.Copy(buffer->Slice(8, 8), buffer->Slice(0, 8)));
 }
 
-TEST(Queue, RejectsBuffersOfAnotherDevice) {
-    const Ref<Device> device = Device::Create({Backend::Cpu});
-    const Ref<Buffer> foreign = Device::Create({Backend::Cpu})->CreateBuffer({4});
+TEST_P(Queue, RejectsBuffersOfAnotherDevice) {
+    const Ref<Device> device = GetDevice();
+    const Ref<Buffer> foreign = CreateDevice()->CreateBuffer({4});
     EXPECT_THROW(device->GetQueue().Fill(foreign->All(), 0), util::Error);
 }
 
-TEST(Queue, ReadsSeveralRangesIntoOneDownload) {
-    const Ref<Device> device = Device::Create({Backend::Cpu});
+TEST_P(Queue, ReadsSeveralRangesIntoOneDownload) {
+    const Ref<Device> device = GetDevice();
     CommandQueue& queue = device->GetQueue();
     const Ref<Buffer> buffer = device->CreateBuffer({12});
     queue.Write(buffer->All(), std::vector<uint32_t>{1, 2, 3});
@@ -88,14 +93,14 @@ TEST(Queue, ReadsSeveralRangesIntoOneDownload) {
     EXPECT_EQ(queue.ReadAsync(ranges).Values<uint32_t>(), (std::vector<uint32_t>{3, 1}));
 }
 
-TEST(Queue, DownloadsRejectPartialValues) {
-    const Ref<Device> device = Device::Create({Backend::Cpu});
+TEST_P(Queue, DownloadsRejectPartialValues) {
+    const Ref<Device> device = GetDevice();
     const Ref<Buffer> buffer = device->CreateBuffer({6});
     EXPECT_THROW(device->GetQueue().ReadAsync(buffer->All()).Values<uint32_t>(), util::Error);
 }
 
-TEST(Queue, ReadsDirectlyIntoCallerMemory) {
-    const Ref<Device> device = Device::Create({Backend::Cpu});
+TEST_P(Queue, ReadsDirectlyIntoCallerMemory) {
+    const Ref<Device> device = GetDevice();
     CommandQueue& queue = device->GetQueue();
     const Ref<Buffer> buffer = device->CreateBuffer({8});
     queue.Write(buffer->All(), std::vector<uint32_t>{4, 8});
@@ -105,7 +110,7 @@ TEST(Queue, ReadsDirectlyIntoCallerMemory) {
     EXPECT_EQ(host, (std::vector<uint32_t>{4, 8}));
 }
 
-TEST(Queue, StagesReadsWithoutHostMemoryAccessOrImport) {
+TEST_P(Queue, StagesReadsWithoutHostMemoryAccessOrImport) {
     for (const Feature withheld : {Feature::HostMemoryAccess, Feature::HostMemoryImport}) {
         const Ref<Device> device = CreateDeviceWithout(withheld);
         CommandQueue& queue = device->GetQueue();
@@ -123,15 +128,15 @@ TEST(Queue, StagesReadsWithoutHostMemoryAccessOrImport) {
     }
 }
 
-TEST(Queue, RejectsReadsIntoMemoryOfAnotherSize) {
-    const Ref<Device> device = Device::Create({Backend::Cpu});
+TEST_P(Queue, RejectsReadsIntoMemoryOfAnotherSize) {
+    const Ref<Device> device = GetDevice();
     const Ref<Buffer> buffer = device->CreateBuffer({8});
     std::vector<std::byte> host(4);
     EXPECT_THROW(device->GetQueue().ReadAsync(buffer->All(), host), util::Error);
 }
 
-TEST(Queue, KeepsHeldUploadsIntact) {
-    const Ref<Device> device = Device::Create({Backend::Cpu});
+TEST_P(Queue, KeepsHeldUploadsIntact) {
+    const Ref<Device> device = GetDevice();
     CommandQueue& queue = device->GetQueue();
     const std::vector<std::byte> first(kStagedBytes, std::byte{1});
     const BufferRange held = queue.Upload(first);
@@ -141,8 +146,8 @@ TEST(Queue, KeepsHeldUploadsIntact) {
     EXPECT_EQ(std::vector<std::byte>(held.HostView().begin(), held.HostView().end()), first);
 }
 
-TEST(Queue, ReusesStagingMemoryOnceReleased) {
-    const Ref<Device> device = Device::Create({Backend::Cpu});
+TEST_P(Queue, ReusesStagingMemoryOnceReleased) {
+    const Ref<Device> device = CreateDevice();
     CommandQueue& queue = device->GetQueue();
     queue.Upload(std::vector<std::byte>(kStagedBytes));
     FinishASubmission(*device);
@@ -152,8 +157,8 @@ TEST(Queue, ReusesStagingMemoryOnceReleased) {
     EXPECT_EQ(device->MemoryUsage().allocations, allocations);
 }
 
-TEST(Queue, ReusesStagingMemoryNoCommandUsed) {
-    const Ref<Device> device = Device::Create({Backend::Cpu});
+TEST_P(Queue, ReusesStagingMemoryNoCommandUsed) {
+    const Ref<Device> device = CreateDevice();
     CommandQueue& queue = device->GetQueue();
     queue.Upload(std::vector<std::byte>(kStagedBytes));
     const uint64_t allocations = device->MemoryUsage().allocations;
@@ -162,8 +167,8 @@ TEST(Queue, ReusesStagingMemoryNoCommandUsed) {
     EXPECT_EQ(device->MemoryUsage().allocations, allocations);
 }
 
-TEST(Queue, KeepsUploadsUntilTheirCopyRuns) {
-    const Ref<Device> device = Device::Create({Backend::Cpu});
+TEST_P(Queue, KeepsUploadsUntilTheirCopyRuns) {
+    const Ref<Device> device = GetDevice();
     CommandQueue& queue = device->GetQueue();
     const Ref<Buffer> destination = device->CreateBuffer({kStagedBytes});
     const std::vector<std::byte> first(kStagedBytes, std::byte{1});
@@ -173,15 +178,15 @@ TEST(Queue, KeepsUploadsUntilTheirCopyRuns) {
     EXPECT_EQ(queue.ReadAsync(destination->All()).Values<std::byte>(), first);
 }
 
-TEST(Queue, FreesOversizedStagingOnceReleased) {
-    const Ref<Device> device = Device::Create({Backend::Cpu});
+TEST_P(Queue, FreesOversizedStagingOnceReleased) {
+    const Ref<Device> device = CreateDevice();
     device->GetQueue().Upload(std::vector<std::byte>(kOversizedBytes));
 
     EXPECT_EQ(device->MemoryUsage().allocatedBytes, 0u);
 }
 
-TEST(Queue, FreesBuffersOnceTheirOwnQueueFinishes) {
-    const Ref<Device> device = Device::Create({Backend::Cpu});
+TEST_P(Queue, FreesBuffersOnceTheirOwnQueueFinishes) {
+    const Ref<Device> device = CreateDevice();
     CommandQueue& idle = device->GetQueue();
     CommandQueue& reader = device->CreateQueue();
     idle.Fill(device->CreateBuffer({4})->All(), 0);
@@ -195,9 +200,9 @@ TEST(Queue, FreesBuffersOnceTheirOwnQueueFinishes) {
     EXPECT_EQ(device->MemoryUsage().allocatedBytes, 0u);
 }
 
-TEST(Queue, ReusesReadbackStagingForRepeatedReads) {
+TEST_P(Queue, ReusesReadbackStagingForRepeatedReads) {
     constexpr int kReads = 64;
-    const Ref<Device> device = Device::Create({Backend::Cpu});
+    const Ref<Device> device = CreateDevice();
     CommandQueue& reader = device->CreateQueue();
     const Ref<Buffer> buffer = device->CreateBuffer({4});
     reader.ReadAsync(buffer->All()).Wait();
@@ -209,9 +214,9 @@ TEST(Queue, ReusesReadbackStagingForRepeatedReads) {
     EXPECT_EQ(device->MemoryUsage().allocations, allocations);
 }
 
-TEST(Queue, TracksSubmissions) {
-    const Ref<Device> device = Device::Create({Backend::Cpu});
-    CommandQueue& queue = device->GetQueue();
+TEST_P(Queue, TracksSubmissions) {
+    const Ref<Device> device = GetDevice();
+    CommandQueue& queue = device->CreateQueue();
     EXPECT_EQ(queue.Mark().Value(), 0u);
     EXPECT_TRUE(queue.Mark().Ready());
 
@@ -226,14 +231,14 @@ TEST(Queue, TracksSubmissions) {
     EXPECT_EQ(queue.Completed(), 1u);
 }
 
-TEST(Queue, RefusesToWaitOnUnrecordedWork) {
-    const Ref<Device> device = Device::Create({Backend::Cpu});
-    EXPECT_THROW(device->GetQueue().Wait(5), util::Error);
+TEST_P(Queue, RefusesToWaitOnUnrecordedWork) {
+    const Ref<Device> device = GetDevice();
+    EXPECT_THROW(device->CreateQueue().Wait(5), util::Error);
 }
 
-TEST(Queue, FollowsWorkOnAnotherQueue) {
-    const Ref<Device> device = Device::Create({Backend::Cpu});
-    CommandQueue& writer = device->GetQueue();
+TEST_P(Queue, FollowsWorkOnAnotherQueue) {
+    const Ref<Device> device = GetDevice();
+    CommandQueue& writer = device->CreateQueue();
     CommandQueue& reader = device->CreateQueue();
     const Ref<Buffer> buffer = device->CreateBuffer({4});
 
@@ -243,21 +248,22 @@ TEST(Queue, FollowsWorkOnAnotherQueue) {
     EXPECT_EQ(reader.ReadAsync(buffer->All()).Values<uint32_t>(), (std::vector<uint32_t>{3}));
 }
 
-TEST(Queue, FollowsOnlyItsOwnDevice) {
-    const Ref<Device> device = Device::Create({Backend::Cpu});
-    const Ref<Device> other = Device::Create({Backend::Cpu});
+TEST_P(Queue, FollowsOnlyItsOwnDevice) {
+    const Ref<Device> device = GetDevice();
+    const Ref<Device> other = CreateDevice();
     const Operation foreign = other->GetQueue().Fill(other->CreateBuffer({4})->All(), 0);
     EXPECT_THROW(device->GetQueue().Follow(foreign), util::UnsupportedError);
 }
 
-TEST(Queue, ServesSeveralThreadsAtOnce) {
+TEST_P(Queue, ServesSeveralThreadsAtOnce) {
     constexpr uint32_t kThreads = 4;
     constexpr uint32_t kRounds = 50;
-    const Ref<Device> device = Device::Create({Backend::Cpu});
+    const Ref<Device> device = GetDevice();
     CommandQueue& queue = device->GetQueue();
 
     std::vector<std::vector<uint32_t>> seen(kThreads);
     std::vector<std::thread> threads;
+    threads.reserve(kThreads);
     for (uint32_t thread = 0; thread < kThreads; ++thread) {
         threads.emplace_back([&, thread] {
             const Ref<Buffer> buffer = device->CreateBuffer({4});
@@ -278,7 +284,7 @@ TEST(Queue, ServesSeveralThreadsAtOnce) {
     }
 }
 
-TEST(Queue, DrainsStagedReadsWaitedOnFromSeveralThreads) {
+TEST_P(Queue, DrainsStagedReadsWaitedOnFromSeveralThreads) {
     constexpr uint32_t kThreads = 8;
     constexpr uint32_t kRounds = 50;
     const Ref<Device> device = CreateDeviceWithout(Feature::HostMemoryAccess);
@@ -286,6 +292,7 @@ TEST(Queue, DrainsStagedReadsWaitedOnFromSeveralThreads) {
 
     std::vector<std::vector<uint32_t>> seen(kThreads, std::vector<uint32_t>(kRounds));
     std::vector<std::thread> threads;
+    threads.reserve(kThreads);
     for (uint32_t thread = 0; thread < kThreads; ++thread) {
         threads.emplace_back([&, thread] {
             const Ref<Buffer> buffer = device->CreateBuffer({4});
@@ -308,8 +315,8 @@ TEST(Queue, DrainsStagedReadsWaitedOnFromSeveralThreads) {
     }
 }
 
-TEST(Queue, InsertsBarriersOnlyBetweenConflictingAccesses) {
-    const Ref<Device> device = Device::Create({Backend::Cpu});
+TEST_P(Queue, InsertsBarriersOnlyBetweenConflictingAccesses) {
+    const Ref<Device> device = CreateDevice();
     CommandQueue& queue = device->GetQueue();
     const Ref<Buffer> source = device->CreateBuffer({16});
     const Ref<Buffer> target = device->CreateBuffer({16});
@@ -328,8 +335,8 @@ TEST(Queue, InsertsBarriersOnlyBetweenConflictingAccesses) {
     EXPECT_EQ(device->Traffic().barriers, 2u);
 }
 
-TEST(Queue, CountsTraffic) {
-    const Ref<Device> device = Device::Create({Backend::Cpu});
+TEST_P(Queue, CountsTraffic) {
+    const Ref<Device> device = CreateDevice();
     CommandQueue& queue = device->GetQueue();
     const Ref<Buffer> buffer = device->CreateBuffer({8});
 

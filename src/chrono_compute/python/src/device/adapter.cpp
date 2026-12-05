@@ -67,6 +67,7 @@ void BindDeviceAdapter(nb::module_& module) {
         .def_rw("features", &device::AdapterInfo::features)
         .def_rw("limits", &device::AdapterInfo::limits);
 
+    module.def("list_backends", &device::ListBackends);
     module.def("backend_name", &device::BackendName, "backend"_a);
     module.def("feature_name", &device::FeatureName, "feature"_a);
 }

@@ -2,7 +2,6 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
-#include <optional>
 #include <vector>
 
 #include <gtest/gtest.h>
@@ -11,22 +10,18 @@
 #include "chrono_compute/device/runtime.h"
 #include "chrono_compute/util/error.h"
 #include "chrono_compute_device_tests/arithmetic.h"
+#include "support/backends.h"
 
 namespace chrono_compute::device {
 namespace {
 
-using test::kernels::AddScalar;
+using ::test::kernels::AddScalar;
 
 constexpr uint32_t kFloats = 4;
 constexpr uint64_t kBytes = kFloats * sizeof(float);
 constexpr uint32_t kDirt = 0xDEADBEEF;
 
-Ref<Device> CreateDeviceWithout(const Features& withheld = {}) {
-    DeviceDesc desc;
-    desc.backend = Backend::Cpu;
-    desc.withheld = withheld;
-    return Device::Create(desc);
-}
+using Graphs = test::BackendTest;
 
 Ref<Graph> CaptureAdd(CommandQueue& queue, const BufferRange& values, float addend) {
     return queue.Capture([&](CommandQueue& recorder) {
@@ -38,8 +33,8 @@ std::vector<float> ReadFloats(CommandQueue& queue, const BufferRange& values) {
     return queue.ReadAsync(values).Values<float>();
 }
 
-TEST(Graph, ReplaysItsWorkOnEveryLaunch) {
-    const Ref<Device> device = CreateDeviceWithout();
+TEST_P(Graphs, ReplaysItsWorkOnEveryLaunch) {
+    const Ref<Device> device = GetDevice();
     CommandQueue& queue = device->GetQueue();
     const Ref<Buffer> values = device->CreateBuffer({kBytes});
 
@@ -51,8 +46,8 @@ TEST(Graph, ReplaysItsWorkOnEveryLaunch) {
     EXPECT_EQ(ReadFloats(queue, values->All()), std::vector<float>(kFloats, 2.0f));
 }
 
-TEST(Graph, RuntimeCapturesWorkOnTheCurrentQueue) {
-    const Ref<Device> device = CreateDeviceWithout();
+TEST_P(Graphs, RuntimeCapturesWorkOnTheCurrentQueue) {
+    const Ref<Device> device = GetDevice();
     const ScopedDevice scope(device);
     const Ref<Buffer> values = device->CreateBuffer({kBytes});
 
@@ -64,8 +59,8 @@ TEST(Graph, RuntimeCapturesWorkOnTheCurrentQueue) {
     EXPECT_EQ(Read<float>(values->All()), std::vector<float>(kFloats, 3.0f));
 }
 
-TEST(Graph, UpdatesChangeTheParamsOfLaterLaunches) {
-    const Ref<Device> device = CreateDeviceWithout();
+TEST_P(Graphs, UpdatesChangeTheParamsOfLaterLaunches) {
+    const Ref<Device> device = GetDevice();
     CommandQueue& queue = device->GetQueue();
     const Ref<Buffer> values = device->CreateBuffer({kBytes});
     const Ref<Graph> graph = CaptureAdd(queue, values->All(), 1.0f);
@@ -77,8 +72,8 @@ TEST(Graph, UpdatesChangeTheParamsOfLaterLaunches) {
     EXPECT_EQ(ReadFloats(queue, values->All()), std::vector<float>(kFloats, 11.0f));
 }
 
-TEST(Graph, RefusesUpdatesThatPointAtOtherBuffers) {
-    const Ref<Device> device = CreateDeviceWithout();
+TEST_P(Graphs, RefusesUpdatesThatPointAtOtherBuffers) {
+    const Ref<Device> device = GetDevice();
     const Ref<Buffer> values = device->CreateBuffer({kBytes});
     const Ref<Buffer> other = device->CreateBuffer({kBytes});
     const Ref<Graph> graph = CaptureAdd(device->GetQueue(), values->All(), 1.0f);
@@ -87,8 +82,8 @@ TEST(Graph, RefusesUpdatesThatPointAtOtherBuffers) {
     EXPECT_THROW(graph->Update(AddScalar, {values->All(), kFloats, 1.0f}, 1), util::Error);
 }
 
-TEST(Graph, RefusesWorkThatMustRunWhileCapturing) {
-    const Ref<Device> device = CreateDeviceWithout();
+TEST_P(Graphs, RefusesWorkThatMustRunWhileCapturing) {
+    const Ref<Device> device = GetDevice();
     CommandQueue& queue = device->GetQueue();
     const Ref<Buffer> values = device->CreateBuffer({kBytes});
     const Ref<Graph> inner = CaptureAdd(queue, values->All(), 1.0f);
@@ -104,23 +99,27 @@ TEST(Graph, RefusesWorkThatMustRunWhileCapturing) {
     });
 }
 
-TEST(Graph, CapturedOperationsCannotBeAwaited) {
-    const Ref<Device> device = CreateDeviceWithout();
+TEST_P(Graphs, CapturedOperationsCannotBeAwaited) {
+    const Ref<Device> device = GetDevice();
     CommandQueue& queue = device->GetQueue();
     const Ref<Buffer> values = device->CreateBuffer({kBytes});
-    std::optional<Operation> captured;
+    std::vector<Operation> captured;
 
     queue.Capture([&](CommandQueue& recorder) {
-        captured = recorder.Launch(AddScalar, Threads(kFloats), {values->All(), kFloats, 1.0f});
+        captured.push_back(
+            recorder.Launch(AddScalar, Threads(kFloats), {values->All(), kFloats, 1.0f}));
     });
 
-    EXPECT_THROW(captured->Wait(), util::UnsupportedError);
-    EXPECT_THROW(static_cast<void>(captured->Ready()), util::UnsupportedError);
-    EXPECT_THROW(queue.Follow(*captured), util::UnsupportedError);
+    ASSERT_EQ(captured.size(), 1u);
+    EXPECT_THROW(captured.front().Wait(), util::UnsupportedError);
+    EXPECT_THROW(static_cast<void>(captured.front().Ready()), util::UnsupportedError);
+    EXPECT_THROW(queue.Follow(captured.front()), util::UnsupportedError);
 }
 
-TEST(Graph, ClearsBuffersCreatedWhileCapturingBeforeTheyRun) {
-    const Ref<Device> device = CreateDeviceWithout({Feature::HostMemoryAccess});
+TEST_P(Graphs, ClearsBuffersCreatedWhileCapturingBeforeTheyRun) {
+    DeviceDesc desc;
+    desc.withheld = {Feature::HostMemoryAccess};
+    const Ref<Device> device = CreateDevice(desc);
     CommandQueue& queue = device->GetQueue();
     const Ref<Buffer> result = device->CreateBuffer({kBytes});
     queue.Fill(device->CreateBuffer({kBytes})->All(), kDirt);
@@ -136,8 +135,8 @@ TEST(Graph, ClearsBuffersCreatedWhileCapturingBeforeTheyRun) {
     EXPECT_EQ(ReadFloats(queue, result->All()), std::vector<float>(kFloats, 1.0f));
 }
 
-TEST(Graph, CountsItsBarriersOnEveryLaunch) {
-    const Ref<Device> device = CreateDeviceWithout();
+TEST_P(Graphs, CountsItsBarriersOnEveryLaunch) {
+    const Ref<Device> device = GetDevice();
     CommandQueue& queue = device->GetQueue();
     const Ref<Buffer> values = device->CreateBuffer({kBytes});
     queue.WaitIdle();
@@ -154,6 +153,8 @@ TEST(Graph, CountsItsBarriersOnEveryLaunch) {
     queue.WaitIdle();
     EXPECT_EQ(device->Traffic().barriers, before + 3);
 }
+
+CHRONO_COMPUTE_INSTANTIATE_BACKEND_TESTS(Graphs);
 
 } // namespace
 } // namespace chrono_compute::device

@@ -1,11 +1,15 @@
 // SPDX-License-Identifier: BSD-3-Clause
 #include <algorithm>
+#include <optional>
 #include <vector>
 
 #include <gtest/gtest.h>
 
 #include "chrono_compute/device/adapter.h"
 #include "chrono_compute/device/device.h"
+#include "chrono_compute/util/error.h"
+#include "support/backends.h"
+#include "support/support.h"
 
 namespace chrono_compute::device {
 namespace {
@@ -37,6 +41,29 @@ TEST(Adapter, NamesBackendsAndFeatures) {
     for (size_t feature = 0; feature < kFeatureCount; ++feature) {
         EXPECT_NE(FeatureName(Feature(feature)), "unknown") << feature;
     }
+}
+
+TEST(Adapter, ListsEveryCompiledBackend) {
+    const std::vector<Backend> backends = ListBackends();
+    EXPECT_NE(std::find(backends.begin(), backends.end(), Backend::Cpu), backends.end());
+    for (const AdapterInfo& adapter : EnumerateAdapters()) {
+        EXPECT_NE(std::find(backends.begin(), backends.end(), adapter.backend), backends.end())
+            << adapter.name;
+    }
+}
+
+TEST(Adapter, TestedBackendsFollowTheTestBackendVariable) {
+    {
+        const test::ScopedEnvironment unset(test::kTestBackendVariable, std::nullopt);
+        EXPECT_EQ(test::ListTestedBackends(), ListBackends());
+    }
+    {
+        const test::ScopedEnvironment chosen(test::kTestBackendVariable, "CPU");
+        EXPECT_EQ(test::ListTestedBackends(), std::vector<Backend>{Backend::Cpu});
+    }
+
+    const test::ScopedEnvironment unknown(test::kTestBackendVariable, "abacus");
+    EXPECT_THROW(test::ListTestedBackends(), util::Error);
 }
 
 TEST(Adapter, CpuBackendOffersOneHostAdapter) {

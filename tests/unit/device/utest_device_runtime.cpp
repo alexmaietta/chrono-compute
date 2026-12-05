@@ -6,20 +6,25 @@
 #include <gtest/gtest.h>
 
 #include "chrono_compute/device/runtime.h"
+#include "support/backends.h"
 
 namespace chrono_compute::device {
 namespace {
 
-TEST(Runtime, CurrentDeviceDefaultsToTheSharedDevice) {
+using Runtime = test::BackendTest;
+
+CHRONO_COMPUTE_INSTANTIATE_BACKEND_TESTS(Runtime);
+
+TEST(RuntimeDefaults, CurrentDeviceDefaultsToTheSharedDevice) {
     const ScopedDevice reset(nullptr);
     EXPECT_EQ(&CurrentDevice(), Device::Get().Get());
 }
 
-TEST(Runtime, ScopedDeviceRestoresTheOuterDevice) {
-    const Ref<Device> outer = Device::Create({Backend::Cpu});
+TEST_P(Runtime, ScopedDeviceRestoresTheOuterDevice) {
+    const Ref<Device> outer = GetDevice();
     const ScopedDevice outerScope(outer);
     {
-        const Ref<Device> inner = Device::Create({Backend::Cpu});
+        const Ref<Device> inner = CreateDevice();
         const ScopedDevice innerScope(inner);
         EXPECT_EQ(&CurrentDevice(), inner.Get());
         EXPECT_EQ(&CurrentQueue(), &inner->GetQueue());
@@ -27,8 +32,8 @@ TEST(Runtime, ScopedDeviceRestoresTheOuterDevice) {
     EXPECT_EQ(&CurrentDevice(), outer.Get());
 }
 
-TEST(Runtime, ScopedQueueRoutesWork) {
-    const Ref<Device> device = Device::Create({Backend::Cpu});
+TEST_P(Runtime, ScopedQueueRoutesWork) {
+    const Ref<Device> device = GetDevice();
     const ScopedDevice scope(device);
     CommandQueue& side = device->CreateQueue();
     {
@@ -38,29 +43,29 @@ TEST(Runtime, ScopedQueueRoutesWork) {
     EXPECT_EQ(&CurrentQueue(), &device->GetQueue());
 }
 
-TEST(Runtime, ScopedQueueMakesItsDeviceCurrent) {
-    const Ref<Device> outer = Device::Create({Backend::Cpu});
+TEST_P(Runtime, ScopedQueueMakesItsDeviceCurrent) {
+    const Ref<Device> outer = GetDevice();
     const ScopedDevice scope(outer);
     {
-        const Ref<Device> inner = Device::Create({Backend::Cpu});
+        const Ref<Device> inner = CreateDevice();
         const ScopedQueue routed(inner->CreateQueue());
         EXPECT_EQ(&CurrentDevice(), inner.Get());
     }
     EXPECT_EQ(&CurrentDevice(), outer.Get());
 }
 
-TEST(Runtime, FreeFunctionsRunOnTheBuffersDevice) {
-    const ScopedDevice scope(Device::Create({Backend::Cpu}));
-    const Ref<Device> other = Device::Create({Backend::Cpu});
+TEST_P(Runtime, FreeFunctionsRunOnTheBuffersDevice) {
+    const ScopedDevice scope(GetDevice());
+    const Ref<Device> other = CreateDevice();
     const Ref<Buffer> buffer = other->CreateBuffer({4});
 
     EXPECT_EQ(&Fill(buffer->All(), 7).Queue(), &other->GetQueue());
     EXPECT_EQ(Read<uint32_t>(buffer->All()), std::vector<uint32_t>{7});
 }
 
-TEST(Runtime, SelectsTheCurrentQueueOnlyForItsOwnDevice) {
-    const Ref<Device> device = Device::Create({Backend::Cpu});
-    const Ref<Device> other = Device::Create({Backend::Cpu});
+TEST_P(Runtime, SelectsTheCurrentQueueOnlyForItsOwnDevice) {
+    const Ref<Device> device = GetDevice();
+    const Ref<Device> other = CreateDevice();
     CommandQueue& copies = device->GetQueue(QueueKind::Copy);
     const ScopedQueue scope(copies);
 
@@ -68,8 +73,9 @@ TEST(Runtime, SelectsTheCurrentQueueOnlyForItsOwnDevice) {
     EXPECT_EQ(&SelectQueue(other->CreateBuffer({4})->All()), &other->GetQueue());
 }
 
-TEST(Runtime, BorrowsOnTheCurrentDevice) {
-    const Ref<Device> device = Device::Create({Backend::Cpu});
+TEST_P(Runtime, BorrowsOnTheCurrentDevice) {
+    const Ref<Device> device = GetDevice();
+    CHRONO_COMPUTE_SKIP_WITHOUT_FEATURE(*device, Feature::HostMemoryImport);
     const ScopedDevice scope(device);
     std::vector<uint32_t> memory(1);
 
@@ -80,8 +86,8 @@ TEST(Runtime, BorrowsOnTheCurrentDevice) {
     EXPECT_EQ(memory, std::vector<uint32_t>{5});
 }
 
-TEST(Runtime, FreeFunctionsWorkOnTheCurrentDevice) {
-    const Ref<Device> device = Device::Create({Backend::Cpu});
+TEST_P(Runtime, FreeFunctionsWorkOnTheCurrentDevice) {
+    const Ref<Device> device = GetDevice();
     const ScopedDevice scope(device);
     const std::vector<uint32_t> values = {1, 2};
 

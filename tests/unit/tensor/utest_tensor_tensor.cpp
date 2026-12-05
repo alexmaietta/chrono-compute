@@ -9,6 +9,7 @@
 #include "chrono_compute/tensor/operations.h"
 #include "chrono_compute/tensor/tensor.h"
 #include "chrono_compute/util/error.h"
+#include "support/backends.h"
 
 namespace chrono_compute::tensor {
 namespace {
@@ -18,12 +19,12 @@ struct Record {
     uint32_t id;
 };
 
-device::Ref<device::Device> CreateDevice() {
-    return device::Device::Create({device::Backend::Cpu});
-}
+using Tensors = test::BackendTest;
 
-TEST(Tensor, DefaultsToPackedStrides) {
-    const device::Ref<device::Device> device = CreateDevice();
+CHRONO_COMPUTE_INSTANTIATE_BACKEND_TESTS(Tensors);
+
+TEST_P(Tensors, DefaultsToPackedStrides) {
+    const device::Ref<device::Device> device = GetDevice();
     const Tensor tensor = Zeros(*device, DType::Float32, {2, 3});
 
     EXPECT_EQ(tensor.Strides(), (Axes{3, 1}));
@@ -34,8 +35,8 @@ TEST(Tensor, DefaultsToPackedStrides) {
     EXPECT_EQ(&tensor.GetDevice(), device.Get());
 }
 
-TEST(Tensor, StorageCoversExactlyTheReachableElements) {
-    const device::Ref<device::Device> device = CreateDevice();
+TEST_P(Tensors, StorageCoversExactlyTheReachableElements) {
+    const device::Ref<device::Device> device = GetDevice();
     const device::Ref<device::Buffer> buffer = device->CreateBuffer({64});
 
     const Tensor tensor(buffer->Slice(8, 56), DType::UInt16, Layout{{3, 2}, {4, 1}});
@@ -49,8 +50,8 @@ TEST(Tensor, StorageCoversExactlyTheReachableElements) {
     EXPECT_THROW(Tensor(buffer->All(), DType::UInt16, {-1}), util::Error);
 }
 
-TEST(Tensor, SelectAndSliceMoveTheFirstElement) {
-    const Tensor tensor = Zeros(*CreateDevice(), DType::Float32, {4, 5});
+TEST_P(Tensors, SelectAndSliceMoveTheFirstElement) {
+    const Tensor tensor = Zeros(*GetDevice(), DType::Float32, {4, 5});
 
     const Tensor row = tensor.Select(0, 2);
     EXPECT_EQ(row.Shape(), (Axes{5}));
@@ -68,8 +69,8 @@ TEST(Tensor, SelectAndSliceMoveTheFirstElement) {
     EXPECT_THROW(tensor.Slice(1, 3, 6), util::Error);
 }
 
-TEST(Tensor, StepsSkipAndNegativeStepsFlip) {
-    const Tensor image = Zeros(*CreateDevice(), DType::Int32, {3, 4});
+TEST_P(Tensors, StepsSkipAndNegativeStepsFlip) {
+    const Tensor image = Zeros(*GetDevice(), DType::Int32, {3, 4});
 
     const Tensor flipped = image.Slice(0, 2, -1, -1);
     EXPECT_EQ(flipped.Shape(), (Axes{3, 4}));
@@ -91,8 +92,8 @@ TEST(Tensor, StepsSkipAndNegativeStepsFlip) {
     EXPECT_THROW(image.Slice(1, 4, 0, -1), util::Error);
 }
 
-TEST(Tensor, ReshapeViewsStridedTensorsWhenItCan) {
-    const Tensor batch = Zeros(*CreateDevice(), DType::Float32, {2, 6, 3, 4, 4});
+TEST_P(Tensors, ReshapeViewsStridedTensorsWhenItCan) {
+    const Tensor batch = Zeros(*GetDevice(), DType::Float32, {2, 6, 3, 4, 4});
     const Tensor colors = batch.Slice(4, 0, 3);
 
     const Tensor byWorld = colors.Reshape({2, 3, 2, 3, 4, 3});
@@ -105,8 +106,8 @@ TEST(Tensor, ReshapeViewsStridedTensorsWhenItCan) {
     EXPECT_THROW(batch.Reshape({5}), util::Error);
 }
 
-TEST(Tensor, PermutesAxesAndStrides) {
-    const Tensor tensor = Zeros(*CreateDevice(), DType::Float64, {2, 3, 4});
+TEST_P(Tensors, PermutesAxesAndStrides) {
+    const Tensor tensor = Zeros(*GetDevice(), DType::Float64, {2, 3, 4});
     const size_t order[] = {2, 0, 1};
 
     const Tensor permuted = tensor.Permute(order);
@@ -117,8 +118,8 @@ TEST(Tensor, PermutesAxesAndStrides) {
     EXPECT_THROW(tensor.Permute(repeated), util::Error);
 }
 
-TEST(Tensor, BroadcastRepeatsWithZeroStrides) {
-    const Tensor pose = Zeros(*CreateDevice(), DType::Float32, {1, 7});
+TEST_P(Tensors, BroadcastRepeatsWithZeroStrides) {
+    const Tensor pose = Zeros(*GetDevice(), DType::Float32, {1, 7});
 
     const Tensor everyWorld = pose.Broadcast({5, 3, 7});
 
@@ -128,8 +129,8 @@ TEST(Tensor, BroadcastRepeatsWithZeroStrides) {
     EXPECT_THROW(pose.Broadcast({7}), util::Error);
 }
 
-TEST(Tensor, ReinterpretRescalesThePackedLastAxis) {
-    const device::Ref<device::Device> device = CreateDevice();
+TEST_P(Tensors, ReinterpretRescalesThePackedLastAxis) {
+    const device::Ref<device::Device> device = GetDevice();
     const Tensor colors = Zeros(*device, DType::UInt8, {2, 3, 4});
 
     const Tensor words = colors.Reinterpret(DType::UInt32);
@@ -146,8 +147,8 @@ TEST(Tensor, ReinterpretRescalesThePackedLastAxis) {
                  util::Error);
 }
 
-TEST(Tensor, PointersCheckTheirElements) {
-    const device::Ref<device::Device> device = CreateDevice();
+TEST_P(Tensors, PointersCheckTheirElements) {
+    const device::Ref<device::Device> device = GetDevice();
     const Tensor floats = Zeros(*device, DType::Float32, {8});
 
     const device::Ptr<float> pointer = floats;
@@ -161,8 +162,8 @@ TEST(Tensor, PointersCheckTheirElements) {
     EXPECT_THROW(static_cast<void>(device::Ptr<Record>(floats)), util::Error);
 }
 
-TEST(Tensor, LanesNeedAPackedLastAxis) {
-    const Tensor tensor = Zeros(*CreateDevice(), DType::Float32, {4, 3});
+TEST_P(Tensors, LanesNeedAPackedLastAxis) {
+    const Tensor tensor = Zeros(*GetDevice(), DType::Float32, {4, 3});
 
     EXPECT_NO_THROW(tensor.RequireElement(DType::Float32, 3));
     EXPECT_THROW(tensor.RequireElement(DType::Float32, 4), util::Error);

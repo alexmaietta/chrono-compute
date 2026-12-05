@@ -10,21 +10,26 @@
 
 #include "chrono_compute/device/device.h"
 #include "chrono_compute/util/error.h"
+#include "support/backends.h"
 
 namespace chrono_compute::device {
 namespace {
 
 constexpr uint32_t kDirt = 0xDEADBEEF;
 
-Ref<Device> CreateDeviceWithout(const Features& withheld) {
-    DeviceDesc desc;
-    desc.backend = Backend::Cpu;
-    desc.withheld = withheld;
-    return Device::Create(desc);
-}
+class Buffers : public test::BackendTest {
+  protected:
+    Ref<Device> CreateDeviceWithout(const Features& withheld) const {
+        DeviceDesc desc;
+        desc.withheld = withheld;
+        return CreateDevice(desc);
+    }
+};
 
-TEST(Buffer, MayBeEmpty) {
-    const Ref<Device> device = Device::Create({Backend::Cpu});
+CHRONO_COMPUTE_INSTANTIATE_BACKEND_TESTS(Buffers);
+
+TEST_P(Buffers, MayBeEmpty) {
+    const Ref<Device> device = GetDevice();
     const Ref<Buffer> empty = device->CreateBuffer({0, MemoryType::Device, "empty"});
 
     EXPECT_EQ(empty->Bytes(), 0u);
@@ -33,8 +38,8 @@ TEST(Buffer, MayBeEmpty) {
     EXPECT_TRUE(download.Bytes().empty());
 }
 
-TEST(Buffer, StartsZeroedAtEverySize) {
-    const Ref<Device> device = Device::Create({Backend::Cpu});
+TEST_P(Buffers, StartsZeroedAtEverySize) {
+    const Ref<Device> device = GetDevice();
     constexpr uint64_t kSizes[] = {12, (uint64_t(1) << 18) + 12};
 
     for (const uint64_t bytes : kSizes) {
@@ -45,7 +50,7 @@ TEST(Buffer, StartsZeroedAtEverySize) {
     }
 }
 
-TEST(Buffer, StartsZeroedOnRecycledMemory) {
+TEST_P(Buffers, StartsZeroedOnRecycledMemory) {
     constexpr uint64_t kBytes = 12;
     for (const Features& withheld : {Features{}, Features{Feature::HostMemoryAccess}}) {
         const Ref<Device> device = CreateDeviceWithout(withheld);
@@ -63,14 +68,14 @@ TEST(Buffer, StartsZeroedOnRecycledMemory) {
     }
 }
 
-TEST(Buffer, FreesBuffersDroppedBeforeTheirClear) {
+TEST_P(Buffers, FreesBuffersDroppedBeforeTheirClear) {
     const Ref<Device> device = CreateDeviceWithout({Feature::HostMemoryAccess});
     device->CreateBuffer({1000});
 
     EXPECT_EQ(device->MemoryUsage().allocatedBytes, 0u);
 }
 
-TEST(Buffer, FreesClearedBuffersOnceTheirQueueFinishes) {
+TEST_P(Buffers, FreesClearedBuffersOnceTheirQueueFinishes) {
     const Ref<Device> device = CreateDeviceWithout({Feature::HostMemoryAccess});
     CommandQueue& queue = device->GetQueue();
     queue.Fill(device->CreateBuffer({1000})->All(), kDirt);
@@ -79,8 +84,8 @@ TEST(Buffer, FreesClearedBuffersOnceTheirQueueFinishes) {
     EXPECT_EQ(device->MemoryUsage().allocatedBytes, 0u);
 }
 
-TEST(Buffer, PoolsSmallBuffersInSharedMemory) {
-    const Ref<Device> device = Device::Create({Backend::Cpu});
+TEST_P(Buffers, PoolsSmallBuffersInSharedMemory) {
+    const Ref<Device> device = CreateDevice();
     const Ref<Buffer> first = device->CreateBuffer({1000});
     const uint64_t reserved = device->MemoryUsage().reservedBytes;
 
@@ -89,8 +94,8 @@ TEST(Buffer, PoolsSmallBuffersInSharedMemory) {
     EXPECT_GE(second->Address(), first->Address() + first->Bytes());
 }
 
-TEST(Buffer, JoinsTheMemoryOfDroppedNeighbours) {
-    const Ref<Device> device = Device::Create({Backend::Cpu});
+TEST_P(Buffers, JoinsTheMemoryOfDroppedNeighbours) {
+    const Ref<Device> device = CreateDevice();
     Ref<Buffer> first = device->CreateBuffer({1000});
     Ref<Buffer> second = device->CreateBuffer({3000});
     const uint64_t address = first->Address();
@@ -100,20 +105,20 @@ TEST(Buffer, JoinsTheMemoryOfDroppedNeighbours) {
     EXPECT_EQ(device->CreateBuffer({4000})->Address(), address);
 }
 
-TEST(Buffer, GivesLargeBuffersTheirOwnMemory) {
+TEST_P(Buffers, GivesLargeBuffersTheirOwnMemory) {
     constexpr uint64_t kLargeBytes = uint64_t(2) << 20;
-    const Ref<Device> device = Device::Create({Backend::Cpu});
+    const Ref<Device> device = CreateDevice();
     const uint64_t reserved = device->MemoryUsage().reservedBytes;
 
     const Ref<Buffer> large = device->CreateBuffer({kLargeBytes});
     EXPECT_EQ(device->MemoryUsage().reservedBytes, reserved + kLargeBytes);
 }
 
-TEST(Buffer, RecyclesSmallBuffersCreatedEveryFrame) {
+TEST_P(Buffers, RecyclesSmallBuffersCreatedEveryFrame) {
     constexpr int kFrames = 100;
     constexpr int kBuffersPerFrame = 64;
     constexpr uint64_t kLargestBytes = 32 * 1024;
-    const Ref<Device> device = Device::Create({Backend::Cpu});
+    const Ref<Device> device = CreateDevice();
     std::mt19937 rng(7);
     std::uniform_int_distribution<uint64_t> sizes(1, kLargestBytes);
     std::vector<Ref<Buffer>> kept;
@@ -140,8 +145,8 @@ TEST(Buffer, RecyclesSmallBuffersCreatedEveryFrame) {
     EXPECT_EQ(device->MemoryUsage().reservedBytes, reserved);
 }
 
-TEST(Buffer, ShowsOnlyHostVisibleMemoryToTheHost) {
-    const Ref<Device> device = Device::Create({Backend::Cpu});
+TEST_P(Buffers, ShowsOnlyHostVisibleMemoryToTheHost) {
+    const Ref<Device> device = GetDevice();
     const Ref<Buffer> upload = device->CreateBuffer({16, MemoryType::Upload});
     EXPECT_EQ(upload->HostView().size(), 16u);
     EXPECT_EQ(upload->Slice(4, 8).HostView().data(), upload->HostView().data() + 4);
@@ -150,8 +155,8 @@ TEST(Buffer, ShowsOnlyHostVisibleMemoryToTheHost) {
     EXPECT_THROW(local->HostView(), util::Error);
 }
 
-TEST(Buffer, RangesStayInsideTheirBuffer) {
-    const Ref<Device> device = Device::Create({Backend::Cpu});
+TEST_P(Buffers, RangesStayInsideTheirBuffer) {
+    const Ref<Device> device = GetDevice();
     const Ref<Buffer> buffer = device->CreateBuffer({16});
 
     const BufferRange back = buffer->Slice(8, 8);
@@ -162,8 +167,8 @@ TEST(Buffer, RangesStayInsideTheirBuffer) {
     EXPECT_THROW(BufferRange(nullptr, 0, 0), util::Error);
 }
 
-TEST(Buffer, RangesJoinOnlyWhenAdjacent) {
-    const Ref<Device> device = Device::Create({Backend::Cpu});
+TEST_P(Buffers, RangesJoinOnlyWhenAdjacent) {
+    const Ref<Device> device = GetDevice();
     const Ref<Buffer> buffer = device->CreateBuffer({12});
     const BufferRange front = buffer->Slice(0, 4);
     const BufferRange middle = buffer->Slice(4, 4);
@@ -179,8 +184,9 @@ TEST(Buffer, RangesJoinOnlyWhenAdjacent) {
     EXPECT_THROW(middle.Join(front), util::Error);
 }
 
-TEST(Buffer, BorrowedMemoryIsTheCallersMemory) {
-    const Ref<Device> device = Device::Create({Backend::Cpu});
+TEST_P(Buffers, BorrowedMemoryIsTheCallersMemory) {
+    const Ref<Device> device = CreateDevice();
+    CHRONO_COMPUTE_SKIP_WITHOUT_FEATURE(*device, Feature::HostMemoryImport);
     std::vector<uint32_t> host(4);
     const auto keep = std::make_shared<int>(0);
     Ref<Buffer> borrowed = device->Borrow(
@@ -195,12 +201,10 @@ TEST(Buffer, BorrowedMemoryIsTheCallersMemory) {
     EXPECT_EQ(keep.use_count(), 1);
 }
 
-TEST(Buffer, BorrowingNeedsHostMemoryImport) {
-    DeviceDesc desc;
-    desc.backend = Backend::Cpu;
-    desc.withheld = {Feature::HostMemoryImport};
+TEST_P(Buffers, BorrowingNeedsHostMemoryImport) {
     std::vector<std::byte> host(4);
-    EXPECT_THROW(Device::Create(desc)->Borrow(host), util::UnsupportedError);
+    EXPECT_THROW(CreateDeviceWithout({Feature::HostMemoryImport})->Borrow(host),
+                 util::UnsupportedError);
 }
 
 } // namespace

@@ -10,11 +10,12 @@
 
 #include "chrono_compute/device/device.h"
 #include "chrono_compute_device_tests/arithmetic.h"
+#include "support/backends.h"
 
 namespace chrono_compute::device {
 namespace {
 
-using test::kernels::AddScalar;
+using ::test::kernels::AddScalar;
 
 constexpr uint64_t kBytes = 64;
 constexpr uint32_t kFloats = kBytes / sizeof(float);
@@ -73,14 +74,17 @@ std::vector<Features> ListWithheldFeatures() {
     return {Features{}, Features{Feature::HostMemoryAccess}};
 }
 
-Ref<Device> CreateDeviceWithout(const Features& withheld) {
-    DeviceDesc desc;
-    desc.backend = Backend::Cpu;
-    desc.withheld = withheld;
-    return Device::Create(desc);
-}
+class Lifetime : public test::BackendTest {
+  protected:
+    Ref<Device> CreateDeviceWithout(const Features& withheld) const {
+        DeviceDesc desc;
+        desc.withheld = withheld;
+        return CreateDevice(desc);
+    }
+};
 
-TEST(Lifetime, EveryOperationLetsItsDeviceGo) {
+TEST_P(Lifetime, EveryOperationLetsItsDeviceGo) {
+    CHRONO_COMPUTE_SKIP_WITHOUT_FEATURE(GetDevice()->Adapter().features, Feature::HostMemoryImport);
     for (const Features& withheld : ListWithheldFeatures()) {
         for (const QueueOperation& operation : ListQueueOperations()) {
             std::vector<std::byte> memory(kBytes);
@@ -98,7 +102,7 @@ TEST(Lifetime, EveryOperationLetsItsDeviceGo) {
     }
 }
 
-TEST(Lifetime, RepeatedOperationsHoldMemorySteady) {
+TEST_P(Lifetime, RepeatedOperationsHoldMemorySteady) {
     for (const Features& withheld : ListWithheldFeatures()) {
         for (const QueueOperation& operation : ListQueueOperations()) {
             const Ref<Device> device = CreateDeviceWithout(withheld);
@@ -120,11 +124,12 @@ TEST(Lifetime, RepeatedOperationsHoldMemorySteady) {
     }
 }
 
-TEST(Lifetime, ReleasesStagingMemoryAfterABurst) {
-    const Ref<Device> device = Device::Create({Backend::Cpu});
+TEST_P(Lifetime, ReleasesStagingMemoryAfterABurst) {
+    const Ref<Device> device = CreateDevice();
     CommandQueue& queue = device->GetQueue();
     {
         std::vector<BufferRange> burst;
+        burst.reserve(kBurstUploads);
         for (int upload = 0; upload < kBurstUploads; ++upload) {
             burst.push_back(queue.Upload(std::vector<std::byte>(kBurstUploadBytes)));
         }
@@ -134,6 +139,8 @@ TEST(Lifetime, ReleasesStagingMemoryAfterABurst) {
     queue.Upload(std::vector<std::byte>(kBurstUploadBytes));
     EXPECT_LE(device->MemoryUsage().reservedBytes, kBurstReserveLimit);
 }
+
+CHRONO_COMPUTE_INSTANTIATE_BACKEND_TESTS(Lifetime);
 
 } // namespace
 } // namespace chrono_compute::device

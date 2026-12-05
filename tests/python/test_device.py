@@ -56,6 +56,13 @@ def test_cpu_adapter_is_listed() -> None:
     assert adapter.limits.max_buffer_bytes == adapter.memory_bytes > 0
 
 
+def test_every_compiled_backend_is_listed() -> None:
+    backends = device.list_backends()
+
+    assert device.Backend.CPU in backends
+    assert all(adapter.backend in backends for adapter in device.enumerate_adapters())
+
+
 def test_withheld_features_are_hidden() -> None:
     desc = device.DeviceDesc()
     desc.backend = device.Backend.CPU

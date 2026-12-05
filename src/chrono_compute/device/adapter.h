@@ -7,6 +7,7 @@
 #include <initializer_list>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "chrono_compute/device_export.h"
 
@@ -86,6 +87,8 @@ struct AdapterInfo {
     Features features;
     Limits limits;
 };
+
+CHRONO_COMPUTE_DEVICE_API std::vector<Backend> ListBackends();
 
 CHRONO_COMPUTE_DEVICE_API std::string_view BackendName(Backend backend);
 

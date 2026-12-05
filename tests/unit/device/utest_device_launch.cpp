@@ -11,29 +11,27 @@
 #include "chrono_compute_device_tests/arithmetic.h"
 #include "chrono_compute_device_tests/group.h"
 #include "chrono_compute_device_tests/scale.h"
+#include "support/backends.h"
 
 namespace chrono_compute::device {
 namespace {
 
-using test::kernels::AddParams;
-using test::kernels::AddScalar;
-using test::kernels::CopyParams;
-using test::kernels::CopyValues;
-using test::kernels::GroupParams;
-using test::kernels::ReverseTiles;
-using test::kernels::SumGroups;
+using ::test::kernels::AddParams;
+using ::test::kernels::AddScalar;
+using ::test::kernels::CopyParams;
+using ::test::kernels::CopyValues;
+using ::test::kernels::GroupParams;
+using ::test::kernels::ReverseTiles;
+using ::test::kernels::SumGroups;
 
 constexpr uint32_t kParallelValues = (1u << 17) + 3;
 constexpr uint32_t kSumThreads = 64;
 constexpr uint32_t kSummedGroups = 600;
 constexpr uint32_t kTileThreads = 64;
 
-Ref<Device> CreateDevice(Determinism determinism = Determinism::None) {
-    DeviceDesc desc;
-    desc.backend = Backend::Cpu;
-    desc.determinism = determinism;
-    return Device::Create(desc);
-}
+using Launches = test::BackendTest;
+
+CHRONO_COMPUTE_INSTANTIATE_BACKEND_TESTS(Launches);
 
 Ref<Buffer> CreateValues(Device& device, const std::vector<float>& values) {
     const Ref<Buffer> buffer = device.CreateBuffer({values.size() * sizeof(float)});
@@ -41,8 +39,8 @@ Ref<Buffer> CreateValues(Device& device, const std::vector<float>& values) {
     return buffer;
 }
 
-TEST(Launch, RunsAKernelOverThreads) {
-    const Ref<Device> device = CreateDevice();
+TEST_P(Launches, RunsAKernelOverThreads) {
+    const Ref<Device> device = GetDevice();
     CommandQueue& queue = device->GetQueue();
     const Ref<Buffer> values = CreateValues(*device, {1.0f, 2.0f, 3.0f});
 
@@ -52,8 +50,8 @@ TEST(Launch, RunsAKernelOverThreads) {
               (std::vector<float>{1.5f, 2.5f, 3.5f}));
 }
 
-TEST(Launch, SplitsLargeGridsAcrossThreads) {
-    const Ref<Device> device = CreateDevice();
+TEST_P(Launches, SplitsLargeGridsAcrossThreads) {
+    const Ref<Device> device = GetDevice();
     CommandQueue& queue = device->GetQueue();
     const Ref<Buffer> values = CreateValues(*device, std::vector<float>(kParallelValues, 1.0f));
 
@@ -63,8 +61,8 @@ TEST(Launch, SplitsLargeGridsAcrossThreads) {
               std::vector<float>(kParallelValues, 2.0f));
 }
 
-TEST(Launch, FindsPointersInNestedParams) {
-    const Ref<Device> device = CreateDevice();
+TEST_P(Launches, FindsPointersInNestedParams) {
+    const Ref<Device> device = GetDevice();
     CommandQueue& queue = device->GetQueue();
     const Ref<Buffer> source = CreateValues(*device, {1.0f, 2.0f, 3.0f});
     const Ref<Buffer> destination = CreateValues(*device, {0.0f, 0.0f, 0.0f});
@@ -77,7 +75,7 @@ TEST(Launch, FindsPointersInNestedParams) {
               (std::vector<float>{2.0f, 3.0f, 0.0f}));
 }
 
-TEST(Launch, KeepsPointedBuffersUntilItRuns) {
+TEST_P(Launches, KeepsPointedBuffersUntilItRuns) {
     const Ref<Device> device = CreateDevice();
     CommandQueue& queue = device->GetQueue();
     Ref<Buffer> values = device->CreateBuffer({sizeof(float)});
@@ -91,23 +89,23 @@ TEST(Launch, KeepsPointedBuffersUntilItRuns) {
     EXPECT_EQ(device->MemoryUsage().allocatedBytes, before - sizeof(float));
 }
 
-TEST(Launch, RefusesPointersOutsideTheDevice) {
-    const Ref<Device> device = CreateDevice();
-    const Ref<Buffer> foreign = CreateDevice()->CreateBuffer({sizeof(float)});
+TEST_P(Launches, RefusesPointersOutsideTheDevice) {
+    const Ref<Device> device = GetDevice();
+    float host = 0.0f;
+    const Ptr<float> outside(reinterpret_cast<uintptr_t>(&host));
 
-    EXPECT_THROW(device->GetQueue().Launch(AddScalar, Threads(1), {foreign->All(), 1, 1.0f}),
-                 util::Error);
+    EXPECT_THROW(device->GetQueue().Launch(AddScalar, Threads(1), {outside, 1, 1.0f}), util::Error);
 }
 
-TEST(Launch, RefusesParamsOfTheWrongSize) {
-    const Ref<Device> device = CreateDevice();
+TEST_P(Launches, RefusesParamsOfTheWrongSize) {
+    const Ref<Device> device = GetDevice();
     const std::vector<std::byte> params(sizeof(AddParams) + 1);
 
     EXPECT_THROW(device->GetQueue().Launch(AddScalar, Threads(1), params), util::Error);
 }
 
-TEST(Launch, ZeroThreadsRecordNothing) {
-    const Ref<Device> device = CreateDevice();
+TEST_P(Launches, ZeroThreadsRecordNothing) {
+    const Ref<Device> device = GetDevice();
     CommandQueue& queue = device->GetQueue();
 
     const Operation launched = queue.Launch(AddScalar, Threads(0), {Ptr<float>(), 0, 1.0f});
@@ -115,8 +113,10 @@ TEST(Launch, ZeroThreadsRecordNothing) {
     EXPECT_EQ(launched.Value(), queue.Submitted());
 }
 
-TEST(Launch, FindsBuffersWhoseMemoryWasBorrowed) {
-    const Ref<Device> device = CreateDevice();
+TEST_P(Launches, FindsBuffersWhoseMemoryWasBorrowed) {
+    const Ref<Device> device = GetDevice();
+    CHRONO_COMPUTE_SKIP_WITHOUT_FEATURE(*device, Feature::HostMemoryAccess);
+    CHRONO_COMPUTE_SKIP_WITHOUT_FEATURE(*device, Feature::HostMemoryImport);
     CommandQueue& queue = device->GetQueue();
     const Ref<Buffer> values = CreateValues(*device, {2.0f, 4.0f});
     queue.WaitIdle();
@@ -127,23 +127,25 @@ TEST(Launch, FindsBuffersWhoseMemoryWasBorrowed) {
     EXPECT_EQ(borrowed->Memory(), MemoryType::Device);
     borrowed.Reset();
 
-    queue.Launch(test::kernels::Scale, Threads(2), {values->All(), 2, 3.0f});
+    queue.Launch(::test::kernels::Scale, Threads(2), {values->All(), 2, 3.0f});
     EXPECT_EQ(queue.ReadAsync(values->All()).Values<float>(), (std::vector<float>{6.0f, 12.0f}));
 }
 
-TEST(Launch, NeedsCodeAsDeterministicAsTheDevice) {
-    const Ref<Device> device = CreateDevice(Determinism::CrossBackend);
+TEST_P(Launches, NeedsCodeAsDeterministicAsTheDevice) {
+    DeviceDesc desc;
+    desc.determinism = Determinism::CrossBackend;
+    const Ref<Device> device = CreateDevice(desc);
     CommandQueue& queue = device->GetQueue();
     const Ref<Buffer> values = CreateValues(*device, {2.0f});
 
-    queue.Launch(test::kernels::Scale, Threads(1), {values->All(), 1, 3.0f});
+    queue.Launch(::test::kernels::Scale, Threads(1), {values->All(), 1, 3.0f});
 
     EXPECT_EQ(queue.ReadAsync(values->All()).Values<float>(), std::vector<float>{6.0f});
     EXPECT_THROW(queue.Launch(AddScalar, Threads(1), {values->All(), 1, 1.0f}),
                  util::UnsupportedError);
 }
 
-TEST(Launch, BarriersOnlySeparateLaunchesSharingABuffer) {
+TEST_P(Launches, BarriersOnlySeparateLaunchesSharingABuffer) {
     const Ref<Device> device = CreateDevice();
     CommandQueue& queue = device->GetQueue();
     const Ref<Buffer> first = device->CreateBuffer({sizeof(float)});
@@ -157,8 +159,8 @@ TEST(Launch, BarriersOnlySeparateLaunchesSharingABuffer) {
     EXPECT_EQ(device->Traffic().barriers, 1u);
 }
 
-TEST(Launch, RuntimeLaunchesOnTheCurrentQueue) {
-    const Ref<Device> device = CreateDevice();
+TEST_P(Launches, RuntimeLaunchesOnTheCurrentQueue) {
+    const Ref<Device> device = GetDevice();
     const ScopedDevice scope(device);
     const Ref<Buffer> values = CreateBuffer(std::vector<float>{1.0f});
 
@@ -167,8 +169,8 @@ TEST(Launch, RuntimeLaunchesOnTheCurrentQueue) {
     EXPECT_EQ(Read<float>(values->All()), std::vector<float>{2.0f});
 }
 
-TEST(Launch, GroupsShareMemoryAcrossBarriers) {
-    const Ref<Device> device = CreateDevice();
+TEST_P(Launches, GroupsShareMemoryAcrossBarriers) {
+    const Ref<Device> device = GetDevice();
     CommandQueue& queue = device->GetQueue();
     const uint32_t count = kSummedGroups * kSumThreads - 1;
     std::vector<float> values(count);
@@ -180,14 +182,14 @@ TEST(Launch, GroupsShareMemoryAcrossBarriers) {
 
     queue.Launch(SumGroups, Threads(count), {input->All(), sums->All(), count, 0});
 
-    const float fullGroup = float(kSumThreads * (kSumThreads - 1) / 2);
+    const float fullGroup = float(kSumThreads * (kSumThreads - 1)) / 2.0f;
     std::vector<float> expected(kSummedGroups, fullGroup);
     expected.back() = fullGroup - float(kSumThreads - 1);
     EXPECT_EQ(queue.ReadAsync(sums->All()).Values<float>(), expected);
 }
 
-TEST(Launch, CooperativeLanesFollowTwoDimensionalGroups) {
-    const Ref<Device> device = CreateDevice();
+TEST_P(Launches, CooperativeLanesFollowTwoDimensionalGroups) {
+    const Ref<Device> device = GetDevice();
     CommandQueue& queue = device->GetQueue();
     std::vector<float> values(2 * kTileThreads);
     for (uint32_t i = 0; i < values.size(); ++i) {
@@ -207,7 +209,7 @@ TEST(Launch, CooperativeLanesFollowTwoDimensionalGroups) {
 }
 
 TEST(Launch, RefusesCooperativeGroupsLargerThanTheCpuRuns) {
-    const Ref<Device> device = CreateDevice();
+    const Ref<Device> device = Device::Create({Backend::Cpu});
     const Ref<Buffer> values = device->CreateBuffer({sizeof(float)});
     const EntryPoint<GroupParams> oversized(SumGroups.Module(), SumGroups.Name(), {2048, 1, 1},
                                             SumGroups.PointerOffsets());

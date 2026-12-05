@@ -78,6 +78,14 @@ struct Device::State {
     std::map<QueueKind, std::vector<std::shared_ptr<CommandQueue>>> queues;
 };
 
+std::vector<Backend> ListBackends() {
+    std::vector<Backend> listed;
+    for (const backends::BackendEntry& entry : backends::ListBackends()) {
+        listed.push_back(entry.backend);
+    }
+    return listed;
+}
+
 std::vector<AdapterInfo> EnumerateAdapters(std::optional<Backend> backend) {
     std::vector<AdapterInfo> adapters;
     for (const backends::BackendEntry& entry : backends::ListBackends()) {
