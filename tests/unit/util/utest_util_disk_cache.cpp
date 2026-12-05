@@ -17,6 +17,10 @@ namespace {
 
 namespace fs = std::filesystem;
 
+constexpr int kWriters = 8;
+constexpr int kStores = 25;
+constexpr size_t kEntryBytes = 4096;
+
 std::vector<fs::path> ListFiles(const fs::path& directory) {
     std::vector<fs::path> files;
     for (const fs::directory_entry& entry : fs::recursive_directory_iterator(directory)) {
@@ -85,9 +89,6 @@ TEST_F(DiskCacheTest, MarksEntriesAsUsedWhenLoaded) {
 
 TEST_F(DiskCacheTest, ConcurrentStoresLeaveOneCompleteEntry) {
     const DiskCache cache(m_root);
-    constexpr int kWriters = 8;
-    constexpr int kStores = 25;
-    constexpr size_t kEntryBytes = 4096;
     std::vector<std::thread> threads;
     threads.reserve(kWriters);
     for (int t = 0; t < kWriters; ++t) {

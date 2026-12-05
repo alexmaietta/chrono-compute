@@ -69,9 +69,10 @@ TEST(Failure, QueuesFollowingAFailedQueueFailWithItsCause) {
     const Ref<Device> device = CreateDevice();
     CommandQueue& following = device->CreateQueue();
     const Ref<Buffer> buffer = device->CreateBuffer({4});
-    following.Follow(device->GetQueue().Launch(kExplode, Threads(kGroupThreads)));
+    const Operation launched = device->GetQueue().Launch(kExplode, Threads(kGroupThreads));
 
     EXPECT_EQ(CatchLoss([&] {
+                  following.Follow(launched);
                   following.Fill(buffer->All(), 0);
                   following.WaitIdle();
               }),
