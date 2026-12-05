@@ -61,6 +61,11 @@ TEST(Adapter, TestedBackendsFollowTheTestBackendVariable) {
         const test::ScopedEnvironment chosen(test::kTestBackendVariable, "CPU");
         EXPECT_EQ(test::ListTestedBackends(), std::vector<Backend>{Backend::Cpu});
     }
+    {
+        const test::ScopedEnvironment both(test::kTestBackendVariable, "vulkan,CPU");
+        EXPECT_EQ(test::ListTestedBackends(),
+                  (std::vector<Backend>{Backend::Vulkan, Backend::Cpu}));
+    }
 
     const test::ScopedEnvironment unknown(test::kTestBackendVariable, "abacus");
     EXPECT_THROW(test::ListTestedBackends(), util::Error);

@@ -304,9 +304,7 @@ std::vector<float> AddOnFreshVulkanDevice() {
 }
 
 TEST(Launch, VulkanDevicesKeepTheirPipelinesInTheCacheDirectory) {
-    if (EnumerateAdapters(Backend::Vulkan).empty()) {
-        GTEST_SKIP() << "no Vulkan adapter";
-    }
+    CHRONO_COMPUTE_SKIP_WITHOUT_BACKEND(Backend::Vulkan);
     const test::TemporaryDirectory cache("chrono_compute_pipelines");
     const test::ScopedEnvironment chosen("CHRONO_COMPUTE_CACHE_DIR", cache.Path().string());
 
