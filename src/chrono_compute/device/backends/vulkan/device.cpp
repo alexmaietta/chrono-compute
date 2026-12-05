@@ -2,6 +2,8 @@
 #include "chrono_compute/device/backends/vulkan/device.h"
 
 #include <algorithm>
+#include <array>
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <utility>
@@ -20,6 +22,8 @@ namespace {
 
 constexpr uint32_t kMaxQueuesPerFamily = 4;
 constexpr const char* kPortabilitySubset = "VK_KHR_portability_subset";
+constexpr VkExternalMemoryHandleTypeFlagBits kHostImport =
+    VK_EXTERNAL_MEMORY_HANDLE_TYPE_HOST_ALLOCATION_BIT_EXT;
 constexpr VkBufferUsageFlags kBufferUsage =
     VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_SRC_BIT |
     VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT;
@@ -164,6 +168,69 @@ void SavePipelineCache(const Context& context) {
     }
 }
 
+using FamilyIndices = std::array<uint32_t, 2>;
+
+FamilyIndices ListFamilyIndices(const QueueFamilies& families) {
+    return {families.compute.index, families.copy.index};
+}
+
+VkBufferCreateInfo DescribeBuffer(const QueueFamilies& families, const FamilyIndices& indices,
+                                  uint64_t size) {
+    VkBufferCreateInfo info{VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO};
+    info.size = size;
+    info.usage = kBufferUsage;
+    if (HasSeparateCopyFamily(families)) {
+        info.sharingMode = VK_SHARING_MODE_CONCURRENT;
+        info.queueFamilyIndexCount = uint32_t(indices.size());
+        info.pQueueFamilyIndices = indices.data();
+    }
+    return info;
+}
+
+struct HostRange {
+    void* start = nullptr;
+    uint64_t bytes = 0;
+};
+
+HostRange WidenToImportAlignment(const Context& context, util::Span<std::byte> memory) {
+    const uint64_t alignment = context.properties.hostImport.minImportedHostPointerAlignment;
+    const auto first = uint64_t(reinterpret_cast<uintptr_t>(memory.data()));
+    const uint64_t start = first / alignment * alignment;
+    const uint64_t end = std::max(RoundUp(first + memory.size(), alignment), start + alignment);
+    return {reinterpret_cast<void*>(uintptr_t(start)), end - start};
+}
+
+uint32_t FindCoherentType(const Context& context, uint32_t allowedTypes) {
+    constexpr VkMemoryPropertyFlags kCoherent =
+        VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
+    VkPhysicalDeviceMemoryProperties memory{};
+    vkGetPhysicalDeviceMemoryProperties(context.physical, &memory);
+    for (uint32_t type = 0; type < memory.memoryTypeCount; ++type) {
+        const bool allowed = (allowedTypes & (1u << type)) != 0;
+        if (allowed && (memory.memoryTypes[type].propertyFlags & kCoherent) == kCoherent) {
+            return type;
+        }
+    }
+    throw util::UnsupportedError("the Vulkan device can't import this host memory coherently");
+}
+
+VkDeviceMemory ImportHostMemory(const Context& context, const HostRange& range, uint32_t type) {
+    VkMemoryAllocateFlagsInfo flags{VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_FLAGS_INFO};
+    flags.flags = VK_MEMORY_ALLOCATE_DEVICE_ADDRESS_BIT;
+    VkImportMemoryHostPointerInfoEXT import{VK_STRUCTURE_TYPE_IMPORT_MEMORY_HOST_POINTER_INFO_EXT};
+    import.pNext = &flags;
+    import.handleType = kHostImport;
+    import.pHostPointer = range.start;
+    VkMemoryAllocateInfo info{VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO};
+    info.pNext = &import;
+    info.allocationSize = range.bytes;
+    info.memoryTypeIndex = type;
+    VkDeviceMemory memory = VK_NULL_HANDLE;
+    context.Check(context.vk.vkAllocateMemory(context.device, &info, nullptr, &memory),
+                  "vkAllocateMemory");
+    return memory;
+}
+
 VmaAllocationCreateInfo DescribeMemory(MemoryType memory) {
     VmaAllocationCreateInfo info{};
     switch (memory) {
@@ -210,9 +277,9 @@ class VulkanDevice final : public BackendDevice {
         return std::make_shared<VulkanAllocation>(m_context, bytes, memory);
     }
 
-    std::shared_ptr<const Allocation> Borrow(util::Span<std::byte>,
-                                             std::shared_ptr<void>) override {
-        throw util::UnsupportedError("a Vulkan device can't borrow host memory yet");
+    std::shared_ptr<const Allocation> Borrow(util::Span<std::byte> memory,
+                                             std::shared_ptr<void> keep) override {
+        return std::make_shared<ImportedAllocation>(m_context, memory, std::move(keep));
     }
 
     std::unique_ptr<BackendQueue> CreateQueue(QueueKind kind) override {
@@ -291,15 +358,8 @@ QueueRing& Context::Ring(QueueKind kind) {
 
 VulkanAllocation::VulkanAllocation(const Context& owner, uint64_t size, MemoryType memory)
     : context(owner) {
-    const uint32_t familyIndices[] = {owner.families.compute.index, owner.families.copy.index};
-    VkBufferCreateInfo info{VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO};
-    info.size = size;
-    info.usage = kBufferUsage;
-    if (HasSeparateCopyFamily(owner.families)) {
-        info.sharingMode = VK_SHARING_MODE_CONCURRENT;
-        info.queueFamilyIndexCount = 2;
-        info.pQueueFamilyIndices = familyIndices;
-    }
+    const FamilyIndices families = ListFamilyIndices(owner.families);
+    const VkBufferCreateInfo info = DescribeBuffer(owner.families, families, size);
     const VmaAllocationCreateInfo placement = DescribeMemory(memory);
     VmaAllocationInfo placed{};
     owner.Check(vmaCreateBufferWithAlignment(owner.allocator, &info, &placement,
@@ -317,6 +377,50 @@ VulkanAllocation::VulkanAllocation(const Context& owner, uint64_t size, MemoryTy
 
 VulkanAllocation::~VulkanAllocation() {
     vmaDestroyBuffer(context.allocator, buffer, memoryBlock);
+}
+
+ImportedAllocation::ImportedAllocation(const Context& owner, std::shared_ptr<void> keep)
+    : context(owner), kept(std::move(keep)) {}
+
+ImportedAllocation::ImportedAllocation(const Context& owner, util::Span<std::byte> memory,
+                                       std::shared_ptr<void> keep)
+    : ImportedAllocation(owner, std::move(keep)) {
+    const HostRange range = WidenToImportAlignment(owner, memory);
+    VkMemoryHostPointerPropertiesEXT pointer{VK_STRUCTURE_TYPE_MEMORY_HOST_POINTER_PROPERTIES_EXT};
+    owner.Check(owner.vk.vkGetMemoryHostPointerPropertiesEXT(owner.device, kHostImport, range.start,
+                                                             &pointer),
+                "vkGetMemoryHostPointerPropertiesEXT");
+
+    const FamilyIndices families = ListFamilyIndices(owner.families);
+    VkExternalMemoryBufferCreateInfo external{VK_STRUCTURE_TYPE_EXTERNAL_MEMORY_BUFFER_CREATE_INFO};
+    external.handleTypes = kHostImport;
+    VkBufferCreateInfo info = DescribeBuffer(owner.families, families, range.bytes);
+    info.pNext = &external;
+    owner.Check(owner.vk.vkCreateBuffer(owner.device, &info, nullptr, &buffer), "vkCreateBuffer");
+
+    VkMemoryRequirements requirements{};
+    owner.vk.vkGetBufferMemoryRequirements(owner.device, buffer, &requirements);
+    memoryBlock = ImportHostMemory(
+        owner, range,
+        FindCoherentType(owner, pointer.memoryTypeBits & requirements.memoryTypeBits));
+    owner.Check(owner.vk.vkBindBufferMemory(owner.device, buffer, memoryBlock, 0),
+                "vkBindBufferMemory");
+
+    VkBufferDeviceAddressInfo addressInfo{VK_STRUCTURE_TYPE_BUFFER_DEVICE_ADDRESS_INFO};
+    addressInfo.buffer = buffer;
+    lead = uint64_t(memory.data() - static_cast<std::byte*>(range.start));
+    address = owner.vk.vkGetBufferDeviceAddress(owner.device, &addressInfo) + lead;
+    bytes = memory.size();
+    host = memory;
+}
+
+ImportedAllocation::~ImportedAllocation() {
+    context.vk.vkDestroyBuffer(context.device, buffer, nullptr);
+    context.vk.vkFreeMemory(context.device, memoryBlock, nullptr);
+}
+
+Location ImportedAllocation::Root() const {
+    return {*this, lead};
 }
 
 VulkanKernel::VulkanKernel(const Context& owner, VkPipeline compiled, uint32_t pushed)

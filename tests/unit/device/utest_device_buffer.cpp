@@ -201,6 +201,18 @@ TEST_P(Buffers, BorrowedMemoryIsTheCallersMemory) {
     EXPECT_EQ(keep.use_count(), 1);
 }
 
+TEST_P(Buffers, BorrowingMappedMemoryAliasesItsBuffer) {
+    const Ref<Device> device = GetDevice();
+    CHRONO_COMPUTE_SKIP_WITHOUT_FEATURE(*device, Feature::HostMemoryImport);
+    const Ref<Buffer> shared = device->CreateBuffer({16, MemoryType::Shared});
+
+    const Ref<Buffer> borrowed = device->Borrow(shared->HostView().subspan(4, 8));
+
+    EXPECT_EQ(borrowed->Storage(), shared->Storage());
+    EXPECT_EQ(borrowed->Address(), shared->Address() + 4);
+    EXPECT_EQ(borrowed->Memory(), MemoryType::Shared);
+}
+
 TEST_P(Buffers, BorrowingNeedsHostMemoryImport) {
     std::vector<std::byte> host(4);
     EXPECT_THROW(CreateDeviceWithout({Feature::HostMemoryImport})->Borrow(host),

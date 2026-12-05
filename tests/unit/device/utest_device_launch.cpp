@@ -162,6 +162,21 @@ TEST_P(Launches, FindsBuffersWhoseMemoryWasBorrowed) {
     EXPECT_EQ(queue.ReadAsync(values->All()).Values<float>(), (std::vector<float>{6.0f, 12.0f}));
 }
 
+TEST_P(Launches, FindsEachBorrowOfOneAddress) {
+    const Ref<Device> device = GetDevice();
+    CHRONO_COMPUTE_SKIP_WITHOUT_FEATURE(*device, Feature::HostMemoryImport);
+    std::vector<float> host{1.0f, 2.0f};
+    auto* bytes = reinterpret_cast<std::byte*>(host.data());
+    const Ref<Buffer> first = device->Borrow({bytes, sizeof(float)});
+    Ref<Buffer> wider = device->Borrow({bytes, host.size() * sizeof(float)});
+    wider.Reset();
+
+    device->GetQueue().Launch(AddScalar, Threads(1), {first->All(), 1, 1.0f});
+    device->Synchronize();
+
+    EXPECT_EQ(host, (std::vector<float>{2.0f, 2.0f}));
+}
+
 TEST_P(Launches, NeedsCodeAsDeterministicAsTheDevice) {
     DeviceDesc desc;
     desc.determinism = Determinism::CrossBackend;

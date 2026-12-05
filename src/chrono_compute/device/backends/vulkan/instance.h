@@ -37,6 +37,8 @@ struct PropertyChain {
     VkPhysicalDeviceVulkan11Properties v11{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_1_PROPERTIES};
     VkPhysicalDeviceVulkan12Properties v12{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_PROPERTIES};
     VkPhysicalDeviceVulkan13Properties v13{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_PROPERTIES};
+    VkPhysicalDeviceExternalMemoryHostPropertiesEXT hostImport{
+        VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTERNAL_MEMORY_HOST_PROPERTIES_EXT};
 };
 
 struct QueueFamily {
@@ -58,6 +60,8 @@ VkPhysicalDevice FindPhysicalDevice(const std::array<uint8_t, kUuidBytes>& uuid)
 std::optional<QueueFamilies> FindQueueFamilies(VkPhysicalDevice device);
 
 bool HasDeviceExtension(VkPhysicalDevice device, std::string_view name);
+
+bool ImportsHostMemory(const FeatureChain& features);
 
 std::string DescribeFailure(VkResult result, std::string_view call);
 

@@ -58,7 +58,7 @@ struct BufferPlace {
 
 BufferPlace Place(const Location& location) {
     const Location root = location.allocation.get().Root();
-    const auto& allocation = static_cast<const VulkanAllocation&>(root.allocation.get());
+    const auto& allocation = static_cast<const VulkanBuffer&>(root.allocation.get());
     return {allocation.buffer, root.offset + location.offset};
 }
 

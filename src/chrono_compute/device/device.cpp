@@ -103,8 +103,8 @@ struct Device::State {
     State(AdapterInfo info, const DeviceDesc& desc)
         : adapter(std::move(info)), features(adapter.features.Without(desc.withheld)),
           determinism(desc.determinism), provider(backends::FindProvider(adapter.backend)),
-          backend(provider.CreateDevice(adapter, health)), allocator(*backend),
-          kernels(*backend, provider, desc.determinism),
+          backend(provider.CreateDevice(adapter, health)),
+          allocator(*backend, adapter.addressSpace), kernels(*backend, provider, desc.determinism),
           initializer(backend->CreateQueue(QueueKind::Copy), features) {}
 
     AdapterInfo adapter;
@@ -212,7 +212,11 @@ Ref<Buffer> Device::Borrow(util::Span<std::byte> memory, std::shared_ptr<void> k
             fmt::format("{} can't borrow host memory", m_state->adapter.name));
     }
 
-    return m_state->allocator.Borrow(*this, memory, std::move(keep), std::move(label));
+    BorrowedMemory borrowed = m_state->allocator.Borrow(memory, std::move(keep));
+    const MemoryType type =
+        borrowed.storage->host.empty() ? MemoryType::Device : MemoryType::Shared;
+    return MakeRef<Buffer>(Ref<Device>(this), BufferDesc{memory.size(), type, std::move(label)},
+                           std::move(borrowed.storage), borrowed.offset);
 }
 
 CommandQueue& Device::GetQueue(QueueKind kind) {

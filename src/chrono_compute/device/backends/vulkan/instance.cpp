@@ -159,6 +159,9 @@ Features DescribeFeatures(const FeatureChain& features, const PropertyChain& pro
     if (features.v11.storageBuffer16BitAccess && features.base.features.shaderInt16) {
         described.Add(Feature::Storage16Bit);
     }
+    if (ImportsHostMemory(features)) {
+        described.Add(Feature::HostMemoryImport);
+    }
     return described;
 }
 
@@ -226,6 +229,9 @@ FeatureChain::FeatureChain(VkPhysicalDevice device) {
         v13.pNext = &atomicFloat;
         extensions.push_back(VK_EXT_SHADER_ATOMIC_FLOAT_EXTENSION_NAME);
     }
+    if (HasDeviceExtension(device, VK_EXT_EXTERNAL_MEMORY_HOST_EXTENSION_NAME)) {
+        extensions.push_back(VK_EXT_EXTERNAL_MEMORY_HOST_EXTENSION_NAME);
+    }
     vkGetPhysicalDeviceFeatures2(device, &base);
 }
 
@@ -233,6 +239,9 @@ PropertyChain::PropertyChain(VkPhysicalDevice device) {
     base.pNext = &v11;
     v11.pNext = &v12;
     v12.pNext = &v13;
+    if (HasDeviceExtension(device, VK_EXT_EXTERNAL_MEMORY_HOST_EXTENSION_NAME)) {
+        v13.pNext = &hostImport;
+    }
     vkGetPhysicalDeviceProperties2(device, &base);
 }
 
@@ -306,6 +315,12 @@ bool HasDeviceExtension(VkPhysicalDevice device, std::string_view name) {
     return std::any_of(
         extensions.begin(), extensions.end(),
         [name](const VkExtensionProperties& extension) { return name == extension.extensionName; });
+}
+
+bool ImportsHostMemory(const FeatureChain& features) {
+    const std::string_view name = VK_EXT_EXTERNAL_MEMORY_HOST_EXTENSION_NAME;
+    return std::find(features.extensions.begin(), features.extensions.end(), name) !=
+           features.extensions.end();
 }
 
 std::string DescribeFailure(VkResult result, std::string_view call) {

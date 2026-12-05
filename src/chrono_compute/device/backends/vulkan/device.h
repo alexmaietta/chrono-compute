@@ -53,15 +53,36 @@ struct Context {
     QueueRing copyQueues;
 };
 
-struct VulkanAllocation final : Allocation {
+struct VulkanBuffer : Allocation {
+    VkBuffer buffer = VK_NULL_HANDLE;
+};
+
+struct VulkanAllocation final : VulkanBuffer {
     VulkanAllocation(const Context& owner, uint64_t size, MemoryType memory);
     VulkanAllocation(const VulkanAllocation&) = delete;
     VulkanAllocation& operator=(const VulkanAllocation&) = delete;
     ~VulkanAllocation() override;
 
     const Context& context;
-    VkBuffer buffer = VK_NULL_HANDLE;
     VmaAllocation memoryBlock = VK_NULL_HANDLE;
+};
+
+struct ImportedAllocation final : VulkanBuffer {
+    ImportedAllocation(const Context& owner, util::Span<std::byte> memory,
+                       std::shared_ptr<void> keep);
+    ImportedAllocation(const ImportedAllocation&) = delete;
+    ImportedAllocation& operator=(const ImportedAllocation&) = delete;
+    ~ImportedAllocation() override;
+
+    Location Root() const override;
+
+    const Context& context;
+    VkDeviceMemory memoryBlock = VK_NULL_HANDLE;
+    uint64_t lead = 0;
+    std::shared_ptr<void> kept;
+
+  private:
+    ImportedAllocation(const Context& owner, std::shared_ptr<void> keep);
 };
 
 struct VulkanKernel final : BackendKernel {
