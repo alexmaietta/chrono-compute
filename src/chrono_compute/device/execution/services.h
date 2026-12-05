@@ -4,11 +4,11 @@
 #include <atomic>
 #include <cstdint>
 
+#include "chrono_compute/device/execution/health.h"
 #include "chrono_compute/device/execution/kernels.h"
 #include "chrono_compute/device/execution/queue.h"
 #include "chrono_compute/device/execution/resource_initializer.h"
 #include "chrono_compute/device/memory/allocator.h"
-#include "chrono_compute/device/sync/device_health.h"
 
 namespace chrono_compute::device {
 
@@ -33,7 +33,7 @@ struct DeviceServices {
     KernelCache& kernels;
     TrafficCounters& traffic;
     ResourceInitializer& initializer;
-    DeviceHealth& health;
+    Health& health;
 };
 
 } // namespace chrono_compute::device

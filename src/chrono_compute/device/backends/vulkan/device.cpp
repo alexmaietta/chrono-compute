@@ -138,7 +138,7 @@ VmaAllocationCreateInfo DescribeMemory(MemoryType memory) {
 
 class VulkanDevice final : public BackendDevice {
   public:
-    VulkanDevice(const AdapterInfo& adapter, DeviceHealth& health)
+    VulkanDevice(const AdapterInfo& adapter, Health& health)
         : m_context(FindPhysicalDevice(adapter.uuid), health) {
         CreateLogicalDevice(m_context);
         GatherQueues(m_context, m_context.families.compute, m_context.computeQueues);
@@ -188,14 +188,14 @@ class VulkanProvider final : public BackendProvider {
     }
 
     std::unique_ptr<BackendDevice> CreateDevice(const AdapterInfo& adapter,
-                                                DeviceHealth& health) const override {
+                                                Health& health) const override {
         return std::make_unique<VulkanDevice>(adapter, health);
     }
 };
 
 } // namespace
 
-Context::Context(VkPhysicalDevice physicalDevice, DeviceHealth& deviceHealth)
+Context::Context(VkPhysicalDevice physicalDevice, Health& deviceHealth)
     : health(deviceHealth), physical(physicalDevice), features(physicalDevice),
       properties(physicalDevice), families(RequireQueueFamilies(physicalDevice)) {}
 

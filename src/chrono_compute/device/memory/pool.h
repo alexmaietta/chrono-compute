@@ -17,9 +17,9 @@ constexpr uint64_t kPooledBytesLimit = uint64_t(1) << 20;
 
 struct PooledBlocks;
 
-class BlockPool {
+class Pool {
   public:
-    explicit BlockPool(backends::BackendDevice& backend);
+    explicit Pool(backends::BackendDevice& backend);
 
     std::shared_ptr<const Allocation> Allocate(uint64_t bytes, MemoryType memory);
 

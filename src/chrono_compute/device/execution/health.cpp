@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
-#include "chrono_compute/device/sync/device_health.h"
+#include "chrono_compute/device/execution/health.h"
 
 #include <utility>
 
@@ -7,7 +7,7 @@
 
 namespace chrono_compute::device {
 
-void DeviceHealth::Lose(std::string reason) {
+void Health::Lose(std::string reason) {
     const std::lock_guard<std::mutex> lock(m_mutex);
     if (m_lost.load(std::memory_order_relaxed)) {
         return;
@@ -16,13 +16,13 @@ void DeviceHealth::Lose(std::string reason) {
     m_lost.store(true, std::memory_order_release);
 }
 
-void DeviceHealth::ThrowIfLost() const {
+void Health::ThrowIfLost() const {
     if (IsLost()) {
         throw util::DeviceLostError(m_reason);
     }
 }
 
-bool DeviceHealth::IsLost() const {
+bool Health::IsLost() const {
     return m_lost.load(std::memory_order_acquire);
 }
 

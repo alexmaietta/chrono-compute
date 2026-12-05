@@ -10,8 +10,8 @@
 #include <string>
 
 #include "chrono_compute/device/memory/allocation.h"
-#include "chrono_compute/device/memory/block_pool.h"
 #include "chrono_compute/device/memory/buffer.h"
+#include "chrono_compute/device/memory/pool.h"
 #include "chrono_compute/util/span.h"
 
 namespace chrono_compute::device {
@@ -51,7 +51,7 @@ class Allocator {
                                             Counted counted);
 
     backends::BackendDevice& m_backend;
-    BlockPool m_pool;
+    Pool m_pool;
     std::shared_ptr<Ledger> m_ledger = std::make_shared<Ledger>();
 };
 

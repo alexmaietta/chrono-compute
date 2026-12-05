@@ -9,11 +9,11 @@
 
 #include "chrono_compute/device/adapter.h"
 #include "chrono_compute/device/execution/commands.h"
+#include "chrono_compute/device/execution/health.h"
 #include "chrono_compute/device/execution/operation.h"
 #include "chrono_compute/device/memory/allocation.h"
 #include "chrono_compute/device/memory/buffer.h"
 #include "chrono_compute/device/programs/entry_point.h"
-#include "chrono_compute/device/sync/device_health.h"
 #include "chrono_compute/util/span.h"
 
 namespace chrono_compute::device::backends {
@@ -64,7 +64,7 @@ class BackendProvider {
     virtual KernelTarget Target() const = 0;
     virtual std::vector<AdapterInfo> ListAdapters() const = 0;
     virtual std::unique_ptr<BackendDevice> CreateDevice(const AdapterInfo& adapter,
-                                                        DeviceHealth& health) const = 0;
+                                                        Health& health) const = 0;
 };
 
 } // namespace chrono_compute::device::backends

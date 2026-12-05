@@ -111,7 +111,7 @@ struct Device::State {
     Features features;
     Determinism determinism;
     const backends::BackendProvider& provider;
-    DeviceHealth health;
+    Health health;
     std::unique_ptr<backends::BackendDevice> backend;
     Allocator allocator;
     KernelCache kernels;

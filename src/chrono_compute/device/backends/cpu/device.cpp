@@ -106,7 +106,7 @@ class BorrowedAllocation final : public HostAllocation {
 
 class CpuDevice final : public BackendDevice {
   public:
-    explicit CpuDevice(DeviceHealth& health) : m_health(health) {}
+    explicit CpuDevice(Health& health) : m_health(health) {}
 
     std::shared_ptr<const Allocation> Allocate(uint64_t bytes, MemoryType memory) override {
         if (bytes >= kMappedBytes) {
@@ -130,7 +130,7 @@ class CpuDevice final : public BackendDevice {
     }
 
   private:
-    DeviceHealth& m_health;
+    Health& m_health;
 };
 
 uint64_t ReadSystemMemory() {
@@ -161,8 +161,7 @@ class CpuProvider final : public BackendProvider {
 
     std::vector<AdapterInfo> ListAdapters() const override;
 
-    std::unique_ptr<BackendDevice> CreateDevice(const AdapterInfo&,
-                                                DeviceHealth& health) const override {
+    std::unique_ptr<BackendDevice> CreateDevice(const AdapterInfo&, Health& health) const override {
         return std::make_unique<CpuDevice>(health);
     }
 };

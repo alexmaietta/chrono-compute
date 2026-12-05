@@ -3,7 +3,7 @@
 
 #include "chrono_compute/device/device.h"
 #include "chrono_compute/device/memory/alignment.h"
-#include "chrono_compute/device/memory/block_pool.h"
+#include "chrono_compute/device/memory/pool.h"
 
 namespace chrono_compute::device {
 namespace {

@@ -10,13 +10,13 @@
 #include <vector>
 
 #include "chrono_compute/device/backends/backend.h"
-#include "chrono_compute/device/sync/device_health.h"
+#include "chrono_compute/device/execution/health.h"
 
 namespace chrono_compute::device::backends::cpu {
 
 class CpuQueue final : public BackendQueue, public BackendTimeline {
   public:
-    explicit CpuQueue(DeviceHealth& health);
+    explicit CpuQueue(Health& health);
     CpuQueue(const CpuQueue&) = delete;
     CpuQueue& operator=(const CpuQueue&) = delete;
     ~CpuQueue() override;
@@ -38,7 +38,7 @@ class CpuQueue final : public BackendQueue, public BackendTimeline {
     void RunFront(std::unique_lock<std::mutex>& lock);
     void RunSubmission(Submission& submission);
 
-    DeviceHealth& m_health;
+    Health& m_health;
     std::mutex m_mutex;
     std::condition_variable m_changed;
     std::deque<Submission> m_pending;

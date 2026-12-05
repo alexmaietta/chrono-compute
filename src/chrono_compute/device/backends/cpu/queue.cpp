@@ -59,7 +59,7 @@ void Execute(const GraphCommand& graph) {
 
 } // namespace
 
-CpuQueue::CpuQueue(DeviceHealth& health) : m_health(health), m_worker([this] { Run(); }) {}
+CpuQueue::CpuQueue(Health& health) : m_health(health), m_worker([this] { Run(); }) {}
 
 CpuQueue::~CpuQueue() {
     {

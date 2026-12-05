@@ -7,7 +7,7 @@
 
 namespace chrono_compute::device {
 
-class DeviceHealth {
+class Health {
   public:
     void Lose(std::string reason);
     void ThrowIfLost() const;

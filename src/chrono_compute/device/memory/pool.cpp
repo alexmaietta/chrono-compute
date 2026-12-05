@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
-#include "chrono_compute/device/memory/block_pool.h"
+#include "chrono_compute/device/memory/pool.h"
 
 #include <algorithm>
 #include <array>
@@ -176,10 +176,10 @@ class PooledAllocation final : public Allocation {
 
 } // namespace
 
-BlockPool::BlockPool(backends::BackendDevice& backend)
+Pool::Pool(backends::BackendDevice& backend)
     : m_backend(backend), m_blocks(std::make_shared<PooledBlocks>()) {}
 
-std::shared_ptr<const Allocation> BlockPool::Allocate(uint64_t bytes, MemoryType memory) {
+std::shared_ptr<const Allocation> Pool::Allocate(uint64_t bytes, MemoryType memory) {
     const uint32_t units =
         uint32_t(std::max<uint64_t>(DivideRoundingUp(bytes, kAllocationAlignment), 1));
     {
@@ -198,7 +198,7 @@ std::shared_ptr<const Allocation> BlockPool::Allocate(uint64_t bytes, MemoryType
     return std::make_shared<PooledAllocation>(m_blocks, block, block.TakeUntouched(units), units);
 }
 
-uint64_t BlockPool::ReservedBytes() const {
+uint64_t Pool::ReservedBytes() const {
     const std::lock_guard<std::mutex> lock(m_blocks->mutex);
     uint64_t blocks = 0;
     for (const std::vector<std::unique_ptr<PoolBlock>>& typed : m_blocks->blocks) {

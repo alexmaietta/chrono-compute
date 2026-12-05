@@ -15,7 +15,7 @@
 
 #include "chrono_compute/device/backends/backend.h"
 #include "chrono_compute/device/backends/vulkan/instance.h"
-#include "chrono_compute/device/sync/device_health.h"
+#include "chrono_compute/device/execution/health.h"
 
 namespace chrono_compute::device::backends::vulkan {
 
@@ -31,7 +31,7 @@ struct QueueRing {
 };
 
 struct Context {
-    Context(VkPhysicalDevice physicalDevice, DeviceHealth& deviceHealth);
+    Context(VkPhysicalDevice physicalDevice, Health& deviceHealth);
     Context(const Context&) = delete;
     Context& operator=(const Context&) = delete;
     ~Context();
@@ -39,7 +39,7 @@ struct Context {
     void Check(VkResult result, std::string_view call) const;
     QueueRing& Ring(QueueKind kind);
 
-    DeviceHealth& health;
+    Health& health;
     VkPhysicalDevice physical;
     FeatureChain features;
     PropertyChain properties;

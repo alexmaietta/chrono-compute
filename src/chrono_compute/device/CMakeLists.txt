@@ -27,6 +27,8 @@ chrono_compute_library(
         device.cpp
         execution/commands.h
         execution/graph.cpp
+        execution/health.cpp
+        execution/health.h
         execution/kernels.cpp
         execution/kernels.h
         execution/launch.cpp
@@ -45,15 +47,13 @@ chrono_compute_library(
         memory/allocation.h
         memory/allocator.cpp
         memory/allocator.h
-        memory/block_pool.cpp
-        memory/block_pool.h
         memory/buffer.cpp
+        memory/pool.cpp
+        memory/pool.h
         memory/resource.cpp
         memory/resource.h
         ref.cpp
         runtime.cpp
-        sync/device_health.cpp
-        sync/device_health.h
     PUBLIC_HEADERS
         adapter.h
         device.h
