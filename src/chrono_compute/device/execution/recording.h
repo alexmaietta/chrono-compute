@@ -67,8 +67,6 @@ struct RecordedWork {
     uint64_t barriers = 0;
 };
 
-Location Locate(const BufferRange& range);
-
 class Recording {
   public:
     void Record(Command command, util::Span<const Access> accesses, Stages stages);

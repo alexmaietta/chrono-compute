@@ -3,6 +3,7 @@
 
 #include "chrono_compute/device/device.h"
 #include "chrono_compute/device/memory/alignment.h"
+#include "chrono_compute/device/memory/buffer_access.h"
 #include "chrono_compute/device/memory/pool.h"
 
 namespace chrono_compute::device {
@@ -19,9 +20,9 @@ TransientArena::TransientArena(Device& device, Allocator& allocator)
 BufferRange TransientArena::Take(uint64_t bytes, MemoryType memory) {
     const BufferDesc desc{bytes, memory, "transient"};
     if (bytes > kChunkBytes) {
-        return MakeRef<Buffer>(Ref<Device>(&m_device), desc,
-                               m_allocator.Allocate(RoundUp(bytes, kAllocationAlignment), memory),
-                               0)
+        return BufferAccess::Create(
+                   Ref<Device>(&m_device), desc,
+                   m_allocator.Allocate(RoundUp(bytes, kAllocationAlignment), memory), 0)
             ->All();
     }
 
@@ -31,12 +32,13 @@ BufferRange TransientArena::Take(uint64_t bytes, MemoryType memory) {
         const uint64_t offset = RoundUp(chunk.used, kAllocationAlignment);
         if (offset + bytes <= chunk.allocation->bytes) {
             chunk.used = offset + bytes;
-            return MakeRef<Buffer>(Ref<Device>(&m_device), desc, chunk.allocation, offset)->All();
+            return BufferAccess::Create(Ref<Device>(&m_device), desc, chunk.allocation, offset)
+                ->All();
         }
     }
 
     chunks.push_back({m_allocator.Allocate(kChunkBytes, memory), bytes});
-    return MakeRef<Buffer>(Ref<Device>(&m_device), desc, chunks.back().allocation, 0)->All();
+    return BufferAccess::Create(Ref<Device>(&m_device), desc, chunks.back().allocation, 0)->All();
 }
 
 void TransientArena::Recycle(std::vector<Chunk>& chunks) {

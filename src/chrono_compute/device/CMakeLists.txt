@@ -48,6 +48,7 @@ chrono_compute_library(
         memory/allocator.cpp
         memory/allocator.h
         memory/buffer.cpp
+        memory/buffer_access.h
         memory/pool.cpp
         memory/pool.h
         memory/resource.cpp

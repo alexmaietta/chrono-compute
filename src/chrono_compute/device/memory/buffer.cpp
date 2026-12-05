@@ -6,7 +6,7 @@
 #include <fmt/format.h>
 
 #include "chrono_compute/device/device.h"
-#include "chrono_compute/device/memory/allocation.h"
+#include "chrono_compute/device/memory/buffer_access.h"
 #include "chrono_compute/util/error.h"
 
 namespace chrono_compute::device {
@@ -54,12 +54,20 @@ BufferRange Buffer::All() {
     return Slice(0, m_desc.bytes);
 }
 
-const std::shared_ptr<const Allocation>& Buffer::Storage() const {
-    return m_storage;
+Ref<Buffer> BufferAccess::Create(Ref<Device> device, BufferDesc desc,
+                                 std::shared_ptr<const Allocation> storage,
+                                 uint64_t storageOffset) {
+    return Ref<Buffer>(
+        new Buffer(std::move(device), std::move(desc), std::move(storage), storageOffset));
 }
 
-uint64_t Buffer::StorageOffset() const {
-    return m_storageOffset;
+const std::shared_ptr<const Allocation>& BufferAccess::Storage(const BufferRange& range) {
+    return range.GetBuffer().m_storage;
+}
+
+Location BufferAccess::Locate(const BufferRange& range) {
+    const Buffer& buffer = range.GetBuffer();
+    return {*buffer.m_storage, buffer.m_storageOffset + range.Offset()};
 }
 
 BufferRange::BufferRange(Ref<Buffer> buffer, uint64_t offset, uint64_t bytes)

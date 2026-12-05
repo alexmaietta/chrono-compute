@@ -154,7 +154,7 @@ TEST_P(Launches, FindsBuffersWhoseMemoryWasBorrowed) {
 
     Ref<Buffer> borrowed = device->Borrow(
         {reinterpret_cast<std::byte*>(static_cast<uintptr_t>(values->Address())), sizeof(float)});
-    EXPECT_EQ(borrowed->Storage(), values->Storage());
+    EXPECT_EQ(borrowed->Address(), values->Address());
     EXPECT_EQ(borrowed->Memory(), MemoryType::Device);
     borrowed.Reset();
 

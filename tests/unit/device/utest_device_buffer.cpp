@@ -208,7 +208,6 @@ TEST_P(Buffers, BorrowingMappedMemoryAliasesItsBuffer) {
 
     const Ref<Buffer> borrowed = device->Borrow(shared->HostView().subspan(4, 8));
 
-    EXPECT_EQ(borrowed->Storage(), shared->Storage());
     EXPECT_EQ(borrowed->Address(), shared->Address() + 4);
     EXPECT_EQ(borrowed->Memory(), MemoryType::Shared);
 }

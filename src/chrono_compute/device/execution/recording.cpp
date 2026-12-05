@@ -6,13 +6,9 @@
 #include <utility>
 
 #include "chrono_compute/device/execution/sinks.h"
+#include "chrono_compute/device/memory/buffer_access.h"
 
 namespace chrono_compute::device {
-
-Location Locate(const BufferRange& range) {
-    const Buffer& buffer = range.GetBuffer();
-    return {*buffer.Storage(), buffer.StorageOffset() + range.Offset()};
-}
 
 void Recording::Record(Command command, util::Span<const Access> accesses, Stages stages) {
     if (m_hazards.Conflicts(accesses)) {
@@ -25,22 +21,22 @@ void Recording::Record(Command command, util::Span<const Access> accesses, Stage
 }
 
 void Recording::RecordCopy(const BufferRange& destination, const BufferRange& source) {
-    const Location to = Locate(destination);
-    const Location from = Locate(source);
+    const Location to = BufferAccess::Locate(destination);
+    const Location from = BufferAccess::Locate(source);
     const uint64_t bytes = source.Bytes();
     const Access accesses[] = {{from.allocation.get(), from.offset, bytes, AccessMode::Read},
                                {to.allocation.get(), to.offset, bytes, AccessMode::Write}};
     Record(CopyCommand{to, from, bytes}, accesses, Stages::Transfer);
-    Retain(destination.GetBuffer().Storage());
-    Retain(source.GetBuffer().Storage());
+    Retain(BufferAccess::Storage(destination));
+    Retain(BufferAccess::Storage(source));
 }
 
 void Recording::RecordFill(const BufferRange& destination, uint32_t value) {
-    const Location to = Locate(destination);
+    const Location to = BufferAccess::Locate(destination);
     const uint64_t bytes = destination.Bytes();
     const Access access{to.allocation.get(), to.offset, bytes, AccessMode::Write};
     Record(FillCommand{to, bytes, value}, {&access, 1}, Stages::Transfer);
-    Retain(destination.GetBuffer().Storage());
+    Retain(BufferAccess::Storage(destination));
 }
 
 void Recording::RecordGraph(const std::shared_ptr<const CapturedGraph>& graph) {

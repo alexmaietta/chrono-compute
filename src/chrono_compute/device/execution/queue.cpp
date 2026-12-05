@@ -17,6 +17,7 @@
 #include "chrono_compute/device/execution/sinks.h"
 #include "chrono_compute/device/execution/transient_arena.h"
 #include "chrono_compute/device/memory/allocator.h"
+#include "chrono_compute/device/memory/buffer_access.h"
 #include "chrono_compute/util/error.h"
 
 namespace chrono_compute::device {
@@ -83,8 +84,8 @@ Operation CommandQueue::Copy(const BufferRange& destination, const BufferRange& 
                                       source.Bytes(), destination.Bytes()));
     }
 
-    const Location to = Locate(destination);
-    const Location from = Locate(source);
+    const Location to = BufferAccess::Locate(destination);
+    const Location from = BufferAccess::Locate(source);
     const uint64_t bytes = source.Bytes();
     const bool overlapping = &to.allocation.get() == &from.allocation.get() &&
                              to.offset < from.offset + bytes && from.offset < to.offset + bytes;
@@ -102,7 +103,7 @@ Operation CommandQueue::Copy(const BufferRange& destination, const BufferRange& 
 
 Operation CommandQueue::Fill(const BufferRange& destination, uint32_t value) {
     RequireOwned(destination);
-    const Location to = Locate(destination);
+    const Location to = BufferAccess::Locate(destination);
     const uint64_t bytes = destination.Bytes();
     if (to.offset % sizeof(value) != 0 || bytes % sizeof(value) != 0) {
         throw util::Error(fmt::format("Fill needs a range aligned to {} bytes", sizeof(value)));
@@ -208,7 +209,7 @@ Operation CommandQueue::Launch(const EntryPointInfo& entry, const Extent& extent
     if (entry.Passing() == ParamsPassing::ByAddress) {
         const BufferRange spilled = m_state->arena.Take(params.size(), MemoryType::Upload);
         std::copy(params.begin(), params.end(), spilled.HostView().begin());
-        m_state->open.Retain(spilled.GetBuffer().Storage());
+        m_state->open.Retain(BufferAccess::Storage(spilled));
         launch.params = EncodeAddress(spilled.Address());
     }
     m_state->open.Record(std::move(launch), accesses, Stages::Compute);

@@ -15,6 +15,7 @@
 #include "chrono_compute/device/execution/services.h"
 #include "chrono_compute/device/execution/sinks.h"
 #include "chrono_compute/device/memory/allocator.h"
+#include "chrono_compute/device/memory/buffer_access.h"
 #include "chrono_compute/util/environment.h"
 #include "chrono_compute/util/error.h"
 
@@ -196,7 +197,7 @@ Ref<Buffer> Device::CreateBuffer(const BufferDesc& desc) {
     std::shared_ptr<const Allocation> allocation =
         m_state->allocator.Allocate(desc.bytes, desc.memory);
     m_state->initializer.Zero(allocation);
-    return MakeRef<Buffer>(Ref<Device>(this), desc, std::move(allocation), 0);
+    return BufferAccess::Create(Ref<Device>(this), desc, std::move(allocation), 0);
 }
 
 Ref<Buffer> Device::CreateBuffer(util::Span<const std::byte> contents, std::string label) {
@@ -215,8 +216,9 @@ Ref<Buffer> Device::Borrow(util::Span<std::byte> memory, std::shared_ptr<void> k
     BorrowedMemory borrowed = m_state->allocator.Borrow(memory, std::move(keep));
     const MemoryType type =
         borrowed.storage->host.empty() ? MemoryType::Device : MemoryType::Shared;
-    return MakeRef<Buffer>(Ref<Device>(this), BufferDesc{memory.size(), type, std::move(label)},
-                           std::move(borrowed.storage), borrowed.offset);
+    return BufferAccess::Create(Ref<Device>(this),
+                                BufferDesc{memory.size(), type, std::move(label)},
+                                std::move(borrowed.storage), borrowed.offset);
 }
 
 CommandQueue& Device::GetQueue(QueueKind kind) {

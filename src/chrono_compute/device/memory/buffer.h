@@ -34,8 +34,6 @@ struct MemoryStats {
 
 class CHRONO_COMPUTE_DEVICE_API Buffer : public RefCounted {
   public:
-    Buffer(Ref<Device> device, BufferDesc desc, std::shared_ptr<const Allocation> storage,
-           uint64_t storageOffset);
     ~Buffer() override;
 
     Device& GetDevice() const;
@@ -48,10 +46,12 @@ class CHRONO_COMPUTE_DEVICE_API Buffer : public RefCounted {
     BufferRange Slice(uint64_t offset, uint64_t bytes);
     BufferRange All();
 
-    const std::shared_ptr<const Allocation>& Storage() const;
-    uint64_t StorageOffset() const;
-
   private:
+    friend class BufferAccess;
+
+    Buffer(Ref<Device> device, BufferDesc desc, std::shared_ptr<const Allocation> storage,
+           uint64_t storageOffset);
+
     Ref<Device> m_device;
     BufferDesc m_desc;
     std::shared_ptr<const Allocation> m_storage;
