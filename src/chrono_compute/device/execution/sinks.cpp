@@ -57,6 +57,11 @@ uint64_t CaptureSink::Submit(RecordedWork work) {
     }
 
     CapturedGraph& graph = *m_graph;
+    const bool followsEarlierWork = !graph.commands.empty();
+    if (followsEarlierWork) {
+        graph.commands.emplace_back(BarrierCommand{graph.stages, work.stages});
+        ++graph.barriers;
+    }
     graph.commands.insert(graph.commands.end(), std::make_move_iterator(work.commands.begin()),
                           std::make_move_iterator(work.commands.end()));
     graph.retained.insert(graph.retained.end(), std::make_move_iterator(work.retained.begin()),
