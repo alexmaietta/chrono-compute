@@ -83,7 +83,8 @@ TEST(ProfilerCApiTest, CopiesReportsIntoBuffersOfAnySize) {
 }
 
 TEST(ProfilerCApiTest, ReportsAnUnknownFormatAsAnError) {
-    const auto unknown = chrono_compute_report_format(9);
+    const auto unknown =
+        chrono_compute_report_format(9); // NOLINT(clang-analyzer-optin.core.EnumCastOutOfRange)
 
     EXPECT_EQ(chrono_compute_profiler_report(unknown, nullptr, 0), 0u);
     EXPECT_STREQ(chrono_compute_last_error(), "unknown report format");

@@ -15,14 +15,14 @@ std::string Version::ToString() const {
 }
 
 const BuildInfo& GetBuildInfo() {
-    static const BuildInfo info{
+    static const BuildInfo kBuildInfo{
         {CHRONO_COMPUTE_VERSION_MAJOR, CHRONO_COMPUTE_VERSION_MINOR, CHRONO_COMPUTE_VERSION_PATCH},
         CHRONO_COMPUTE_GIT_SHA,
         CHRONO_COMPUTE_GIT_DIRTY,
         CHRONO_COMPUTE_COMMIT_DATE,
         CHRONO_COMPUTE_BUILD_DATE,
         CHRONO_COMPUTE_VERSION_FULL};
-    return info;
+    return kBuildInfo;
 }
 
 } // namespace chrono_compute::util

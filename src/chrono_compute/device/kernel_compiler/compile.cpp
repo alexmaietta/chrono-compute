@@ -119,6 +119,7 @@ ComPtr<slang::ISession> CreateSession(slang::IGlobalSession& global, const Reque
         searchPaths.push_back(directory.string());
     }
     std::vector<const char*> searchPathNames;
+    searchPathNames.reserve(searchPaths.size());
     for (const std::string& path : searchPaths) {
         searchPathNames.push_back(path.c_str());
     }

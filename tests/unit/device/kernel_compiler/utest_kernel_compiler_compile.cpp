@@ -26,6 +26,7 @@ CompiledModule CompileFixture(std::vector<KernelTarget> targets) {
 
 std::vector<std::string> ListNames(const CompiledCode& code) {
     std::vector<std::string> names;
+    names.reserve(code.entries.size());
     for (const ReflectedEntry& entry : code.entries) {
         names.push_back(entry.name);
     }
@@ -40,10 +41,10 @@ TEST(KernelCompilerCompile, ReflectsGroupSizeFieldsAndNestedPointers) {
     const ReflectedEntry& entry = compiled.codes[0].entries[0];
     EXPECT_EQ(entry.groupSize.x, 8u);
     EXPECT_EQ(entry.groupSize.y, 4u);
-    ASSERT_TRUE(entry.params);
-    EXPECT_EQ(entry.params->type, "::fixture::ReflectedParams");
+    const ReflectedParams params = entry.params.value_or(ReflectedParams{});
+    EXPECT_EQ(params.type, "::fixture::ReflectedParams");
 
-    const ParamsLayout& layout = entry.params->layout;
+    const ParamsLayout& layout = params.layout;
     EXPECT_EQ(layout.bytes, 40u);
     EXPECT_EQ(layout.pointerOffsets, (std::vector<uint32_t>{0, 16}));
     ASSERT_EQ(layout.fields.size(), 3u);

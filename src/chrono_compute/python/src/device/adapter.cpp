@@ -46,8 +46,10 @@ void BindDeviceAdapter(nb::module_& module) {
         .def("has", &device::Features::Has, "feature"_a)
         .def("has_all", &device::Features::HasAll, "other"_a)
         .def("without", &device::Features::Without, "removed"_a)
+        // NOLINTBEGIN(misc-redundant-expression)
         .def(nb::self == nb::self, nb::sig("def __eq__(self, arg: object, /) -> bool"))
         .def(nb::self != nb::self, nb::sig("def __ne__(self, arg: object, /) -> bool"));
+    // NOLINTEND(misc-redundant-expression)
 
     nb::enum_<device::AdapterType>(module, "AdapterType")
         .value("DISCRETE", device::AdapterType::Discrete)

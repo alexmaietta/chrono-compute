@@ -18,8 +18,8 @@ Span<const std::byte> Message::Bytes() const {
 }
 
 const std::vector<intptr_t>& Message::Handles() const {
-    static const std::vector<intptr_t> none;
-    return m_handles ? *m_handles : none;
+    static const std::vector<intptr_t> kNone;
+    return m_handles ? *m_handles : kNone;
 }
 
 Message& Message::Attach(std::vector<intptr_t> handles) {

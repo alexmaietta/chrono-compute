@@ -92,8 +92,10 @@ TEST(RetirementTest, ReleasesEverythingOnceConcurrentReadersFinish) {
     std::atomic<int> released{0};
     std::atomic<bool> stop{false};
 
+    constexpr int kReaders = 4;
     std::vector<std::thread> readers;
-    for (int t = 0; t < 4; ++t) {
+    readers.reserve(kReaders);
+    for (int t = 0; t < kReaders; ++t) {
         readers.emplace_back([&] {
             while (!stop.load()) {
                 const uint64_t pinned = retirement.Pin();

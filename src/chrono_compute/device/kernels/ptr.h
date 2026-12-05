@@ -53,6 +53,7 @@ template <class T> struct Ptr {
     constexpr explicit Ptr(uint64_t value) : address(value) {}
 
     template <class Range, class = std::enable_if_t<kAddressedMemory<Range>>>
+    // NOLINTNEXTLINE(google-explicit-constructor)
     Ptr(const Range& range) : address(range.Address()) {}
 };
 

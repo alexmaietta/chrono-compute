@@ -16,7 +16,7 @@ Location Locate(const BufferRange& range) {
 
 void Recording::Record(Command command, util::Span<const Access> accesses) {
     if (m_hazards.Conflicts(accesses)) {
-        m_work.commands.push_back(BarrierCommand{});
+        m_work.commands.emplace_back(BarrierCommand{});
         m_hazards.Clear();
         ++m_work.barriers;
     }

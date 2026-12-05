@@ -114,6 +114,7 @@ std::vector<KernelEntry> MergeEntries(const std::vector<CompiledCode>& codes) {
     }
 
     std::vector<KernelEntry> entries;
+    entries.reserve(merged.size());
     for (MergedEntry& entry : merged) {
         entries.push_back(std::move(entry.entry));
     }

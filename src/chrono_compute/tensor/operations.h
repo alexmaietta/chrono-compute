@@ -32,7 +32,7 @@ CHRONO_COMPUTE_TENSOR_API Tensor FromHost(DType type, util::Span<const std::byte
 
 template <class T> constexpr DType HostType() {
     if constexpr (IsTensorElement<T>::value) {
-        return TensorElement<T>::type;
+        return TensorElement<T>::kType;
     } else {
         return DType::UInt8;
     }
@@ -40,10 +40,10 @@ template <class T> constexpr DType HostType() {
 
 template <class T> Axes HostShape(size_t count) {
     if constexpr (IsTensorElement<T>::value) {
-        if (TensorElement<T>::lanes == 1) {
+        if (TensorElement<T>::kLanes == 1) {
             return {int64_t(count)};
         }
-        return {int64_t(count), int64_t(TensorElement<T>::lanes)};
+        return {int64_t(count), int64_t(TensorElement<T>::kLanes)};
     } else {
         return {int64_t(count), int64_t(sizeof(T))};
     }
@@ -136,14 +136,14 @@ CHRONO_COMPUTE_TENSOR_API device::Operation Fill(const Tensor& destination,
 
 template <class T, class = std::enable_if_t<IsTensorElement<T>::value>>
 device::Operation Fill(device::CommandQueue& queue, const Tensor& destination, T value) {
-    destination.RequireElement(TensorElement<T>::type, 1);
+    destination.RequireElement(TensorElement<T>::kType, 1);
     return Fill(queue, destination,
                 util::Span<const std::byte>(reinterpret_cast<const std::byte*>(&value), sizeof(T)));
 }
 
 template <class T, class = std::enable_if_t<IsTensorElement<T>::value>>
 device::Operation Fill(const Tensor& destination, T value) {
-    destination.RequireElement(TensorElement<T>::type, 1);
+    destination.RequireElement(TensorElement<T>::kType, 1);
     return Fill(destination,
                 util::Span<const std::byte>(reinterpret_cast<const std::byte*>(&value), sizeof(T)));
 }

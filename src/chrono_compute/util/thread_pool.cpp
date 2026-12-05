@@ -65,8 +65,8 @@ unsigned ThreadPool::DefaultThreads() {
 }
 
 ThreadPool& ThreadPool::Shared() {
-    static ThreadPool* const immortal = new ThreadPool();
-    return *immortal;
+    static ThreadPool* const kShared = new ThreadPool();
+    return *kShared;
 }
 
 JobId ThreadPool::Add(std::function<void()> job) {

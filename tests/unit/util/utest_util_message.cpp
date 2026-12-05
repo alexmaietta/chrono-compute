@@ -28,7 +28,7 @@ TEST(MessageTest, StartsEmpty) {
 TEST(MessageTest, SharesItsBytesBetweenCopies) {
     const Message message(std::vector<std::byte>{std::byte(1), std::byte(2), std::byte(3)});
 
-    const Message copy = message;
+    const Message copy = message; // NOLINT(performance-unnecessary-copy-initialization)
 
     EXPECT_EQ(copy.Bytes().size(), 3u);
     EXPECT_EQ(copy.Bytes().data(), message.Bytes().data());

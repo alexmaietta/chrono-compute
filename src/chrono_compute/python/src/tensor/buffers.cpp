@@ -124,7 +124,6 @@ DLManagedTensorVersioned* DescribeBorrowedBuffer(std::unique_ptr<BorrowedBuffer>
 
     DLManagedTensorVersioned& managed = borrowed->managed;
     managed.version = {DLPACK_MAJOR_VERSION, DLPACK_MINOR_VERSION};
-    managed.manager_ctx = borrowed.get();
     managed.deleter = ReleaseBorrowedBuffer;
     managed.flags = view.readonly != 0 ? DLPACK_FLAG_BITMASK_READ_ONLY : 0;
     managed.dl_tensor = {view.buf,
@@ -134,7 +133,7 @@ DLManagedTensorVersioned* DescribeBorrowedBuffer(std::unique_ptr<BorrowedBuffer>
                          borrowed->shape.data(),
                          borrowed->strides.data(),
                          0};
-    borrowed.release();
+    managed.manager_ctx = borrowed.release();
     return &managed;
 }
 

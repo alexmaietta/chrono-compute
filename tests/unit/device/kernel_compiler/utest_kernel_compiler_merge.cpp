@@ -30,8 +30,8 @@ TEST(KernelCompilerMerge, EntriesMergeAcrossTargets) {
     ASSERT_EQ(entries.size(), 2u);
     EXPECT_EQ(entries[0].name, "Fill");
     EXPECT_EQ(entries[0].paramsType, "::Params");
-    ASSERT_TRUE(entries[0].layout);
-    EXPECT_EQ(entries[0].layout->pointerOffsets, (std::vector<uint32_t>{0}));
+    EXPECT_EQ(entries[0].layout.value_or(ParamsLayout{}).pointerOffsets,
+              (std::vector<uint32_t>{0}));
     EXPECT_EQ(entries[1].name, "Clear");
     EXPECT_FALSE(entries[1].paramsType);
 }

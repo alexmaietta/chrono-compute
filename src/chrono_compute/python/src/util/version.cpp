@@ -23,12 +23,14 @@ void BindUtilVersion(nb::module_& module) {
         .def_ro("major", &util::Version::major)
         .def_ro("minor", &util::Version::minor)
         .def_ro("patch", &util::Version::patch)
+        // NOLINTBEGIN(misc-redundant-expression)
         .def(nb::self == nb::self, nb::sig("def __eq__(self, arg: object, /) -> bool"))
         .def(nb::self != nb::self, nb::sig("def __ne__(self, arg: object, /) -> bool"))
         .def(nb::self < nb::self)
         .def(nb::self <= nb::self)
         .def(nb::self > nb::self)
         .def(nb::self >= nb::self)
+        // NOLINTEND(misc-redundant-expression)
         .def("__hash__",
              [](const util::Version& version) {
                  return nb::hash(nb::make_tuple(version.major, version.minor, version.patch));

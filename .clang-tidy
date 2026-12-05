@@ -35,6 +35,7 @@ Checks: >
   modernize-use-using,
   performance-*,
   -performance-enum-size,
+  -performance-no-int-to-ptr,
   readability-braces-around-statements,
   readability-const-return-type,
   readability-container-size-empty,
@@ -74,7 +75,7 @@ CheckOptions:
   readability-identifier-naming.FunctionCase: CamelCase
   readability-identifier-naming.FunctionIgnoredRegexp: '^(chrono_compute_[a-z0-9_]+|main)$'
   readability-identifier-naming.MethodCase: CamelCase
-  readability-identifier-naming.MethodIgnoredRegexp: '^(begin|end|rbegin|rend|cbegin|cend|data|size|size_bytes|empty|front|back|first|last|subspan|swap|get|reset|release)$'
+  readability-identifier-naming.MethodIgnoredRegexp: '^(begin|end|rbegin|rend|cbegin|cend|data|size|size_bytes|empty|front|back|first|last|subspan|swap|get|reset|release|push_back|lock|unlock|parse|format|from_python|from_cpp)$'
   readability-identifier-naming.ParameterCase: camelBack
   readability-identifier-naming.LocalVariableCase: camelBack
   readability-identifier-naming.LocalConstantCase: camelBack
@@ -92,5 +93,6 @@ CheckOptions:
   readability-identifier-naming.MacroDefinitionCase: UPPER_CASE
   readability-identifier-naming.MacroDefinitionIgnoredRegexp: '^(CHRONO_COMPUTE_[A-Z0-9_]+|_[A-Z0-9_]+)$'
   misc-unused-parameters.StrictMode: false
+  modernize-use-using.IgnoreExternC: true
   performance-unnecessary-value-param.AllowedTypes: 'Ref;Span;.*View$'
 ...

@@ -130,9 +130,9 @@ TEST_P(Creation, BorrowRefusesOverlapAndMisalignment) {
 class Operations : public test::CurrentDeviceTest {
   protected:
     template <class T> Tensor Count(Axes shape) {
-        std::vector<T> values(size_t(Zeros(*m_device, TensorElement<T>::type, shape).Elements()));
+        std::vector<T> values(size_t(Zeros(*m_device, TensorElement<T>::kType, shape).Elements()));
         std::iota(values.begin(), values.end(), T(1));
-        return FromHost(*m_device, TensorElement<T>::type, values, shape);
+        return FromHost(*m_device, TensorElement<T>::kType, values, shape);
     }
 
     template <class T> std::vector<T> ReadStorage(const Tensor& tensor) {
@@ -184,7 +184,7 @@ TEST_P(Operations, CopiesEveryElementSizeBetweenLayouts) {
     const auto transposes = [this](auto zero) {
         using T = decltype(zero);
         const Tensor source = Count<T>({3, 37});
-        const Tensor destination = Zeros(TensorElement<T>::type, {37, 3});
+        const Tensor destination = Zeros(TensorElement<T>::kType, {37, 3});
 
         Copy(destination.Permute(std::vector<size_t>{1, 0}), source).Wait();
 

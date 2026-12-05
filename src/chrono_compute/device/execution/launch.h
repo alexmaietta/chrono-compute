@@ -10,6 +10,7 @@
 namespace chrono_compute::device {
 
 struct Threads {
+    // NOLINTNEXTLINE(google-explicit-constructor)
     constexpr Threads(uint64_t width = 1, uint64_t height = 1, uint64_t depth = 1)
         : x(width), y(height), z(depth) {}
 

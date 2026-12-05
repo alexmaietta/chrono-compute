@@ -5,7 +5,7 @@
 #include <windows.h>
 #else
 #include <cerrno>
-#include <cstring>
+#include <system_error>
 
 #include <fcntl.h>
 #include <unistd.h>
@@ -31,7 +31,7 @@ intptr_t CopyHandle(intptr_t handle) {
     const int copy = fcntl(int(handle), F_DUPFD_CLOEXEC, 0);
     if (copy < 0) {
         throw Error("can't duplicate file descriptor " + std::to_string(handle) + ": " +
-                    std::strerror(errno));
+                    std::generic_category().message(errno));
     }
     return copy;
 #endif

@@ -134,15 +134,17 @@ class CHRONO_COMPUTE_TENSOR_API Tensor {
     void RequireElement(DType type, uint32_t lanes) const;
 
     template <class T> void RequireElement() const {
-        RequireElement(TensorElement<T>::type, TensorElement<T>::lanes);
+        RequireElement(TensorElement<T>::kType, TensorElement<T>::kLanes);
     }
 
+    // NOLINTNEXTLINE(google-explicit-constructor)
     template <class T> operator device::Ptr<T>() const {
         RequireValues<T>();
         RequireFlat(alignof(T));
         return device::Ptr<T>(Address());
     }
 
+    // NOLINTNEXTLINE(google-explicit-constructor)
     template <class T, int N> operator TensorView<T, N>() const {
         RequireValues<T>();
         TensorView<T, N> view{};
@@ -151,6 +153,7 @@ class CHRONO_COMPUTE_TENSOR_API Tensor {
         return view;
     }
 
+    // NOLINTNEXTLINE(google-explicit-constructor)
     template <int N> operator ScalarView<N>() const {
         const size_t bytes = DTypeBytes(m_type);
         ScalarView<N> view{};
@@ -178,7 +181,7 @@ class CHRONO_COMPUTE_TENSOR_API Tensor {
 
     template <class T> static constexpr size_t LanesAxes() {
         if constexpr (IsTensorElement<T>::value) {
-            return TensorElement<T>::lanes == 1 ? 0 : 1;
+            return TensorElement<T>::kLanes == 1 ? 0 : 1;
         } else {
             return 1;
         }

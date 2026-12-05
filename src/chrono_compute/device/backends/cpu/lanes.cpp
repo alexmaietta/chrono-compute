@@ -101,21 +101,24 @@ class LaneScheduler {
     }
 
     void Sync() {
-        if (!m_kernel) {
-            Abort("a group barrier ran outside a cooperative group");
-        }
+        RequireKernel("a group barrier ran outside a cooperative group");
         m_lanes[m_current]->SwitchTo(m_host);
     }
 
     void* Claim(uint32_t id, size_t bytes) {
-        if (!m_kernel) {
-            Abort("group-shared memory was used outside a cooperative group");
-        }
+        RequireKernel("group-shared memory was used outside a cooperative group");
         return m_arena.Claim(id, bytes);
     }
 
   private:
     [[noreturn]] static void RunLanes();
+
+    const CooperativeKernel& RequireKernel(const char* misuse) const {
+        if (!m_kernel) {
+            Abort(misuse);
+        }
+        return *m_kernel;
+    }
 
     FiberContext m_host;
     std::vector<std::unique_ptr<FiberContext>> m_lanes;
@@ -126,13 +129,18 @@ class LaneScheduler {
     uint32_t m_current = 0;
 };
 
-thread_local LaneScheduler t_lanes;
+LaneScheduler& GetLaneScheduler() {
+    thread_local LaneScheduler scheduler;
+    return scheduler;
+}
 
 void LaneScheduler::RunLanes() {
     for (;;) {
-        LaneScheduler& lanes = t_lanes;
+        LaneScheduler& lanes = GetLaneScheduler();
         const uint32_t lane = lanes.m_current;
-        lanes.m_kernel->runThread(lanes.m_threads[lane], lanes.m_kernel->params);
+        const CooperativeKernel& kernel =
+            lanes.RequireKernel("a lane ran outside a cooperative group");
+        kernel.runThread(lanes.m_threads[lane], kernel.params);
         lanes.m_finished[lane] = 1;
         lanes.m_lanes[lane]->SwitchTo(lanes.m_host);
     }
@@ -144,7 +152,7 @@ void RunCooperativeGroups(const CooperativeKernel& kernel, const GroupRange& gro
     for (uint32_t z = groups.begin.z; z < groups.end.z; ++z) {
         for (uint32_t y = groups.begin.y; y < groups.end.y; ++y) {
             for (uint32_t x = groups.begin.x; x < groups.end.x; ++x) {
-                t_lanes.Run(kernel, {x, y, z});
+                GetLaneScheduler().Run(kernel, {x, y, z});
             }
         }
     }
@@ -155,11 +163,11 @@ void RunCooperativeGroups(const CooperativeKernel& kernel, const GroupRange& gro
 namespace chrono_compute::device {
 
 void HostGroupBarrier() {
-    backends::cpu::t_lanes.Sync();
+    backends::cpu::GetLaneScheduler().Sync();
 }
 
 void* HostGroupMemory(uint32_t id, size_t bytes) {
-    return backends::cpu::t_lanes.Claim(id, bytes);
+    return backends::cpu::GetLaneScheduler().Claim(id, bytes);
 }
 
 } // namespace chrono_compute::device

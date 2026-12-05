@@ -21,8 +21,10 @@ template <class Id> nb::class_<Id> BindNamedId(nb::module_& module, const char* 
         .def_static("from_index", &Id::FromIndex, "index"_a)
         .def_prop_ro("name", &Id::Name)
         .def_prop_ro("index", &Id::Index)
+        // NOLINTBEGIN(misc-redundant-expression)
         .def(nb::self == nb::self, nb::sig("def __eq__(self, arg: object, /) -> bool"))
         .def(nb::self != nb::self, nb::sig("def __ne__(self, arg: object, /) -> bool"))
+        // NOLINTEND(misc-redundant-expression)
         .def("__hash__", &Id::Index)
         .def("__repr__", [type](const Id& id) { return fmt::format("{}('{}')", type, id.Name()); });
 }

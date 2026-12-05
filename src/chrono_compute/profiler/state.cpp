@@ -17,7 +17,7 @@
 namespace chrono_compute::profiler::detail {
 namespace {
 
-const util::SoleCopy kSoleCopy("profiler");
+const util::SoleCopy kSoleCopy("profiler"); // NOLINT(cert-err58-cpp)
 
 thread_local uint32_t t_depth = 0;
 thread_local uint32_t t_domain = 0;
@@ -129,14 +129,14 @@ uint32_t OsThread() {
 }
 
 uint32_t ThreadTrack() {
-    thread_local const uint32_t track = [] {
+    thread_local const uint32_t kTrack = [] {
         State& state = GetState();
         const std::lock_guard<std::mutex> lock(state.mutex);
         const auto index = uint32_t(state.tracks.size());
         state.tracks.push_back({{fmt::format("Thread {}", index), false}, OsThread()});
         return index;
     }();
-    return track;
+    return kTrack;
 }
 
 void Push(Record record) {

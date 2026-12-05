@@ -34,7 +34,7 @@ const char* chrono_compute_last_error(void) {
 }
 
 const char* chrono_compute_version(void) {
-    static const std::string version(chrono_compute::util::GetBuildInfo().fullVersion);
-    return version.c_str();
+    static const std::string kVersion(chrono_compute::util::GetBuildInfo().fullVersion);
+    return kVersion.c_str();
 }
 }

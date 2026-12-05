@@ -34,7 +34,7 @@ device::Operation FillElement(CommandQueue& queue, const Tensor& destination, T 
     uint64_t bits = 0;
     std::memcpy(&bits, &value, sizeof(T));
     const uint64_t element =
-        tensor::ConvertElement(bits, tensor::TensorElement<T>::type, destination.Type());
+        tensor::ConvertElement(bits, tensor::TensorElement<T>::kType, destination.Type());
     return tensor::Fill(queue, destination,
                         Bytes(reinterpret_cast<const std::byte*>(&element),
                               tensor::DTypeBytes(destination.Type())));

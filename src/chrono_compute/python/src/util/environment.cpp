@@ -23,6 +23,7 @@ void BindUtilEnvironment(nb::module_& module) {
         "read_environment_choice",
         [](const char* name, const std::map<std::string, nb::object>& choices) {
             std::vector<util::Choice<nb::object>> options;
+            options.reserve(choices.size());
             for (const auto& [choice, value] : choices) {
                 options.push_back({choice, value});
             }

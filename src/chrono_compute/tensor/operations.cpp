@@ -192,7 +192,7 @@ Tensor Borrow(device::Device& device, DType type, util::Span<std::byte> memory, 
                                       "overlap",
                                       type, layout.shape, layout.strides));
     }
-    return Tensor(device.Borrow(memory, std::move(keep))->All(), type, std::move(layout));
+    return Tensor(device.Borrow(memory, std::move(keep))->All(), type, layout);
 }
 
 Tensor Borrow(DType type, util::Span<std::byte> memory, Axes shape, std::shared_ptr<void> keep) {
@@ -200,7 +200,7 @@ Tensor Borrow(DType type, util::Span<std::byte> memory, Axes shape, std::shared_
 }
 
 Tensor Borrow(DType type, util::Span<std::byte> memory, Layout layout, std::shared_ptr<void> keep) {
-    return Borrow(device::CurrentDevice(), type, memory, std::move(layout), std::move(keep));
+    return Borrow(device::CurrentDevice(), type, memory, layout, std::move(keep));
 }
 
 device::Operation Write(device::CommandQueue& queue, const Tensor& destination,

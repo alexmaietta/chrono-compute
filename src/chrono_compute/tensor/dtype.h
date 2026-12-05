@@ -25,8 +25,8 @@ CHRONO_COMPUTE_TENSOR_API std::string_view DTypeShortName(DType type);
 CHRONO_COMPUTE_TENSOR_API std::optional<DType> FindDType(std::string_view name);
 
 template <DType Type, uint32_t Lanes = 1> struct ElementLayout {
-    static constexpr DType type = Type;
-    static constexpr uint32_t lanes = Lanes;
+    static constexpr DType kType = Type;
+    static constexpr uint32_t kLanes = Lanes;
 };
 
 template <class T> struct TensorElement;
@@ -46,7 +46,7 @@ template <> struct TensorElement<double> : ElementLayout<DType::Float64> {};
 template <class T, class = void> struct IsTensorElement : std::false_type {};
 
 template <class T>
-struct IsTensorElement<T, std::void_t<decltype(TensorElement<T>::type)>> : std::true_type {};
+struct IsTensorElement<T, std::void_t<decltype(TensorElement<T>::kType)>> : std::true_type {};
 
 template <class Values>
 using ValueType =

@@ -123,6 +123,7 @@ CHRONO_COMPUTE_SHARED Number DecodeFloat(uint64_t bits, FloatFormat format) {
     number.negative = ((bits >> (format.exponentBits + format.fractionBits)) & kOneBit) != 0;
 
     const uint64_t fraction = bits & LowBits(format.fractionBits);
+    // NOLINTNEXTLINE(clang-analyzer-core.BitwiseShift)
     const uint64_t field = (bits >> format.fractionBits) & LowBits(format.exponentBits);
     if (field == LowBits(format.exponentBits)) {
         number.kind = fraction == 0 ? NumberKind::Infinite : NumberKind::NotANumber;
@@ -174,8 +175,10 @@ CHRONO_COMPUTE_SHARED uint64_t EncodeFloat(Number number, FloatFormat format) {
     const bool normal = top >= lowest;
     const int grid = (normal ? top : lowest) - int(format.fractionBits);
     const int shift = grid - number.exponent;
+    // NOLINTBEGIN(clang-analyzer-core.BitwiseShift)
     const uint64_t steps = shift > 0 ? RoundShift(number.significand, uint(shift))
                                      : number.significand << uint(-shift);
+    // NOLINTEND(clang-analyzer-core.BitwiseShift)
     const uint64_t offset = normal ? uint64_t(top + bias - 1) << format.fractionBits : uint64_t(0);
     const uint64_t magnitude = offset + steps;
     return sign | (magnitude >= infinity ? infinity : magnitude);

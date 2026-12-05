@@ -36,6 +36,7 @@ template <class T> class Ref {
   public:
     Ref() = default;
 
+    // NOLINTNEXTLINE(google-explicit-constructor)
     Ref(std::nullptr_t) {}
 
     explicit Ref(T* pointer) : m_pointer(pointer) {
@@ -49,6 +50,7 @@ template <class T> class Ref {
     Ref(Ref&& other) noexcept : m_pointer(std::exchange(other.m_pointer, nullptr)) {}
 
     template <class U, class = std::enable_if_t<std::is_convertible_v<U*, T*>>>
+    // NOLINTNEXTLINE(google-explicit-constructor)
     Ref(const Ref<U>& other) : Ref(other.Get()) {}
 
     ~Ref() {

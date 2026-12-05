@@ -30,7 +30,7 @@ struct SinkSlot {
 struct SinkList {
     std::vector<std::shared_ptr<SinkSlot>> slots;
 
-    template <class Visit> void ForEach(Visit&& visit) const {
+    template <class Visit> void ForEach(const Visit& visit) const {
         for (const std::shared_ptr<SinkSlot>& slot : slots) {
             if (const std::shared_ptr<Sink> sink = slot->Load()) {
                 visit(*sink);
@@ -38,7 +38,7 @@ struct SinkList {
         }
     }
 
-    template <class Visit> void ForEachReversed(Visit&& visit) const {
+    template <class Visit> void ForEachReversed(const Visit& visit) const {
         for (auto slot = slots.rbegin(); slot != slots.rend(); ++slot) {
             if (const std::shared_ptr<Sink> sink = (*slot)->Load()) {
                 visit(*sink);

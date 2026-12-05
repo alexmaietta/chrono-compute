@@ -44,7 +44,7 @@ Tensor::Tensor(const device::BufferRange& storage, DType type, Axes shape)
     : Tensor(storage, type, Layout{shape, PackedStrides(shape)}) {}
 
 Tensor::Tensor(const device::BufferRange& storage, DType type, Layout layout)
-    : m_storage(storage), m_type(type), m_layout(std::move(layout)) {
+    : m_storage(storage), m_type(type), m_layout(layout) {
     RequireLayout(m_layout);
     FitStorage();
 }
@@ -98,7 +98,7 @@ Tensor Tensor::Select(size_t axis, int64_t index) const {
 
     Layout selected{RemoveAxis(m_layout.shape, axis), RemoveAxis(m_layout.strides, axis),
                     m_layout.origin + index * m_layout.strides[axis]};
-    return Tensor(m_storage, m_type, std::move(selected));
+    return Tensor(m_storage, m_type, selected);
 }
 
 Tensor Tensor::Slice(size_t axis, int64_t begin, int64_t end, int64_t step) const {
@@ -119,7 +119,7 @@ Tensor Tensor::Slice(size_t axis, int64_t begin, int64_t end, int64_t step) cons
     if (sliced.shape[axis] > 0) {
         sliced.origin += begin * m_layout.strides[axis];
     }
-    return Tensor(m_storage, m_type, std::move(sliced));
+    return Tensor(m_storage, m_type, sliced);
 }
 
 Tensor Tensor::Reshape(Axes shape) const {
@@ -153,7 +153,7 @@ Tensor Tensor::Permute(util::Span<const size_t> order) const {
         permuted.shape.push_back(m_layout.shape[axis]);
         permuted.strides.push_back(m_layout.strides[axis]);
     }
-    return Tensor(m_storage, m_type, std::move(permuted));
+    return Tensor(m_storage, m_type, permuted);
 }
 
 Tensor Tensor::Broadcast(Axes shape) const {
@@ -208,7 +208,7 @@ Tensor Tensor::Reinterpret(DType type) const {
     bytes.origin /= to;
     std::for_each(bytes.strides.begin(), bytes.strides.end(),
                   [to](int64_t& stride) { stride /= to; });
-    return Tensor(m_storage, type, std::move(bytes));
+    return Tensor(m_storage, type, bytes);
 }
 
 void Tensor::RequireElement(DType type, uint32_t lanes) const {

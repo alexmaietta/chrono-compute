@@ -48,18 +48,22 @@ template <class T> class Span {
     constexpr Span(T* first, T* last) noexcept
         : m_data(first), m_size(static_cast<size_t>(last - first)) {}
 
+    // NOLINTNEXTLINE(google-explicit-constructor)
     template <size_t N> constexpr Span(T (&array)[N]) noexcept : m_data(array), m_size(N) {}
 
     template <class Container, class = FromContainer<Container>>
+    // NOLINTNEXTLINE(google-explicit-constructor,cppcoreguidelines-missing-std-forward)
     constexpr Span(Container&& container) noexcept(noexcept(std::data(container)))
         : m_data(std::data(container)), m_size(std::size(container)) {}
 
     template <class Container, BytesFromContainer<Container> = 0>
+    // NOLINTNEXTLINE(google-explicit-constructor,cppcoreguidelines-missing-std-forward)
     Span(Container&& container) noexcept
         : m_data(reinterpret_cast<T*>(std::data(container))),
           m_size(std::size(container) * sizeof(Element<Container>)) {}
 
     template <class U, class = std::enable_if_t<std::is_convertible_v<U (*)[], T (*)[]>>>
+    // NOLINTNEXTLINE(google-explicit-constructor)
     constexpr Span(Span<U> other) noexcept : m_data(other.data()), m_size(other.size()) {}
 
     constexpr T* data() const noexcept {

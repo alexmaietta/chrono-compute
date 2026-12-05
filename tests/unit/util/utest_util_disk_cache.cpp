@@ -85,11 +85,15 @@ TEST_F(DiskCacheTest, MarksEntriesAsUsedWhenLoaded) {
 
 TEST_F(DiskCacheTest, ConcurrentStoresLeaveOneCompleteEntry) {
     const DiskCache cache(m_root);
+    constexpr int kWriters = 8;
+    constexpr int kStores = 25;
+    constexpr size_t kEntryBytes = 4096;
     std::vector<std::thread> threads;
-    for (int t = 0; t < 8; ++t) {
+    threads.reserve(kWriters);
+    for (int t = 0; t < kWriters; ++t) {
         threads.emplace_back([&cache, t] {
-            for (int i = 0; i < 25; ++i) {
-                cache.Store("contended", std::string(4096, char('a' + t)));
+            for (int i = 0; i < kStores; ++i) {
+                cache.Store("contended", std::string(kEntryBytes, char('a' + t)));
             }
         });
     }
@@ -97,10 +101,9 @@ TEST_F(DiskCacheTest, ConcurrentStoresLeaveOneCompleteEntry) {
         thread.join();
     }
 
-    const std::optional<std::string> loaded = cache.Load("contended");
-    ASSERT_TRUE(loaded);
-    ASSERT_EQ(loaded->size(), 4096u);
-    EXPECT_EQ(loaded->find_first_not_of(loaded->front()), std::string::npos);
+    const std::string loaded = cache.Load("contended").value_or(std::string());
+    ASSERT_EQ(loaded.size(), kEntryBytes);
+    EXPECT_EQ(loaded.find_first_not_of(loaded.front()), std::string::npos);
     EXPECT_EQ(ListFiles(m_root).size(), 1u);
 }
 

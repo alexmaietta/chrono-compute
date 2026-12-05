@@ -75,7 +75,9 @@ std::vector<Domain> GetDomains() {
     std::vector<Domain> domains;
     domains.reserve(count);
     for (uint32_t index = 0; index < count; ++index) {
-        domains.push_back(*Domain::FromIndex(index));
+        if (const std::optional<Domain> domain = Domain::FromIndex(index)) {
+            domains.push_back(*domain);
+        }
     }
     return domains;
 }

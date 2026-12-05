@@ -54,7 +54,7 @@ std::string DescribeLastLoadError() {
 #ifdef _WIN32
     return std::system_category().message(int(GetLastError()));
 #else
-    const char* reason = dlerror();
+    const char* reason = dlerror(); // NOLINT(concurrency-mt-unsafe)
     return reason != nullptr ? reason : "unknown reason";
 #endif
 }
@@ -212,7 +212,7 @@ void WriteEnvironmentVariable(const std::string& name, const std::string& value)
 #ifdef _WIN32
     SetEnvironmentVariableA(name.c_str(), value.c_str());
 #else
-    setenv(name.c_str(), value.c_str(), 1);
+    setenv(name.c_str(), value.c_str(), 1); // NOLINT(concurrency-mt-unsafe)
 #endif
 }
 

@@ -19,7 +19,7 @@ std::string ReadEnvironmentVariable(const char* name) {
     value.resize(GetEnvironmentVariableA(name, value.data(), DWORD(value.size())));
     return value;
 #else
-    const char* value = std::getenv(name);
+    const char* value = std::getenv(name); // NOLINT(concurrency-mt-unsafe)
     return value != nullptr ? value : "";
 #endif
 }

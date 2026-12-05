@@ -123,7 +123,7 @@ TEST(LibraryTest, RequiresLoadedApisOrExplainsWhyNot) {
 std::filesystem::path FindLoadedLibc() {
     void* handle = dlopen("libc.so.6", RTLD_NOW | RTLD_NOLOAD);
     link_map* map = nullptr;
-    if (handle == nullptr || dlinfo(handle, RTLD_DI_LINKMAP, &map) != 0) {
+    if (handle == nullptr || dlinfo(handle, RTLD_DI_LINKMAP, static_cast<void*>(&map)) != 0) {
         return {};
     }
     return map->l_name;
@@ -154,7 +154,7 @@ TEST_F(LibraryDirectoryTest, SearchesTheLibraryPathFromTheEnvironment) {
 TEST_F(LibraryDirectoryTest, FallsBackToTheGivenDirectories) {
     const std::string directory = m_directory.Path().string();
     const Library found =
-        Library::Load({"libchrono_compute_probe.so.1"}, {"/nonexistent", directory.c_str()});
+        Library::Load({"libchrono_compute_probe.so.1"}, {"/nonexistent", directory});
 
     ASSERT_TRUE(found);
     EXPECT_EQ(std::filesystem::path(found.Name()).parent_path(), m_directory.Path());
@@ -162,8 +162,8 @@ TEST_F(LibraryDirectoryTest, FallsBackToTheGivenDirectories) {
 #endif
 
 TEST(SoleCopyTest, AllowsOneCopyToClaimTwice) {
-    static const SoleCopy first("library_test");
-    static const SoleCopy second("library_test");
+    static const SoleCopy kFirst("library_test");
+    static const SoleCopy kSecond("library_test");
 
     const std::string claim = ReadEnvironmentVariable("CHRONO_COMPUTE_LIBRARY_TEST_COPY");
     EXPECT_NE(claim.find("chrono_compute_util_tests"), std::string::npos) << claim;

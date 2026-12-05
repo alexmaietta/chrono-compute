@@ -7,9 +7,11 @@ namespace chrono_compute::python {
 
 void BindUtilError(nb::module_& module) {
     nb::exception<util::Error> error(module, "Error", PyExc_RuntimeError);
+    // NOLINTBEGIN(bugprone-throw-keyword-missing,bugprone-unused-raii)
     nb::exception<util::UnsupportedError>(module, "UnsupportedError", error);
     nb::exception<util::DeviceLostError>(module, "DeviceLostError", error);
     nb::exception<util::OutOfMemoryError>(module, "OutOfMemoryError", error);
+    // NOLINTEND(bugprone-throw-keyword-missing,bugprone-unused-raii)
 }
 
 } // namespace chrono_compute::python

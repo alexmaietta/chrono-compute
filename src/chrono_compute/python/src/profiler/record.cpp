@@ -60,7 +60,7 @@ void BindProfilerRecord(nb::module_& module) {
             nb::lock_self(), nb::rv_policy::reference)
         .def(
             "__exit__",
-            [](PythonScopedZone& scoped, nb::args) {
+            [](PythonScopedZone& scoped, const nb::args&) {
                 scoped.open.reset();
                 return false;
             },
