@@ -6,6 +6,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <initializer_list>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -80,9 +81,13 @@ enum class AddressSpace : uint32_t { Host, Device };
 
 struct Limits {
     uint64_t maxBufferBytes = 0;
+    uint32_t maxParamBytes = 0;
+    uint32_t maxGroupThreads = 0;
+    std::vector<uint32_t> waveSizes;
 };
 
 inline constexpr size_t kUuidBytes = 16;
+inline constexpr size_t kLuidBytes = 8;
 
 struct AdapterInfo {
     Backend backend = Backend::Cpu;
@@ -91,6 +96,9 @@ struct AdapterInfo {
     AdapterType type = AdapterType::Unknown;
     AddressSpace addressSpace = AddressSpace::Device;
     std::array<uint8_t, kUuidBytes> uuid{};
+    std::optional<std::array<uint8_t, kLuidBytes>> luid;
+    std::string driverVersion;
+    std::string pciBusId;
     uint64_t memoryBytes = 0;
     Features features;
     Limits limits;

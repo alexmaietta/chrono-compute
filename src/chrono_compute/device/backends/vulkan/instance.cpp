@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <iterator>
+#include <vector>
 
 #include <fmt/format.h>
 
@@ -165,6 +166,30 @@ Features DescribeFeatures(const FeatureChain& features, const PropertyChain& pro
     return described;
 }
 
+std::vector<uint32_t> ListWaveSizes(const PropertyChain& properties) {
+    const uint32_t smallest = properties.v13.minSubgroupSize;
+    const uint32_t largest = properties.v13.maxSubgroupSize;
+    if (smallest == 0 || largest < smallest) {
+        return {properties.v11.subgroupSize};
+    }
+
+    std::vector<uint32_t> sizes;
+    for (uint32_t size = smallest; size <= largest; size *= 2) {
+        sizes.push_back(size);
+    }
+    return sizes;
+}
+
+Limits DescribeLimits(const PropertyChain& properties) {
+    const VkPhysicalDeviceLimits& native = properties.base.properties.limits;
+    Limits limits;
+    limits.maxBufferBytes = properties.v13.maxBufferSize;
+    limits.maxParamBytes = native.maxPushConstantsSize;
+    limits.maxGroupThreads = native.maxComputeWorkGroupInvocations;
+    limits.waveSizes = ListWaveSizes(properties);
+    return limits;
+}
+
 std::optional<AdapterInfo> DescribeAdapter(VkPhysicalDevice device, size_t ordinal) {
     const PropertyChain properties(device);
     const FeatureChain features(device);
@@ -188,7 +213,14 @@ std::optional<AdapterInfo> DescribeAdapter(VkPhysicalDevice device, size_t ordin
               adapter.uuid.begin());
     adapter.memoryBytes = MeasureDeviceMemory(device);
     adapter.features = DescribeFeatures(features, properties);
-    adapter.limits.maxBufferBytes = properties.v13.maxBufferSize;
+    adapter.limits = DescribeLimits(properties);
+    adapter.driverVersion =
+        fmt::format("{} {}", properties.v12.driverName, properties.v12.driverInfo);
+    if (properties.v11.deviceLUIDValid) {
+        adapter.luid.emplace();
+        std::copy(std::begin(properties.v11.deviceLUID), std::end(properties.v11.deviceLUID),
+                  adapter.luid->begin());
+    }
     return adapter;
 }
 

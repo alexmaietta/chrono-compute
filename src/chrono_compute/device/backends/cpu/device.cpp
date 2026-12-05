@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <new>
 #include <utility>
 
@@ -15,6 +16,7 @@
 
 #include "chrono_compute/device/backends/cpu/cpu.h"
 #include "chrono_compute/device/backends/cpu/kernel.h"
+#include "chrono_compute/device/backends/cpu/lanes.h"
 #include "chrono_compute/device/backends/cpu/queue.h"
 #include "chrono_compute/device/memory/alignment.h"
 #include "chrono_compute/util/error.h"
@@ -179,6 +181,9 @@ std::vector<AdapterInfo> CpuProvider::ListAdapters() const {
         Feature::Int64Atomics,         Feature::FloatAtomics,     Feature::DeterministicFloats,
         Feature::DeterministicDoubles, Feature::Storage8Bit,      Feature::Storage16Bit};
     adapter.limits.maxBufferBytes = adapter.memoryBytes;
+    adapter.limits.maxParamBytes = std::numeric_limits<uint32_t>::max();
+    adapter.limits.maxGroupThreads = uint32_t(kMaxCooperativeLanes);
+    adapter.limits.waveSizes = {1};
     return {adapter};
 }
 

@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: BSD-3-Clause
 #include "chrono_compute/device/adapter.h"
 
+#include <optional>
 #include <vector>
 
 #include <nanobind/operators.h>
+#include <nanobind/stl/optional.h>
 #include <nanobind/stl/string.h>
 #include <nanobind/stl/string_view.h>
 #include <nanobind/stl/vector.h>
@@ -64,7 +66,10 @@ void BindDeviceAdapter(nb::module_& module) {
 
     nb::class_<device::Limits>(module, "Limits")
         .def(nb::init<>())
-        .def_rw("max_buffer_bytes", &device::Limits::maxBufferBytes);
+        .def_rw("max_buffer_bytes", &device::Limits::maxBufferBytes)
+        .def_rw("max_param_bytes", &device::Limits::maxParamBytes)
+        .def_rw("max_group_threads", &device::Limits::maxGroupThreads)
+        .def_rw("wave_sizes", &device::Limits::waveSizes);
 
     nb::class_<device::AdapterInfo>(module, "AdapterInfo")
         .def(nb::init<>())
@@ -77,6 +82,15 @@ void BindDeviceAdapter(nb::module_& module) {
                      [](const device::AdapterInfo& adapter) {
                          return nb::bytes(adapter.uuid.data(), adapter.uuid.size());
                      })
+        .def_prop_ro("luid",
+                     [](const device::AdapterInfo& adapter) -> std::optional<nb::bytes> {
+                         if (!adapter.luid) {
+                             return std::nullopt;
+                         }
+                         return nb::bytes(adapter.luid->data(), adapter.luid->size());
+                     })
+        .def_rw("driver_version", &device::AdapterInfo::driverVersion)
+        .def_rw("pci_bus_id", &device::AdapterInfo::pciBusId)
         .def_rw("memory_bytes", &device::AdapterInfo::memoryBytes)
         .def_rw("features", &device::AdapterInfo::features)
         .def_rw("limits", &device::AdapterInfo::limits);

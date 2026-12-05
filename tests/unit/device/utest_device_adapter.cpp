@@ -14,6 +14,8 @@
 namespace chrono_compute::device {
 namespace {
 
+constexpr uint32_t kCpuCooperativeLanes = 1024;
+
 TEST(Features, TrackWhichFeaturesArePresent) {
     Features features;
     EXPECT_FALSE(features.Has(Feature::HostMemoryAccess));
@@ -82,6 +84,8 @@ TEST(Adapter, CpuBackendOffersOneHostAdapter) {
     EXPECT_EQ(cpu.addressSpace, AddressSpace::Host);
     EXPECT_GT(cpu.memoryBytes, 0u);
     EXPECT_EQ(cpu.limits.maxBufferBytes, cpu.memoryBytes);
+    EXPECT_EQ(cpu.limits.maxGroupThreads, kCpuCooperativeLanes);
+    EXPECT_EQ(cpu.limits.waveSizes, std::vector<uint32_t>{1});
     EXPECT_TRUE(cpu.features.HasAll({Feature::HostMemoryAccess, Feature::HostMemoryImport,
                                      Feature::Float64, Feature::Int64Atomics, Feature::FloatAtomics,
                                      Feature::DeterministicFloats, Feature::DeterministicDoubles,

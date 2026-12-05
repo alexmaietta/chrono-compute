@@ -65,6 +65,14 @@ def test_every_compiled_backend_is_listed() -> None:
     assert all(adapter.backend in backends for adapter in device.enumerate_adapters())
 
 
+def test_cpu_reports_group_and_wave_limits() -> None:
+    limits = create_cpu_device().adapter.limits
+
+    assert limits.max_group_threads == 1024
+    assert limits.wave_sizes == [1]
+    assert limits.max_param_bytes >= 128
+
+
 def test_withheld_features_are_hidden() -> None:
     desc = device.DeviceDesc()
     desc.backend = device.Backend.CPU

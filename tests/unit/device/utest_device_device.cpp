@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
+#include <algorithm>
 #include <cstdint>
 #include <vector>
 
@@ -11,6 +12,8 @@
 
 namespace chrono_compute::device {
 namespace {
+
+constexpr uint32_t kMinimumParamBytes = 128;
 
 using Devices = test::BackendTest;
 
@@ -55,6 +58,15 @@ TEST_P(Devices, HidesWithheldFeatures) {
     for (size_t feature = 0; feature < kFeatureCount; ++feature) {
         EXPECT_FALSE(device->Has(Feature(feature))) << FeatureName(Feature(feature));
     }
+}
+
+TEST_P(Devices, ReportGroupWaveAndParamLimits) {
+    const Limits& limits = GetDevice()->Adapter().limits;
+
+    EXPECT_GE(limits.maxParamBytes, kMinimumParamBytes);
+    EXPECT_GT(limits.maxGroupThreads, 0u);
+    ASSERT_FALSE(limits.waveSizes.empty());
+    EXPECT_TRUE(std::is_sorted(limits.waveSizes.begin(), limits.waveSizes.end()));
 }
 
 TEST_P(Devices, GetSharesOneDevicePerAdapter) {
