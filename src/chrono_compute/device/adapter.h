@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 #pragma once
 
+#include <array>
 #include <bitset>
 #include <cstddef>
 #include <cstdint>
@@ -13,7 +14,7 @@
 
 namespace chrono_compute::device {
 
-enum class Backend : uint32_t { Cpu };
+enum class Backend : uint32_t { Cpu, Vulkan };
 
 enum class Feature : uint32_t {
     HostMemoryAccess,
@@ -21,6 +22,7 @@ enum class Feature : uint32_t {
     Float64,
     Int64Atomics,
     FloatAtomics,
+    DeterministicFloats,
     DeterministicDoubles,
     Storage8Bit,
     Storage16Bit,
@@ -74,15 +76,21 @@ class Features {
 
 enum class AdapterType : uint32_t { Discrete, Integrated, Virtual, Cpu, Unknown };
 
+enum class AddressSpace : uint32_t { Host, Device };
+
 struct Limits {
     uint64_t maxBufferBytes = 0;
 };
+
+inline constexpr size_t kUuidBytes = 16;
 
 struct AdapterInfo {
     Backend backend = Backend::Cpu;
     std::string name;
     std::string alias;
     AdapterType type = AdapterType::Unknown;
+    AddressSpace addressSpace = AddressSpace::Device;
+    std::array<uint8_t, kUuidBytes> uuid{};
     uint64_t memoryBytes = 0;
     Features features;
     Limits limits;

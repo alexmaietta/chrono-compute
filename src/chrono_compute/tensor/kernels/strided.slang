@@ -41,8 +41,8 @@ void WalkRun<M : IElementMove>(StridedWalk walk, M move, uint64_t run) {
     }
 
     for (uint64_t index = begin; index < end; ++index) {
-        move.Move(walk.destination + (to + int64_t(index) * walk.destinationStrides[inner]),
-                  walk.source + (from + int64_t(index) * walk.sourceStrides[inner]));
+        move.Move(chrono_compute::device::Advance(walk.destination, to + int64_t(index) * walk.destinationStrides[inner]),
+                  chrono_compute::device::Advance(walk.source, from + int64_t(index) * walk.sourceStrides[inner]));
     }
 }
 

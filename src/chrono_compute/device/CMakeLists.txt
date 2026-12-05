@@ -3,7 +3,6 @@ chrono_compute_library(
     device
     SOURCES
         adapter.cpp
-        backends/backend.cpp
         backends/backend.h
         backends/cpu/cpu.h
         backends/cpu/device.cpp
@@ -18,6 +17,13 @@ chrono_compute_library(
         backends/cpu/queue.h
         backends/registry.cpp
         backends/registry.h
+        backends/vulkan/device.cpp
+        backends/vulkan/device.h
+        backends/vulkan/instance.cpp
+        backends/vulkan/instance.h
+        backends/vulkan/kernels.cpp
+        backends/vulkan/queue.cpp
+        backends/vulkan/vulkan.h
         device.cpp
         execution/commands.h
         execution/graph.cpp
@@ -71,6 +77,7 @@ chrono_compute_library(
         util
     PRIVATE_DEPENDS
         fmt
+        vulkan
 )
 
 add_subdirectory(kernel_compiler)

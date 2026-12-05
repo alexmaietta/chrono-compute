@@ -2,31 +2,26 @@
 #include "chrono_compute/device/backends/registry.h"
 
 #include <algorithm>
-#include <iterator>
 
 #include <fmt/format.h>
 
 #include "chrono_compute/device/backends/cpu/cpu.h"
+#include "chrono_compute/device/backends/vulkan/vulkan.h"
 #include "chrono_compute/util/error.h"
 
 namespace chrono_compute::device::backends {
-namespace {
 
-constexpr BackendEntry kBackends[] = {
-    {Backend::Cpu, KernelTarget::Cpu, &cpu::ListAdapters, &cpu::CreateDevice},
-};
-
-} // namespace
-
-util::Span<const BackendEntry> ListBackends() {
-    return kBackends;
+const ProviderList& ListProviders() {
+    static const ProviderList kProviders = {cpu::GetProvider(), vulkan::GetProvider()};
+    return kProviders;
 }
 
-const BackendEntry& FindBackend(Backend backend) {
-    const auto found =
-        std::find_if(std::begin(kBackends), std::end(kBackends),
-                     [backend](const BackendEntry& entry) { return entry.backend == backend; });
-    if (found == std::end(kBackends)) {
+const BackendProvider& FindProvider(Backend backend) {
+    const ProviderList& providers = ListProviders();
+    const auto found = std::find_if(
+        providers.begin(), providers.end(),
+        [backend](const BackendProvider& provider) { return provider.Kind() == backend; });
+    if (found == providers.end()) {
         throw util::UnsupportedError(
             fmt::format("this build has no {} backend", BackendName(backend)));
     }

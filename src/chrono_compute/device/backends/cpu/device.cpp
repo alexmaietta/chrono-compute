@@ -149,25 +149,45 @@ uint64_t ReadSystemMemory() {
     return bytes;
 }
 
-} // namespace
+class CpuProvider final : public BackendProvider {
+  public:
+    Backend Kind() const override {
+        return Backend::Cpu;
+    }
 
-std::vector<AdapterInfo> ListAdapters() {
+    KernelTarget Target() const override {
+        return KernelTarget::Cpu;
+    }
+
+    std::vector<AdapterInfo> ListAdapters() const override;
+
+    std::unique_ptr<BackendDevice> CreateDevice(const AdapterInfo&,
+                                                DeviceHealth& health) const override {
+        return std::make_unique<CpuDevice>(health);
+    }
+};
+
+std::vector<AdapterInfo> CpuProvider::ListAdapters() const {
     AdapterInfo adapter;
     adapter.backend = Backend::Cpu;
     adapter.name = "Host CPU";
     adapter.alias = "cpu";
     adapter.type = AdapterType::Cpu;
+    adapter.addressSpace = AddressSpace::Host;
     adapter.memoryBytes = ReadSystemMemory();
-    adapter.features = {Feature::HostMemoryAccess, Feature::HostMemoryImport,
-                        Feature::Float64,          Feature::Int64Atomics,
-                        Feature::FloatAtomics,     Feature::DeterministicDoubles,
-                        Feature::Storage8Bit,      Feature::Storage16Bit};
+    adapter.features = {
+        Feature::HostMemoryAccess,     Feature::HostMemoryImport, Feature::Float64,
+        Feature::Int64Atomics,         Feature::FloatAtomics,     Feature::DeterministicFloats,
+        Feature::DeterministicDoubles, Feature::Storage8Bit,      Feature::Storage16Bit};
     adapter.limits.maxBufferBytes = adapter.memoryBytes;
     return {adapter};
 }
 
-std::unique_ptr<BackendDevice> CreateDevice(const AdapterInfo&, DeviceHealth& health) {
-    return std::make_unique<CpuDevice>(health);
+} // namespace
+
+const BackendProvider& GetProvider() {
+    static const CpuProvider kProvider;
+    return kProvider;
 }
 
 } // namespace chrono_compute::device::backends::cpu

@@ -15,7 +15,9 @@ namespace chrono_compute::python {
 using namespace nb::literals;
 
 void BindDeviceAdapter(nb::module_& module) {
-    nb::enum_<device::Backend>(module, "Backend").value("CPU", device::Backend::Cpu);
+    nb::enum_<device::Backend>(module, "Backend")
+        .value("CPU", device::Backend::Cpu)
+        .value("VULKAN", device::Backend::Vulkan);
 
     nb::enum_<device::Feature>(module, "Feature")
         .value("HOST_MEMORY_ACCESS", device::Feature::HostMemoryAccess)
@@ -23,6 +25,7 @@ void BindDeviceAdapter(nb::module_& module) {
         .value("FLOAT64", device::Feature::Float64)
         .value("INT64_ATOMICS", device::Feature::Int64Atomics)
         .value("FLOAT_ATOMICS", device::Feature::FloatAtomics)
+        .value("DETERMINISTIC_FLOATS", device::Feature::DeterministicFloats)
         .value("DETERMINISTIC_DOUBLES", device::Feature::DeterministicDoubles)
         .value("STORAGE8_BIT", device::Feature::Storage8Bit)
         .value("STORAGE16_BIT", device::Feature::Storage16Bit);
@@ -53,6 +56,10 @@ void BindDeviceAdapter(nb::module_& module) {
         .value("CPU", device::AdapterType::Cpu)
         .value("UNKNOWN", device::AdapterType::Unknown);
 
+    nb::enum_<device::AddressSpace>(module, "AddressSpace")
+        .value("HOST", device::AddressSpace::Host)
+        .value("DEVICE", device::AddressSpace::Device);
+
     nb::class_<device::Limits>(module, "Limits")
         .def(nb::init<>())
         .def_rw("max_buffer_bytes", &device::Limits::maxBufferBytes);
@@ -63,6 +70,11 @@ void BindDeviceAdapter(nb::module_& module) {
         .def_rw("name", &device::AdapterInfo::name)
         .def_rw("alias", &device::AdapterInfo::alias)
         .def_rw("type", &device::AdapterInfo::type)
+        .def_rw("address_space", &device::AdapterInfo::addressSpace)
+        .def_prop_ro("uuid",
+                     [](const device::AdapterInfo& adapter) {
+                         return nb::bytes(adapter.uuid.data(), adapter.uuid.size());
+                     })
         .def_rw("memory_bytes", &device::AdapterInfo::memoryBytes)
         .def_rw("features", &device::AdapterInfo::features)
         .def_rw("limits", &device::AdapterInfo::limits);

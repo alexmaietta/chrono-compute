@@ -17,6 +17,14 @@ function(chrono_compute_test name)
         COMMAND
             ${name} ${ARG_ARGS}
     )
+    set_tests_properties(
+        ${name}
+        PROPERTIES
+            TIMEOUT
+                ${CHRONO_COMPUTE_TEST_TIMEOUT_SECONDS}
+            ENVIRONMENT
+                "${CHRONO_COMPUTE_TEST_ENVIRONMENT}"
+    )
 endfunction()
 
 add_subdirectory(unit)

@@ -13,6 +13,7 @@
 #include "chrono_compute/tensor/dlpack.h"
 #include "chrono_compute/tensor/operations.h"
 #include "chrono_compute/util/error.h"
+#include "support/backends.h"
 
 namespace chrono_compute::tensor {
 namespace {
@@ -169,6 +170,17 @@ TEST_F(DLPack, ImportRefusesWhatItCannotBorrowAndReleasesIt) {
     EXPECT_EQ(m_released, 6);
 }
 
+TEST_F(DLPack, ImportNeedsADeviceThatBorrowsHostMemory) {
+    device::DeviceDesc desc;
+    desc.backend = device::Backend::Cpu;
+    desc.withheld = {device::Feature::HostMemoryImport};
+    const device::Ref<device::Device> sealed = device::Device::Create(desc);
+
+    EXPECT_THROW(FromDLPack(*sealed, Produce({m_values.data(), kFloat32, {6}, {1}})),
+                 util::UnsupportedError);
+    EXPECT_EQ(m_released, 1);
+}
+
 TEST_F(DLPack, ReadAccessBorrowsReadOnlyAndOverlappingTensors) {
     const ImportDesc reading{Access::Read, CopyPolicy::Never};
 
@@ -219,6 +231,20 @@ TEST_F(DLPack, RoundTripsReturnTheSameMemory) {
     EXPECT_EQ(imported.Strides(), (Axes{4, 1}));
     EXPECT_EQ(Read<int32_t>(imported), (std::vector<int32_t>{1, 2, 5, 6, 9, 10}));
 }
+
+using DLPackDevices = test::CurrentDeviceTest;
+
+TEST_P(DLPackDevices, ExportOnlyHostAddresses) {
+    if (m_device->Adapter().addressSpace == device::AddressSpace::Host) {
+        GTEST_SKIP() << "host addresses export as kDLCPU";
+    }
+    const Tensor values = Zeros(DType::Float32, {4});
+
+    EXPECT_THROW(DLPackDevice(values), util::UnsupportedError);
+    EXPECT_THROW(ToDLPack(values), util::UnsupportedError);
+}
+
+CHRONO_COMPUTE_INSTANTIATE_BACKEND_TESTS(DLPackDevices);
 
 } // namespace
 } // namespace chrono_compute::tensor

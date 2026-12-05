@@ -59,9 +59,10 @@ void RequireSamePointers(const EntryPointInfo& entry, const std::vector<PointerU
 
 } // namespace
 
-Graph::Graph(Ref<Device> device, const DeviceServices& services,
+Graph::Graph(Ref<Device> device, QueueKind kind, const DeviceServices& services,
              std::shared_ptr<CapturedGraph> captured)
-    : m_device(std::move(device)), m_services(services), m_captured(std::move(captured)) {}
+    : m_device(std::move(device)), m_kind(kind), m_services(services),
+      m_captured(std::move(captured)) {}
 
 Graph::~Graph() = default;
 

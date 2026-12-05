@@ -48,6 +48,10 @@ class PoolBlock {
         if (kBlockUnits - m_untouched < units) {
             return std::nullopt;
         }
+        return TakeUntouched(units);
+    }
+
+    TakenRange TakeUntouched(uint32_t units) {
         const uint32_t offset = m_untouched;
         m_untouched += units;
         m_taken += units;
@@ -159,6 +163,10 @@ class PooledAllocation final : public Allocation {
         m_pool->Return(m_block, m_offset, m_units);
     }
 
+    Location Root() const override {
+        return {m_block.Memory(), uint64_t(m_offset) * kAllocationAlignment};
+    }
+
   private:
     std::shared_ptr<PooledBlocks> m_pool;
     PoolBlock& m_block;
@@ -187,7 +195,7 @@ std::shared_ptr<const Allocation> BlockPool::Allocate(uint64_t bytes, MemoryType
     PoolBlock& block = *added;
     const std::lock_guard<std::mutex> lock(m_blocks->mutex);
     m_blocks->blocks[size_t(memory)].push_back(std::move(added));
-    return std::make_shared<PooledAllocation>(m_blocks, block, *block.Take(units), units);
+    return std::make_shared<PooledAllocation>(m_blocks, block, block.TakeUntouched(units), units);
 }
 
 uint64_t BlockPool::ReservedBytes() const {

@@ -11,7 +11,6 @@
 #include <vector>
 
 #include "chrono_compute/device/backends/backend.h"
-#include "chrono_compute/device/backends/registry.h"
 #include "chrono_compute/device/memory/allocation.h"
 #include "chrono_compute/device/memory/allocator.h"
 #include "chrono_compute/device/programs/entry_point.h"
@@ -21,7 +20,7 @@ namespace chrono_compute::device {
 
 class KernelCache {
   public:
-    KernelCache(backends::BackendDevice& backend, const backends::BackendEntry& entry,
+    KernelCache(backends::BackendDevice& backend, const backends::BackendProvider& provider,
                 Determinism determinism);
 
     const backends::BackendKernel& Load(const EntryPointInfo& entry);
@@ -30,8 +29,7 @@ class KernelCache {
     const EmbeddedCode& SelectCode(const EntryPointInfo& entry) const;
 
     backends::BackendDevice& m_backend;
-    Backend m_backendKind;
-    KernelTarget m_target;
+    const backends::BackendProvider& m_provider;
     Determinism m_determinism;
     std::mutex m_mutex;
     std::map<std::pair<const KernelModule*, std::string_view>,

@@ -4,10 +4,11 @@
 #include <algorithm>
 #include <array>
 #include <cstddef>
+#include <iterator>
 #include <memory>
+#include <optional>
 #include <string>
 #include <utility>
-#include <vector>
 
 #include <fmt/format.h>
 
@@ -22,19 +23,13 @@ namespace {
 
 constexpr uint64_t kNoFlags = 0;
 
-struct BackendReach {
-    DLDevice native;
-    std::vector<int32_t> borrowable;
-};
+constexpr int32_t kHostResidentDevices[] = {kDLCPU, kDLCUDAHost, kDLROCMHost, kDLCUDAManaged};
 
-BackendReach DescribeBackend(const device::Device& device) {
-    const device::Backend backend = device.Adapter().backend;
-    switch (backend) {
-        case device::Backend::Cpu:
-            return {{kDLCPU, 0}, {kDLCPU, kDLCUDAHost, kDLROCMHost, kDLCUDAManaged}};
-    }
-    throw util::UnsupportedError(
-        fmt::format("DLPack has no mapping for the {} backend", device::BackendName(backend)));
+bool CanBorrow(const device::Device& device, DLDevice source) {
+    const bool hostResident =
+        std::find(std::begin(kHostResidentDevices), std::end(kHostResidentDevices),
+                  source.device_type) != std::end(kHostResidentDevices);
+    return hostResident && device.Has(device::Feature::HostMemoryImport);
 }
 
 std::optional<DType> FindType(DLDataType type) {
@@ -157,13 +152,9 @@ Tensor CopyImport(device::Device& device, const device::BufferRange& memory, DTy
 
 Tensor Import(device::Device& device, const DLTensor& source, uint64_t flags,
               const ImportDesc& desc, std::shared_ptr<void> keep) {
-    const BackendReach reach = DescribeBackend(device);
-    const bool reachable = std::find(reach.borrowable.begin(), reach.borrowable.end(),
-                                     source.device.device_type) != reach.borrowable.end();
-    if (!reachable) {
-        throw util::UnsupportedError(fmt::format("a {} device can't reach memory on {}",
-                                                 device::BackendName(device.Adapter().backend),
-                                                 source.device));
+    if (!CanBorrow(device, source.device)) {
+        throw util::UnsupportedError(
+            fmt::format("{} can't reach memory on {}", device.Adapter().name, source.device));
     }
 
     const SourceLayout layout = ReadLayout(source);
@@ -253,7 +244,12 @@ DLDataType DLPackType(DType type) {
 }
 
 DLDevice DLPackDevice(const Tensor& tensor) {
-    return DescribeBackend(tensor.GetDevice()).native;
+    const device::AdapterInfo& adapter = tensor.GetDevice().Adapter();
+    if (adapter.addressSpace != device::AddressSpace::Host) {
+        throw util::UnsupportedError(
+            fmt::format("DLPack can't describe the device addresses of {}", adapter.name));
+    }
+    return {kDLCPU, 0};
 }
 
 DLManagedTensorVersioned* ToDLPack(device::CommandQueue& queue, const Tensor& tensor,

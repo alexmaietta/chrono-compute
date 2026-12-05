@@ -17,9 +17,13 @@ void DeviceHealth::Lose(std::string reason) {
 }
 
 void DeviceHealth::ThrowIfLost() const {
-    if (m_lost.load(std::memory_order_acquire)) {
+    if (IsLost()) {
         throw util::DeviceLostError(m_reason);
     }
+}
+
+bool DeviceHealth::IsLost() const {
+    return m_lost.load(std::memory_order_acquire);
 }
 
 } // namespace chrono_compute::device

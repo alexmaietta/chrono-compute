@@ -7,6 +7,8 @@ std::string_view BackendName(Backend backend) {
     switch (backend) {
         case Backend::Cpu:
             return "cpu";
+        case Backend::Vulkan:
+            return "vulkan";
     }
     return "unknown";
 }
@@ -23,6 +25,8 @@ std::string_view FeatureName(Feature feature) {
             return "Int64Atomics";
         case Feature::FloatAtomics:
             return "FloatAtomics";
+        case Feature::DeterministicFloats:
+            return "DeterministicFloats";
         case Feature::DeterministicDoubles:
             return "DeterministicDoubles";
         case Feature::Storage8Bit:

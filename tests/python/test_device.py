@@ -44,6 +44,7 @@ def test_cpu_runs_every_kernel_feature() -> None:
 
     assert all(gpu.has(feature) for feature in device.Feature)
     assert device.feature_name(device.Feature.DETERMINISTIC_DOUBLES) == "DeterministicDoubles"
+    assert device.feature_name(device.Feature.DETERMINISTIC_FLOATS) == "DeterministicFloats"
     assert device.feature_name(device.Feature.STORAGE8_BIT) == "Storage8Bit"
 
 
@@ -53,6 +54,7 @@ def test_cpu_adapter_is_listed() -> None:
     assert device.backend_name(adapter.backend) == "cpu"
     assert adapter.alias == "cpu"
     assert adapter.type == device.AdapterType.CPU
+    assert adapter.address_space == device.AddressSpace.HOST
     assert adapter.limits.max_buffer_bytes == adapter.memory_bytes > 0
 
 

@@ -13,12 +13,16 @@ bool IsNull<T>(Ptr<T> pointer) {
     return uint64_t(pointer) == 0;
 }
 
+Ptr<T> Advance<T>(Ptr<T> pointer, int64_t count) {
+    return Ptr<T>(uint64_t(pointer) + uint64_t(count) * sizeof(T));
+}
+
 T Load<T>(Ptr<T> pointer, int64_t index) {
-    return pointer[index];
+    return *Advance(pointer, index);
 }
 
 void Store<T>(Ptr<T> pointer, int64_t index, T value) {
-    pointer[index] = value;
+    *Advance(pointer, index) = value;
 }
 
 Ptr<U> Retype<U, T>(Ptr<T> pointer) {

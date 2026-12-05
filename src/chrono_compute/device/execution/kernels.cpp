@@ -10,10 +10,9 @@
 
 namespace chrono_compute::device {
 
-KernelCache::KernelCache(backends::BackendDevice& backend, const backends::BackendEntry& entry,
-                         Determinism determinism)
-    : m_backend(backend), m_backendKind(entry.backend), m_target(entry.kernelTarget),
-      m_determinism(determinism) {}
+KernelCache::KernelCache(backends::BackendDevice& backend,
+                         const backends::BackendProvider& provider, Determinism determinism)
+    : m_backend(backend), m_provider(provider), m_determinism(determinism) {}
 
 const backends::BackendKernel& KernelCache::Load(const EntryPointInfo& entry) {
     const std::lock_guard<std::mutex> lock(m_mutex);
@@ -28,7 +27,7 @@ const backends::BackendKernel& KernelCache::Load(const EntryPointInfo& entry) {
 const EmbeddedCode& KernelCache::SelectCode(const EntryPointInfo& entry) const {
     const EmbeddedCode* selected = nullptr;
     for (const EmbeddedCode& code : entry.Module().code) {
-        const bool runs = code.target == m_target && code.determinism >= m_determinism &&
+        const bool runs = code.target == m_provider.Target() && code.determinism >= m_determinism &&
                           code.entry == entry.Name();
         if (runs && (!selected || code.determinism < selected->determinism)) {
             selected = &code;
@@ -39,7 +38,7 @@ const EmbeddedCode& KernelCache::SelectCode(const EntryPointInfo& entry) const {
         throw util::UnsupportedError(
             fmt::format("kernel {} of module {} has no {} code as deterministic as the device "
                         "requires",
-                        entry.Name(), entry.Module().name, BackendName(m_backendKind)));
+                        entry.Name(), entry.Module().name, BackendName(m_provider.Kind())));
     }
     return *selected;
 }

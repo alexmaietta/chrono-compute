@@ -97,6 +97,15 @@ TEST_P(Launches, RefusesPointersOutsideTheDevice) {
     EXPECT_THROW(device->GetQueue().Launch(AddScalar, Threads(1), {outside, 1, 1.0f}), util::Error);
 }
 
+TEST_P(Launches, CopyQueuesRunNoKernels) {
+    const Ref<Device> device = GetDevice();
+    const Ref<Buffer> values = device->CreateBuffer({sizeof(float)});
+
+    EXPECT_THROW(
+        device->GetQueue(QueueKind::Copy).Launch(AddScalar, Threads(1), {values->All(), 1, 1.0f}),
+        util::UnsupportedError);
+}
+
 TEST_P(Launches, RefusesParamsOfTheWrongSize) {
     const Ref<Device> device = GetDevice();
     const std::vector<std::byte> params(sizeof(AddParams) + 1);
@@ -135,6 +144,7 @@ TEST_P(Launches, NeedsCodeAsDeterministicAsTheDevice) {
     DeviceDesc desc;
     desc.determinism = Determinism::CrossBackend;
     const Ref<Device> device = CreateDevice(desc);
+    CHRONO_COMPUTE_SKIP_WITHOUT_FEATURE(*device, Feature::DeterministicFloats);
     CommandQueue& queue = device->GetQueue();
     const Ref<Buffer> values = CreateValues(*device, {2.0f});
 

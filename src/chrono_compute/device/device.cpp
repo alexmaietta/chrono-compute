@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: BSD-3-Clause
 #include "chrono_compute/device/device.h"
 
+#include <algorithm>
+#include <iterator>
 #include <map>
 #include <mutex>
 #include <utility>
 
 #include <fmt/format.h>
+#include <fmt/ranges.h>
 
 #include "chrono_compute/device/backends/registry.h"
 #include "chrono_compute/device/execution/resource_initializer.h"
@@ -19,28 +22,69 @@ namespace chrono_compute::device {
 namespace {
 
 constexpr const char* kBackendVariable = "CHRONO_COMPUTE_BACKEND";
+constexpr const char* kAdapterVariable = "CHRONO_COMPUTE_ADAPTER";
+constexpr AdapterType kPreferredTypes[] = {AdapterType::Discrete, AdapterType::Integrated,
+                                           AdapterType::Virtual, AdapterType::Unknown,
+                                           AdapterType::Cpu};
 
 std::optional<Backend> ReadBackendChoice() {
     std::vector<util::Choice<std::optional<Backend>>> choices = {{"auto", std::nullopt}};
-    for (const backends::BackendEntry& entry : backends::ListBackends()) {
-        choices.push_back({BackendName(entry.backend), entry.backend});
+    for (const backends::BackendProvider& provider : backends::ListProviders()) {
+        choices.push_back({BackendName(provider.Kind()), provider.Kind()});
     }
     return util::ReadEnvironmentChoice(kBackendVariable, choices).value_or(std::nullopt);
 }
 
+std::optional<AdapterInfo> ReadAdapterChoice() {
+    const std::string chosen = util::ReadEnvironmentVariable(kAdapterVariable);
+    if (chosen.empty()) {
+        return std::nullopt;
+    }
+
+    std::vector<std::string> aliases;
+    for (const AdapterInfo& adapter : EnumerateAdapters(std::nullopt)) {
+        if (chosen == adapter.alias || chosen == adapter.name) {
+            return adapter;
+        }
+        aliases.push_back(adapter.alias);
+    }
+    throw util::Error(fmt::format("{} is \"{}\"; it may be {}", kAdapterVariable, chosen,
+                                  fmt::join(aliases, ", ")));
+}
+
+std::string ChooseAdapterName(const DeviceDesc& desc, std::optional<Backend> backend) {
+    if (!desc.adapter.empty()) {
+        return std::string(desc.adapter);
+    }
+
+    const std::optional<AdapterInfo> chosen = ReadAdapterChoice();
+    const bool onBackend = chosen && (!backend || chosen->backend == *backend);
+    return onBackend ? chosen->alias : std::string();
+}
+
+size_t RankType(AdapterType type) {
+    return size_t(std::find(std::begin(kPreferredTypes), std::end(kPreferredTypes), type) -
+                  std::begin(kPreferredTypes));
+}
+
 AdapterInfo SelectAdapter(const DeviceDesc& desc) {
     const std::optional<Backend> backend = desc.backend ? desc.backend : ReadBackendChoice();
+    const std::string name = ChooseAdapterName(desc, backend);
+    std::optional<AdapterInfo> best;
     for (const AdapterInfo& adapter : EnumerateAdapters(backend)) {
-        const bool named =
-            desc.adapter.empty() || desc.adapter == adapter.alias || desc.adapter == adapter.name;
-        if (named && adapter.features.HasAll(desc.required)) {
-            return adapter;
+        const bool named = name.empty() || name == adapter.alias || name == adapter.name;
+        const bool better = !best || RankType(adapter.type) < RankType(best->type);
+        if (named && adapter.features.HasAll(desc.required) && better) {
+            best = adapter;
         }
     }
 
-    throw util::UnsupportedError(
-        fmt::format("no adapter matches backend {}, adapter \"{}\" and the required features",
-                    backend ? BackendName(*backend) : "auto", desc.adapter));
+    if (!best) {
+        throw util::UnsupportedError(
+            fmt::format("no adapter matches backend {}, adapter \"{}\" and the required features",
+                        backend ? BackendName(*backend) : "auto", name));
+    }
+    return *best;
 }
 
 struct SharedDevices {
@@ -58,15 +102,15 @@ SharedDevices& GetSharedDevices() {
 struct Device::State {
     State(AdapterInfo info, const DeviceDesc& desc)
         : adapter(std::move(info)), features(adapter.features.Without(desc.withheld)),
-          determinism(desc.determinism),
-          backend(backends::FindBackend(adapter.backend).createDevice(adapter, health)),
-          allocator(*backend),
-          kernels(*backend, backends::FindBackend(adapter.backend), desc.determinism),
+          determinism(desc.determinism), provider(backends::FindProvider(adapter.backend)),
+          backend(provider.CreateDevice(adapter, health)), allocator(*backend),
+          kernels(*backend, provider, desc.determinism),
           initializer(backend->CreateQueue(QueueKind::Copy), features) {}
 
     AdapterInfo adapter;
     Features features;
     Determinism determinism;
+    const backends::BackendProvider& provider;
     DeviceHealth health;
     std::unique_ptr<backends::BackendDevice> backend;
     Allocator allocator;
@@ -80,17 +124,17 @@ struct Device::State {
 
 std::vector<Backend> ListBackends() {
     std::vector<Backend> listed;
-    for (const backends::BackendEntry& entry : backends::ListBackends()) {
-        listed.push_back(entry.backend);
+    for (const backends::BackendProvider& provider : backends::ListProviders()) {
+        listed.push_back(provider.Kind());
     }
     return listed;
 }
 
 std::vector<AdapterInfo> EnumerateAdapters(std::optional<Backend> backend) {
     std::vector<AdapterInfo> adapters;
-    for (const backends::BackendEntry& entry : backends::ListBackends()) {
-        if (!backend || entry.backend == *backend) {
-            const std::vector<AdapterInfo> found = entry.listAdapters();
+    for (const backends::BackendProvider& provider : backends::ListProviders()) {
+        if (!backend || provider.Kind() == *backend) {
+            const std::vector<AdapterInfo> found = provider.ListAdapters();
             adapters.insert(adapters.end(), found.begin(), found.end());
         }
     }

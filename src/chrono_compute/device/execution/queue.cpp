@@ -183,6 +183,10 @@ Operation CommandQueue::ReadAsync(const BufferRange& source, util::Span<std::byt
 
 Operation CommandQueue::Launch(const EntryPointInfo& entry, const Extent& extent,
                                util::Span<const std::byte> params) {
+    if (m_kind == QueueKind::Copy) {
+        throw util::UnsupportedError(fmt::format(
+            "a copy queue runs no kernels, so launch {} on a compute queue", entry.Name()));
+    }
     RequireParamBytes(entry, params);
     const Groups groups = CountGroups(entry.GroupSize(), extent);
     const bool noThreads = groups.x == 0 || groups.y == 0 || groups.z == 0;
@@ -213,6 +217,10 @@ Operation CommandQueue::Launch(const Graph& graph) {
     if (&graph.GetDevice() != &m_device) {
         throw util::Error("a queue launches only graphs captured on its own device");
     }
+    const bool mayRunKernels = graph.m_kind != QueueKind::Copy;
+    if (m_kind == QueueKind::Copy && mayRunKernels) {
+        throw util::UnsupportedError("a copy queue launches only graphs captured on a copy queue");
+    }
 
     const std::shared_ptr<const CapturedGraph> captured = graph.Share();
     const std::unique_lock<std::mutex> lock = m_state->LockToRecord();
@@ -228,7 +236,8 @@ Ref<Graph> CommandQueue::Capture(const std::function<void(CommandQueue&)>& recor
 
     record(*recorder);
     recorder->Flush();
-    return Ref<Graph>(new Graph(Ref<Device>(&m_device), m_state->services, capture.Finish()));
+    return Ref<Graph>(
+        new Graph(Ref<Device>(&m_device), m_kind, m_state->services, capture.Finish()));
 }
 
 void CommandQueue::Follow(const Operation& operation) {

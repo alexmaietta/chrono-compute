@@ -82,6 +82,21 @@ TEST_P(Graphs, RefusesUpdatesThatPointAtOtherBuffers) {
     EXPECT_THROW(graph->Update(AddScalar, {values->All(), kFloats, 1.0f}, 1), util::Error);
 }
 
+TEST_P(Graphs, CopyQueuesLaunchOnlyGraphsCapturedOnCopyQueues) {
+    const Ref<Device> device = GetDevice();
+    CommandQueue& copies = device->GetQueue(QueueKind::Copy);
+    const Ref<Buffer> values = device->CreateBuffer({kBytes});
+    const Ref<Graph> added = CaptureAdd(device->GetQueue(), values->All(), 1.0f);
+    const Ref<Graph> filled =
+        copies.Capture([&](CommandQueue& recorder) { recorder.Fill(values->All(), kDirt); });
+
+    EXPECT_THROW(copies.Launch(*added), util::UnsupportedError);
+    copies.Launch(*filled);
+
+    EXPECT_EQ(copies.ReadAsync(values->All()).Values<uint32_t>(),
+              std::vector<uint32_t>(kFloats, kDirt));
+}
+
 TEST_P(Graphs, RefusesWorkThatMustRunWhileCapturing) {
     const Ref<Device> device = GetDevice();
     CommandQueue& queue = device->GetQueue();

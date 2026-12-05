@@ -11,6 +11,7 @@ class DeviceHealth {
   public:
     void Lose(std::string reason);
     void ThrowIfLost() const;
+    bool IsLost() const;
 
   private:
     std::mutex m_mutex;

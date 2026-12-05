@@ -110,8 +110,10 @@ if(CHRONO_COMPUTE_BUILD_TESTS)
     set_tests_properties(
         chrono_compute_python
         PROPERTIES
+            TIMEOUT
+                ${CHRONO_COMPUTE_TEST_TIMEOUT_SECONDS}
             ENVIRONMENT
-                "PYTHONPATH=${CHRONO_COMPUTE_PYTHON_DIR}"
+                "PYTHONPATH=${CHRONO_COMPUTE_PYTHON_DIR};${CHRONO_COMPUTE_TEST_ENVIRONMENT}"
             LABELS
                 python
     )
