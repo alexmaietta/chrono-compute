@@ -201,8 +201,8 @@ VkPipeline CreatePipeline(const Context& context, const std::vector<uint32_t>& w
     info.stage.pName = name.c_str();
     info.layout = context.layout;
     VkPipeline pipeline = VK_NULL_HANDLE;
-    const VkResult result = context.vk.vkCreateComputePipelines(context.device, VK_NULL_HANDLE, 1,
-                                                                &info, nullptr, &pipeline);
+    const VkResult result = context.vk.vkCreateComputePipelines(
+        context.device, context.pipelineCache, 1, &info, nullptr, &pipeline);
     context.vk.vkDestroyShaderModule(context.device, module, nullptr);
     context.Check(result, "vkCreateComputePipelines");
     return pipeline;

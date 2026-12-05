@@ -2,11 +2,18 @@
 #include "chrono_compute/device/backends/vulkan/device.h"
 
 #include <algorithm>
+#include <optional>
+#include <string>
 #include <utility>
+
+#include <fmt/format.h>
+#include <fmt/ranges.h>
 
 #include "chrono_compute/device/backends/vulkan/vulkan.h"
 #include "chrono_compute/device/memory/alignment.h"
+#include "chrono_compute/util/disk_cache.h"
 #include "chrono_compute/util/error.h"
+#include "chrono_compute/util/log.h"
 
 namespace chrono_compute::device::backends::vulkan {
 namespace {
@@ -108,6 +115,55 @@ void CreatePipelineLayout(Context& context) {
         "vkCreatePipelineLayout");
 }
 
+std::string DescribePipelineCacheKey(const VkPhysicalDeviceProperties& properties) {
+    return fmt::format("vulkan pipeline cache {:02x} {:x} {:x} {:x}",
+                       fmt::join(properties.pipelineCacheUUID, ""), properties.vendorID,
+                       properties.deviceID, properties.driverVersion);
+}
+
+void CreatePipelineCache(Context& context) {
+    const std::optional<std::string> saved =
+        util::DiskCache(util::UserCacheDirectory())
+            .Load(DescribePipelineCacheKey(context.properties.base.properties));
+    VkPipelineCacheCreateInfo info{VK_STRUCTURE_TYPE_PIPELINE_CACHE_CREATE_INFO};
+    if (saved) {
+        info.initialDataSize = saved->size();
+        info.pInitialData = saved->data();
+    }
+    context.Check(
+        context.vk.vkCreatePipelineCache(context.device, &info, nullptr, &context.pipelineCache),
+        "vkCreatePipelineCache");
+}
+
+std::optional<std::string> ReadPipelineCache(const Context& context) {
+    size_t bytes = 0;
+    if (context.vk.vkGetPipelineCacheData(context.device, context.pipelineCache, &bytes, nullptr) !=
+        VK_SUCCESS) {
+        return std::nullopt;
+    }
+    std::string data(bytes, '\0');
+    if (context.vk.vkGetPipelineCacheData(context.device, context.pipelineCache, &bytes,
+                                          data.data()) != VK_SUCCESS) {
+        return std::nullopt;
+    }
+    data.resize(bytes);
+    return data;
+}
+
+void SavePipelineCache(const Context& context) {
+    const std::optional<std::string> data = ReadPipelineCache(context);
+    if (!data) {
+        util::Log(util::LogLevel::Debug, "the Vulkan driver didn't hand over its pipeline cache");
+        return;
+    }
+
+    const util::DiskCache disk(util::UserCacheDirectory());
+    const std::string key = DescribePipelineCacheKey(context.properties.base.properties);
+    if (disk.Load(key) != data) {
+        disk.Store(key, *data);
+    }
+}
+
 VmaAllocationCreateInfo DescribeMemory(MemoryType memory) {
     VmaAllocationCreateInfo info{};
     switch (memory) {
@@ -147,6 +203,7 @@ class VulkanDevice final : public BackendDevice {
         }
         CreateAllocator(m_context);
         CreatePipelineLayout(m_context);
+        CreatePipelineCache(m_context);
     }
 
     std::shared_ptr<const Allocation> Allocate(uint64_t bytes, MemoryType memory) override {
@@ -200,13 +257,20 @@ Context::Context(VkPhysicalDevice physicalDevice, Health& deviceHealth)
       properties(physicalDevice), families(RequireQueueFamilies(physicalDevice)) {}
 
 Context::~Context() {
+    const bool hungDeviceBlocksDestruction = health.IsLost();
+    if (pipelineCache != VK_NULL_HANDLE) {
+        if (!hungDeviceBlocksDestruction) {
+            util::RunLoggingExceptions("saving the Vulkan pipeline cache",
+                                       [this] { SavePipelineCache(*this); });
+        }
+        vk.vkDestroyPipelineCache(device, pipelineCache, nullptr);
+    }
     if (layout != VK_NULL_HANDLE) {
         vk.vkDestroyPipelineLayout(device, layout, nullptr);
     }
     if (allocator != VK_NULL_HANDLE) {
         vmaDestroyAllocator(allocator);
     }
-    const bool hungDeviceBlocksDestruction = health.IsLost();
     if (device != VK_NULL_HANDLE && !hungDeviceBlocksDestruction) {
         vk.vkDestroyDevice(device, nullptr);
     }

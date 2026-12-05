@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 #include <cstddef>
 #include <cstdint>
+#include <filesystem>
 #include <vector>
 
 #include <gtest/gtest.h>
@@ -12,6 +13,7 @@
 #include "chrono_compute_device_tests/group.h"
 #include "chrono_compute_device_tests/scale.h"
 #include "support/backends.h"
+#include "support/support.h"
 
 namespace chrono_compute::device {
 namespace {
@@ -247,6 +249,39 @@ TEST(Launch, RefusesCooperativeGroupsLargerThanTheCpuRuns) {
     EXPECT_THROW(
         device->GetQueue().Launch(oversized, Threads(1), {values->All(), values->All(), 1, 0}),
         util::UnsupportedError);
+}
+
+size_t CountFiles(const std::filesystem::path& directory) {
+    size_t count = 0;
+    for (const std::filesystem::directory_entry& entry :
+         std::filesystem::recursive_directory_iterator(directory)) {
+        count += entry.is_regular_file() ? 1 : 0;
+    }
+    return count;
+}
+
+std::vector<float> AddOnFreshVulkanDevice() {
+    const Ref<Device> device = Device::Create({Backend::Vulkan});
+    const Ref<Buffer> values = CreateValues(*device, {1.0f});
+    device->GetQueue().Launch(AddScalar, Threads(1), {values->All(), 1, 1.0f});
+    return device->GetQueue().ReadAsync(values->All()).Values<float>();
+}
+
+TEST(Launch, VulkanDevicesKeepTheirPipelinesInTheCacheDirectory) {
+    if (EnumerateAdapters(Backend::Vulkan).empty()) {
+        GTEST_SKIP() << "no Vulkan adapter";
+    }
+    const test::TemporaryDirectory cache("chrono_compute_pipelines");
+    const test::ScopedEnvironment chosen("CHRONO_COMPUTE_CACHE_DIR", cache.Path().string());
+
+    const std::vector<float> compiled = AddOnFreshVulkanDevice();
+    const size_t savedAfterCompiling = CountFiles(cache.Path());
+    const std::vector<float> reloaded = AddOnFreshVulkanDevice();
+
+    EXPECT_EQ(compiled, std::vector<float>{2.0f});
+    EXPECT_EQ(reloaded, std::vector<float>{2.0f});
+    EXPECT_EQ(savedAfterCompiling, 1u);
+    EXPECT_EQ(CountFiles(cache.Path()), 1u);
 }
 
 } // namespace

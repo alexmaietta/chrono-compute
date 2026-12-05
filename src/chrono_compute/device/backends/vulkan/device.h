@@ -48,6 +48,7 @@ struct Context {
     VolkDeviceTable vk{};
     VmaAllocator allocator = VK_NULL_HANDLE;
     VkPipelineLayout layout = VK_NULL_HANDLE;
+    VkPipelineCache pipelineCache = VK_NULL_HANDLE;
     QueueRing computeQueues;
     QueueRing copyQueues;
 };
