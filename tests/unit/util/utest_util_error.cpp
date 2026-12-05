@@ -19,5 +19,15 @@ TEST(ErrorTest, SpecializedErrorsAreErrors) {
     EXPECT_STREQ(UnsupportedError("a feature is missing").what(), "a feature is missing");
 }
 
+TEST(ErrorTest, UnimplementedWorkIsUnsupported) {
+    try {
+        ThrowUnimplemented("Texture::Export");
+    } catch (const UnsupportedError& error) {
+        EXPECT_STREQ(error.what(), "Texture::Export isn't implemented yet");
+        return;
+    }
+    ADD_FAILURE() << "ThrowUnimplemented returned";
+}
+
 } // namespace
 } // namespace chrono_compute::util

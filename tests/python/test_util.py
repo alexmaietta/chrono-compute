@@ -155,6 +155,11 @@ def test_unknown_choice_raises_chrono_compute_error():
         util.throw_unknown_choice("COLOR", "green", ["red", "blue"])
 
 
+def test_unimplemented_work_raises_unsupported_error():
+    with pytest.raises(util.UnsupportedError, match="Texture.Export isn't implemented yet"):
+        util.throw_unimplemented("Texture.Export")
+
+
 def test_retirement_releases_once_pinned_generations_finish():
     retirement = util.Retirement()
     released = []

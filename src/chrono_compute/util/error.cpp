@@ -13,4 +13,8 @@ DeviceLostError::~DeviceLostError() = default;
 
 OutOfMemoryError::~OutOfMemoryError() = default;
 
+void ThrowUnimplemented(std::string_view what) {
+    throw UnsupportedError(std::string(what) + " isn't implemented yet");
+}
+
 } // namespace chrono_compute::util

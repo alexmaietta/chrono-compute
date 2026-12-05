@@ -3,6 +3,7 @@
 
 #include <stdexcept>
 #include <string>
+#include <string_view>
 
 #include "chrono_compute/util_export.h"
 
@@ -31,5 +32,7 @@ class CHRONO_COMPUTE_UTIL_API OutOfMemoryError : public Error {
     using Error::Error;
     ~OutOfMemoryError() override;
 };
+
+[[noreturn]] CHRONO_COMPUTE_UTIL_API void ThrowUnimplemented(std::string_view what);
 
 } // namespace chrono_compute::util
