@@ -6,13 +6,17 @@
 #include <fmt/format.h>
 
 #include "chrono_compute/device/backends/cpu/cpu.h"
+#include "chrono_compute/device/backends/gpu/gpu.h"
+#include "chrono_compute/device/backends/metal/metal.h"
 #include "chrono_compute/device/backends/vulkan/vulkan.h"
 #include "chrono_compute/util/error.h"
 
 namespace chrono_compute::device::backends {
 
 const ProviderList& ListProviders() {
-    static const ProviderList kProviders = {cpu::GetProvider(), vulkan::GetProvider()};
+    static const ProviderList kProviders = {cpu::GetProvider(), vulkan::GetProvider(),
+                                            gpu::GetCudaProvider(), gpu::GetHipProvider(),
+                                            metal::GetProvider()};
     return kProviders;
 }
 

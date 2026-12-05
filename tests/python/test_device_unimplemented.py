@@ -22,6 +22,7 @@ def expect_unimplemented(call: Callable[[], object], name: str) -> None:
 
 def test_backends_without_an_implementation_list_no_adapters() -> None:
     for backend in (device.Backend.CUDA, device.Backend.HIP, device.Backend.METAL):
+        assert backend in device.list_backends()
         assert device.enumerate_adapters(backend) == []
     assert device.backend_name(device.Backend.METAL) == "metal"
 

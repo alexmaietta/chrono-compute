@@ -49,8 +49,12 @@ TEST(Adapter, NamesBackendsAndFeatures) {
 }
 
 TEST(Adapter, BackendsWithoutAnImplementationListNoAdapters) {
+    const std::vector<Backend> compiled = ListBackends();
     for (const Backend backend : {Backend::Cuda, Backend::Hip, Backend::Metal}) {
+        EXPECT_NE(std::find(compiled.begin(), compiled.end(), backend), compiled.end())
+            << BackendName(backend);
         EXPECT_TRUE(EnumerateAdapters(backend).empty()) << BackendName(backend);
+        EXPECT_THROW(Device::Create({backend}), util::UnsupportedError) << BackendName(backend);
     }
 }
 

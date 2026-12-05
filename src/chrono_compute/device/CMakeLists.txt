@@ -15,6 +15,10 @@ chrono_compute_library(
         backends/cpu/parallel.h
         backends/cpu/queue.cpp
         backends/cpu/queue.h
+        backends/gpu/device.cpp
+        backends/gpu/gpu.h
+        backends/metal/device.cpp
+        backends/metal/metal.h
         backends/registry.cpp
         backends/registry.h
         backends/vulkan/device.cpp
