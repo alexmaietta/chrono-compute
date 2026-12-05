@@ -123,7 +123,7 @@
   </div>
   <div class="Box-row Box-row--focus-gray py-2 d-flex">
     <div role="gridcell" class="color-fg-muted flex-auto min-width-0 col-md-2"><a href="#L137">chrono_compute::device::backends::cpu::(anonymous namespace)::LaneScheduler::RunLanes() (src/chrono_compute/device/backends/cpu/lanes.cpp:137)</a>    </div>
-    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 d-flex flex-justify-end flex-wrap flex-items-baseline" data-sort="320">called 320 times</div>
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 d-flex flex-justify-end flex-wrap flex-items-baseline" data-sort="256">called 256 times</div>
     <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
     <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">50.0%</div>
     <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">86.0%</div>
@@ -525,8 +525,8 @@
           <details class="normal details-overlay">
             <summary>2/2</summary>
             <div class="text-left position-absolute color-bg-subtle p-3 mt-2" style="z-index: 1;">
-              <div class="color-taken-branch">&check; Branch 0 taken 5 times.</div>
-              <div class="color-taken-branch">&check; Branch 1 taken 1197 times.</div>
+              <div class="color-taken-branch">&check; Branch 0 taken 4 times.</div>
+              <div class="color-taken-branch">&check; Branch 1 taken 1198 times.</div>
             </div>
           </details>
         </td>
@@ -540,11 +540,11 @@
             <summary>1/2</summary>
             <div class="text-left position-absolute color-bg-subtle p-3 mt-2" style="z-index: 1;">
               <div class="color-fg-danger">&cross; Branch 1 not taken.</div>
-              <div class="color-taken-branch">&check; Branch 2 taken 5 times.</div>
+              <div class="color-taken-branch">&check; Branch 2 taken 4 times.</div>
             </div>
           </details>
         </td>
-        <td class="linecount partialCoveredLine show_partialCoveredLine pr-2 pl-2 color-fg-muted text-right">5</td>
+        <td class="linecount partialCoveredLine show_partialCoveredLine pr-2 pl-2 color-fg-muted text-right">4</td>
         <td class="src partialCoveredLine show_partialCoveredLine"><span class="w">            </span><span class="n">m_memory</span><span class="p">.</span><span class="n">reset</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="kt">byte</span><span class="p">[</span><span class="n">kGroupMemoryBytes</span><span class="p">]);</span></td>
       </tr>
       <tr>
@@ -728,19 +728,19 @@
           <details class="normal details-overlay">
             <summary>2/2</summary>
             <div class="text-left position-absolute color-bg-subtle p-3 mt-2" style="z-index: 1;">
-              <div class="color-taken-branch">&check; Branch 0 taken 320 times.</div>
+              <div class="color-taken-branch">&check; Branch 0 taken 256 times.</div>
               <div class="color-taken-branch">&check; Branch 1 taken 1202 times.</div>
             </div>
           </details>
         </td>
-        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">1522</td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">1458</td>
         <td class="src coveredLine show_coveredLine"><span class="w">        </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">m_lanes</span><span class="p">.</span><span class="n">size</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">count</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
       </tr>
       <tr>
         <td class="text-right src linenos"><a class="normal" id="L75" href="#L75">75</a></td>
         <td class="text-right src linenos ws-unset">
         </td>
-        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">640</td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">512</td>
         <td class="src coveredLine show_coveredLine"><span class="w">            </span><span class="n">m_lanes</span><span class="p">.</span><span class="n">push_back</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">make_unique</span><span class="o">&lt;</span><span class="n">FiberContext</span><span class="o">&gt;</span><span class="p">(</span><span class="o">&amp;</span><span class="n">LaneScheduler</span><span class="o">::</span><span class="n">RunLanes</span><span class="p">));</span></td>
       </tr>
       <tr>
@@ -1199,8 +1199,8 @@
           <details class="normal details-overlay">
             <summary>2/2</summary>
             <div class="text-left position-absolute color-bg-subtle p-3 mt-2" style="z-index: 1;">
-              <div class="color-taken-branch">&check; Branch 0 taken 5 times.</div>
-              <div class="color-taken-branch">&check; Branch 1 taken 500781 times.</div>
+              <div class="color-taken-branch">&check; Branch 0 taken 4 times.</div>
+              <div class="color-taken-branch">&check; Branch 1 taken 500782 times.</div>
             </div>
           </details>
         </td>
@@ -1232,7 +1232,7 @@
         <td class="text-right src linenos"><a class="normal" id="L137" href="#L137">137</a></td>
         <td class="text-right src linenos ws-unset">
         </td>
-        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">320</td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">256</td>
         <td class="src coveredLine show_coveredLine"><span class="kt">void</span><span class="w"> </span><span class="nf">LaneScheduler::RunLanes</span><span class="p">()</span><span class="w"> </span><span class="p">{</span></td>
       </tr>
       <tr>
@@ -1302,7 +1302,7 @@
         <td class="text-right src linenos"><a class="normal" id="L146" href="#L146">146</a></td>
         <td class="text-right src linenos ws-unset">
         </td>
-        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">76608</td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">76672</td>
         <td class="src coveredLine show_coveredLine"><span class="w">    </span><span class="p">}</span></td>
       </tr>
       <tr>
@@ -1529,7 +1529,7 @@
         <hr class="block-separator"/>
         <footer class="text-center">
           Created using <a href="http://gcovr.com/en/8.9">GCOVR (Version 8.9)</a>
-          at 2026-12-05 15:37:59+00:00
+          at 2026-12-05 16:26:03+00:00
         </footer>
       </div>
     </div>
