@@ -296,25 +296,25 @@ size_t CountFiles(const std::filesystem::path& directory) {
     return count;
 }
 
-std::vector<float> AddOnFreshVulkanDevice() {
-    const Ref<Device> device = Device::Create({Backend::Vulkan});
-    const Ref<Buffer> values = CreateValues(*device, {1.0f});
-    device->GetQueue().Launch(AddScalar, Threads(1), {values->All(), 1, 1.0f});
-    return device->GetQueue().ReadAsync(values->All()).Values<float>();
+std::vector<float> AddOne(Device& device) {
+    const Ref<Buffer> values = CreateValues(device, {1.0f});
+    device.GetQueue().Launch(AddScalar, Threads(1), {values->All(), 1, 1.0f});
+    return device.GetQueue().ReadAsync(values->All()).Values<float>();
 }
 
-TEST(Launch, VulkanDevicesKeepTheirPipelinesInTheCacheDirectory) {
+TEST(Launch, VulkanDevicesSaveEachNewPipelineInTheCacheDirectory) {
     CHRONO_COMPUTE_SKIP_WITHOUT_BACKEND(Backend::Vulkan);
     const test::TemporaryDirectory cache("chrono_compute_pipelines");
     const test::ScopedEnvironment chosen("CHRONO_COMPUTE_CACHE_DIR", cache.Path().string());
 
-    const std::vector<float> compiled = AddOnFreshVulkanDevice();
-    const size_t savedAfterCompiling = CountFiles(cache.Path());
-    const std::vector<float> reloaded = AddOnFreshVulkanDevice();
+    const Ref<Device> compiling = Device::Create({Backend::Vulkan});
+    const std::vector<float> compiled = AddOne(*compiling);
+    const size_t savedWhileOpen = CountFiles(cache.Path());
+    const std::vector<float> reloaded = AddOne(*Device::Create({Backend::Vulkan}));
 
     EXPECT_EQ(compiled, std::vector<float>{2.0f});
     EXPECT_EQ(reloaded, std::vector<float>{2.0f});
-    EXPECT_EQ(savedAfterCompiling, 1u);
+    EXPECT_EQ(savedWhileOpen, 1u);
     EXPECT_EQ(CountFiles(cache.Path()), 1u);
 }
 

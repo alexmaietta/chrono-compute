@@ -2,6 +2,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <cstdlib>
 #include <functional>
 #include <memory>
 #include <vector>
@@ -141,6 +142,30 @@ TEST_P(Lifetime, ReleasesStagingMemoryAfterABurst) {
 }
 
 CHRONO_COMPUTE_INSTANTIATE_BACKEND_TESTS(Lifetime);
+
+void WriteThroughSharedDevices(const std::vector<Backend>& backends) {
+    for (const Backend backend : backends) {
+        if (EnumerateAdapters(backend).empty()) {
+            continue;
+        }
+        const Ref<Device> device = Device::Get(backend);
+        const Ref<Buffer> buffer = device->CreateBuffer({kBytes});
+        device->GetQueue().Write(buffer->All(), std::vector<std::byte>(kBytes));
+    }
+}
+
+TEST(LifetimeDeathTest, SharedDevicesLetTheProcessExitAfterBackendsLoadedLater) {
+    GTEST_FLAG_SET(death_test_style, "threadsafe");
+    std::vector<Backend> cpuFirst = test::ListTestedBackends();
+    cpuFirst.insert(cpuFirst.begin(), Backend::Cpu);
+
+    EXPECT_EXIT(
+        {
+            WriteThroughSharedDevices(cpuFirst);
+            std::exit(0);
+        },
+        testing::ExitedWithCode(0), "");
+}
 
 } // namespace
 } // namespace chrono_compute::device

@@ -93,8 +93,8 @@ struct SharedDevices {
 };
 
 SharedDevices& GetSharedDevices() {
-    static SharedDevices shared;
-    return shared;
+    static SharedDevices& outlivesEveryBackendLibrary = *new SharedDevices;
+    return outlivesEveryBackendLibrary;
 }
 
 } // namespace
