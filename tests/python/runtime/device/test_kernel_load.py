@@ -24,18 +24,16 @@ void Halve<T : __BuiltinFloatingPointType>(uniform ArrayView<T> values, uint3 th
 
 @pytest.mark.parametrize("determinism", [cc.Determinism.NOT_GUARANTEED, cc.Determinism.RUN_TO_RUN])
 def test_launches_a_preloaded_kernel_without_another_load(
-    device: cc.Device, determinism: cc.Determinism
+    device: cc.Device, determinism: cc.Determinism, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     kernel = cc.Module(DOUBLE).get_kernel("Double")
     values = cc.array([1.0, 2.0], dtype=cc.float32, device=device)
-    previous = device.config
-    device.config = cc.DeviceConfig(determinism=determinism)
+    monkeypatch.setattr(device, "config", cc.DeviceConfig(determinism=determinism))
 
     load = device.load_kernels([kernel])
     load.synchronize()
     loaded_count = device.get_kernel_progress().loaded_count
     cc.launch(kernel, 2, inputs=[values])
-    device.config = previous
 
     assert load.is_complete
     assert load.remaining_count == 0
@@ -54,7 +52,12 @@ def test_names_the_stage_of_each_loading_kernel(device: cc.Device) -> None:
     assert device.get_kernel_progress().loading == []
 
 
-def test_refuses_to_preload_a_generic_kernel(device: cc.Device) -> None:
+@pytest.mark.parametrize("determinism", [cc.Determinism.NOT_GUARANTEED, cc.Determinism.RUN_TO_RUN])
+def test_refuses_to_preload_a_generic_kernel(
+    device: cc.Device, determinism: cc.Determinism, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(device, "config", cc.DeviceConfig(determinism=determinism))
+
     with pytest.raises(cc.ArgumentError, match="generic"):
         device.load_kernels([cc.Module(DOUBLE).get_kernel("Halve")])
 

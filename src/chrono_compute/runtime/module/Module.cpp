@@ -409,6 +409,9 @@ Kernel Kernel::GetBackward() const
 
 std::optional<Kernel> Kernel::FindDeterministicKernel() const
 {
+    if (IsGeneric())
+        throw ArgumentError("{} is generic, specialize it before launching it", GetName());
+
     const std::lock_guard<std::mutex> lock(m_module->derived_mutex);
     std::shared_ptr<const ModuleState>& derived = m_module->deterministic_kernels[m_index];
     if (!derived)
