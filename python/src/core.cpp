@@ -24,7 +24,7 @@ namespace {
 
 class PythonLogger : public Logger {
   public:
-    NB_TRAMPOLINE(Logger, 4);
+    NB_TRAMPOLINE(Logger);
 
     void Debug(const std::string& message) override
     {

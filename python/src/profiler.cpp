@@ -33,7 +33,7 @@ namespace {
 
 class PythonSink : public ProfileSink {
   public:
-    NB_TRAMPOLINE(ProfileSink, 5);
+    NB_TRAMPOLINE(ProfileSink);
 
     void BeginZone(const ProfileName& name) override
     {
