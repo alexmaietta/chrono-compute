@@ -22,7 +22,8 @@ namespace {
 constexpr const char* default_compiler = "clang++";
 constexpr const char* empty_file = "NUL";
 constexpr const char* compile_options =
-    " -std=c++17 -O3 -march=native -shared " CHRONO_COMPUTE_CPU_KERNEL_OPTIONS;
+    " -std=c++17 -O3 -march=native -shared "
+    "-D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH " CHRONO_COMPUTE_CPU_KERNEL_OPTIONS;
 
 FILE* OpenPipe(const std::string& command)
 {
