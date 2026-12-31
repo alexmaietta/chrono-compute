@@ -34,7 +34,7 @@ KernelReports::KernelReports(IDevice& device, InternalMemory& memory)
     const std::vector<std::byte> zeros(size);
     m_buffer->Write(0, zeros.data(), size);
 
-    const IndexFaultBlock block = {m_buffer->GetDeviceAddress(), {}};
+    const IndexFaultBlock block = {m_buffer->GetDeviceAddress(), {}, {}, {}};
     m_buffer->Write(0, &block, sizeof(block));
     device.BindIndexFaults(*m_buffer);
 }

@@ -29,10 +29,10 @@ struct MeshOptions {
 };
 
 struct MeshTopologyOptions {
-    std::optional<Array<Vec3>> velocities;
-    std::optional<Array<int32_t>> groups;
-    std::optional<BvhConstructor> bvh_constructor;
-    std::optional<int32_t> group_count;
+    std::optional<Array<Vec3>> velocities = std::nullopt;
+    std::optional<Array<int32_t>> groups = std::nullopt;
+    std::optional<BvhConstructor> bvh_constructor = std::nullopt;
+    std::optional<int32_t> group_count = std::nullopt;
 };
 
 struct MeshState;

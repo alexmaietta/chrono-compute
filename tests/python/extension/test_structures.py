@@ -29,7 +29,8 @@ def read_point(
 ) -> list[float]:
     result = cc.zeros(1, dtype=cc.vec3, device=device)
     cc.launch(cc.Module(READ_POINT).get_kernel("ReadPoint"), 1, inputs=[points, result])
-    return result.numpy()[0].tolist()
+    point: list[float] = result.numpy()[0].tolist()
+    return point
 
 
 def test_kernels_take_structures_from_other_modules(device: cc.Device) -> None:

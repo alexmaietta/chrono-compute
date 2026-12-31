@@ -25,11 +25,11 @@ struct Bvh::State {
     Array<uint32_t> visits;
     Array<int32_t> primitives;
     Array<BvhData> data;
-    std::optional<Array<uint64_t>> sort_keys;
-    std::optional<Array<int32_t>> sort_items;
-    std::optional<Array<int32_t>> group_roots;
-    std::optional<BvhGrowthBuffers> growth;
-    std::optional<Array<uint32_t>> group_marks;
+    std::optional<Array<uint64_t>> sort_keys = std::nullopt;
+    std::optional<Array<int32_t>> sort_items = std::nullopt;
+    std::optional<Array<int32_t>> group_roots = std::nullopt;
+    std::optional<BvhGrowthBuffers> growth = std::nullopt;
+    std::optional<Array<uint32_t>> group_marks = std::nullopt;
     uint64_t revision = 0;
 };
 

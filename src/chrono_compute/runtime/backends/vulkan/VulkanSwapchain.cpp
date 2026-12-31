@@ -284,7 +284,6 @@ void VulkanSwapchain::Rebuild()
     Check(vkCreateSwapchainKHR(device, &info, nullptr, &swapchain), "Creating a swapchain");
 
     m_slots.clear();
-    m_images.reset();
     m_images.emplace(device, swapchain, extent);
 
     const size_t slot_count = m_images->images.size() + 1;

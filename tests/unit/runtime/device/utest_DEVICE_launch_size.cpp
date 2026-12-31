@@ -45,7 +45,7 @@ void CountUpTo(uniform ArrayView<int> values, uniform ArrayView<int> count, uint
 
 TEST(DEVICE_launch_size_values, cover_items_along_the_first_axis)
 {
-    const std::array<uint32_t, 3>& dim = LaunchSize(5);
+    const std::array<uint32_t, 3> dim = LaunchSize(5);
 
     EXPECT_EQ(dim, (std::array<uint32_t, 3>{5, 1, 1}));
     EXPECT_THROW(LaunchSize(-1), ArgumentError);

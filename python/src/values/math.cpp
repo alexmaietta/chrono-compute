@@ -137,14 +137,15 @@ bool ChoosesDoubles(const DataType& dtype)
 
 void BindMath(nb::module_& module)
 {
-    BindMathForScalar<float>(module);
-    BindMathForScalar<double>(module);
-
     module.def("degrees", [](double radians) { return Degrees(radians); }, "radians"_a);
     module.def("radians", [](double degrees) { return Radians(degrees); }, "degrees"_a);
     module.def(
         "lerp", [](double a, double b, double t) { return Lerp(a, b, t); }, "a"_a, "b"_a, "t"_a
     );
+
+    BindMathForScalar<float>(module);
+    BindMathForScalar<double>(module);
+
     module.def(
         "quat_identity",
         [](const DtypeArgument& dtype) -> std::variant<Quat, Quatd> {

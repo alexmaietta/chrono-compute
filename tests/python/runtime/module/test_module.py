@@ -100,7 +100,7 @@ def test_specializes_generic_kernels_by_name() -> None:
     assert not doubles.is_generic
     assert doubles.parameters[1].type == cc.ParameterType(cc.ParameterKind.VALUE, cc.float64)
     with pytest.raises(cc.ArgumentError, match="specialize it to learn the layout"):
-        scale.parameters
+        _ = scale.parameters
 
 
 def test_infers_type_arguments_like_warp_overloads() -> None:

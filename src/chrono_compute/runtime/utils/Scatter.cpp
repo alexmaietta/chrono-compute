@@ -101,7 +101,8 @@ void AddSortedItems(
         sums.GetPtr().address,
         count,
         component_count,
-        thread_count
+        thread_count,
+        0
     };
     Launch(kernels.gather, threads, {runs, ViewItems<T>(values), {order.GetPtr()}}, stream);
     SumRuns(kernels.fold, runs, stream);
@@ -176,7 +177,7 @@ void AddRecords(
     const Array<T> sums = Empty<T>({count}, stream.GetDevice());
     const int32_t thread_count = LimitThreadCount(MeasureRunOffsets.code, count);
     const ScatterRuns runs = {
-        {targets.GetPtr()}, {run_offsets.GetPtr()}, sums.GetPtr().address, count, 1, thread_count
+        {targets.GetPtr()}, {run_offsets.GetPtr()}, sums.GetPtr().address, count, 1, thread_count, 0
     };
 
     Launch(kernels.gather, thread_count, {runs, {value_keys.GetPtr()}}, stream);

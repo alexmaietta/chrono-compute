@@ -25,9 +25,9 @@ enum class BvhConstructor {
 
 struct BvhOptions {
     BvhConstructor constructor = BvhConstructor::Lbvh;
-    std::optional<Array<int32_t>> groups;
+    std::optional<Array<int32_t>> groups = std::nullopt;
     int32_t leaf_size = 1;
-    std::optional<int32_t> group_count;
+    std::optional<int32_t> group_count = std::nullopt;
     bool track_growth = false;
 };
 

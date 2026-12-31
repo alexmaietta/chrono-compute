@@ -190,4 +190,4 @@ def test_has_a_sampled_handle_only_in_the_hardware(device: cc.Device, mode: cc.T
         assert texture.sampled_handle == texture.view[0]
     else:
         with pytest.raises(cc.ArgumentError):
-            texture.sampled_handle
+            _ = texture.sampled_handle

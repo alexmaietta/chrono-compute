@@ -78,10 +78,11 @@ def test_rebuilds_the_way_it_was_built(device: cc.Device) -> None:
     bvh = cc.Bvh(*make_row(4, device), constructor="sah")
 
     bvh.rebuild()
-    assert bvh.constructor == cc.BvhConstructor.SAH
-
+    constructors = [bvh.constructor]
     bvh.rebuild("lbvh")
-    assert bvh.constructor == cc.BvhConstructor.LBVH
+    constructors.append(bvh.constructor)
+
+    assert constructors == [cc.BvhConstructor.SAH, cc.BvhConstructor.LBVH]
 
 
 def test_rejects_unknown_constructors_and_wrong_dtypes(device: cc.Device) -> None:
