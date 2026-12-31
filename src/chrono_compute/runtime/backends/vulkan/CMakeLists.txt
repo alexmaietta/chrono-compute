@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: BSD-3-Clause
+target_sources(
+    chrono_compute
+    PRIVATE
+        VulkanAccelerationStructure.cpp
+        VulkanBackend.cpp
+        VulkanBuffer.cpp
+        VulkanCommandList.cpp
+        VulkanContext.cpp
+        VulkanDescriptorTable.cpp
+        VulkanDevice.cpp
+        VulkanDriverMemory.cpp
+        VulkanDriverMemory.h
+        VulkanFence.cpp
+        VulkanGraphicsPipeline.cpp
+        VulkanTexture.cpp
+        VulkanInstance.cpp
+        VulkanInterop.cpp
+        VulkanKernel.cpp
+        VulkanQueue.cpp
+        VulkanRayTracing.cpp
+        VulkanRequirements.cpp
+        VulkanSampledTexture.cpp
+        VulkanShader.cpp
+        VulkanSharing.cpp
+        VulkanSharing.h
+        VulkanStorageTexture.cpp
+        VulkanSurface.cpp
+        VulkanSwapchain.cpp
+        VulkanTimestamp.cpp
+)
+target_sources(
+    chrono_compute
+    PUBLIC
+        FILE_SET HEADERS
+        FILES
+            VulkanInterop.h
+)
+target_link_libraries(
+    chrono_compute
+    PUBLIC
+        chrono_compute_vulkan_headers
+    PRIVATE
+        chrono_compute_volk
+        chrono_compute_vma
+)

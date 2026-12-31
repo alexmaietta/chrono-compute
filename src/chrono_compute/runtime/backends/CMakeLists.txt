@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: BSD-3-Clause
+target_sources(
+    chrono_compute
+    PRIVATE
+        AccelerationStructureShape.cpp
+        AccelerationStructureShape.h
+        BackendRegistry.cpp
+        ICommandList.cpp
+        IFence.cpp
+        IRayTracing.cpp
+        ISwapchain.cpp
+    PUBLIC
+        FILE_SET HEADERS
+            FILES
+                BackendRegistry.h
+                IBuffer.h
+                ICommandList.h
+                IDevice.h
+                IFence.h
+                IGraphicsPipeline.h
+                ITexture.h
+                IKernel.h
+                IQueue.h
+                IRayTracing.h
+                ISampledTexture.h
+                IStorageTexture.h
+                ISwapchain.h
+                ITimestamp.h
+                KernelCode.h
+)
+add_subdirectory(cpu)
+add_subdirectory(cuda_hip)
+add_subdirectory(metal)
+add_subdirectory(vulkan)

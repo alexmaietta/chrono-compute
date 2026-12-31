@@ -1,0 +1,157 @@
+name: Kernels
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  cuda:
+    name: cuda-${{ matrix.version }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - version: 12.9.2
+            archive: cuda_nvrtc-linux-x86_64-12.9.86-archive.tar.xz
+            sha256: 82913658363892dbc0f2638b070476234476e06e084fed60db861cb7e161a6af
+            archs: >-
+              sm_60 sm_61 sm_62 sm_70 sm_72 sm_75 sm_80 sm_86 sm_87 sm_89 sm_90 sm_100 sm_101 sm_103
+              sm_120 sm_121
+          - version: 13.0.3
+            archive: cuda_nvrtc-linux-x86_64-13.0.88-archive.tar.xz
+            sha256: 00038aac08e1dba6f1933237dbfb217ac6452ae24fab970edcac808f103ca64b
+            archs: sm_75 sm_80 sm_86 sm_87 sm_88 sm_89 sm_90 sm_100 sm_103 sm_110 sm_120 sm_121
+          - version: 13.5.1
+            archive: cuda_nvrtc-linux-x86_64-13.5.79-archive.tar.xz
+            sha256: cbca98465aca0b57ff78c9c0020143dea77aa49d948f889a7bc5917470e65613
+            archs: >-
+              sm_75 sm_80 sm_86 sm_87 sm_88 sm_89 sm_90 sm_100 sm_103 sm_107 sm_110 sm_120 sm_121
+    env:
+      ARCHIVE: ${{ matrix.archive }}
+      SHA256: ${{ matrix.sha256 }}
+      ARCHS: ${{ matrix.archs }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: kernels
+
+      - run: tar xzf kernels.tar.gz
+
+      - name: Download NVRTC
+        run: |
+          curl -fsSL --retry 3 -o nvrtc.tar.xz \
+            "https://developer.download.nvidia.com/compute/cuda/redist/cuda_nvrtc/linux-x86_64/$ARCHIVE"
+          echo "$SHA256  nvrtc.tar.xz" | sha256sum --check
+          mkdir nvrtc
+          tar xf nvrtc.tar.xz -C nvrtc --strip-components=1
+          echo "CHRONO_COMPUTE_NVRTC_PATH=$PWD/nvrtc/lib/libnvrtc.so" >> "$GITHUB_ENV"
+          echo "LD_LIBRARY_PATH=$PWD/build/ci/driver_check:$PWD/nvrtc/lib" >> "$GITHUB_ENV"
+
+      - name: Compile every kernel for every architecture
+        run: |
+          mapfile -t kernels < <(find build/ci -name '*.cu')
+          printf '%s\n' $ARCHS |
+            xargs -P "$(nproc)" -I ARCH build/ci/driver_check/chrono_compute_driver_check nvrtc ARCH "${kernels[@]}"
+
+  hip:
+    name: hip-${{ matrix.version }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - version: 6.4.4
+            repository: https://repo.radeon.com/rocm/apt/6.4.4
+            packages: |
+              pool/main/h/hip-runtime-amd6.4.4/hip-runtime-amd6.4.4_6.4.43484.60404-129~24.04_amd64.deb 9cd42f04b7501d713565109ff8861be955c1c7a2c78afbaf3a101fd6ba80e540
+              pool/main/c/comgr6.4.4/comgr6.4.4_3.0.0.60404-129~24.04_amd64.deb fc42849ffc2e88a6d948951b4869d6a0dd597118fa27fc9c83a4c621ad74bedd
+            libraries: opt/rocm-6.4.4/lib
+            archs: >-
+              gfx900 gfx906 gfx908 gfx90a gfx942 gfx950 gfx1010 gfx1030 gfx1100 gfx1101 gfx1102
+              gfx1150 gfx1151 gfx1200 gfx1201
+          - version: 7.1.1
+            repository: https://repo.radeon.com/rocm/apt/7.1.1
+            packages: |
+              pool/main/h/hip-runtime-amd7.1.1/hip-runtime-amd7.1.1_7.1.52802.70101-38~24.04_amd64.deb fe08645cde017404ae42b7b28b925353bfb9c96d261e649e1c350e56774616a2
+              pool/main/c/comgr7.1.1/comgr7.1.1_3.0.0.70101-38~24.04_amd64.deb 4ae0b46277c839aefe762a356bde0036483e67765d79387270f37d23c7fc45e5
+            libraries: opt/rocm-7.1.1/lib
+            archs: >-
+              gfx900 gfx906 gfx908 gfx90a gfx942 gfx950 gfx1010 gfx1030 gfx1100 gfx1101 gfx1102
+              gfx1150 gfx1151 gfx1200 gfx1201
+          - version: 7.2.4
+            repository: https://repo.radeon.com/rocm/apt/7.2.4
+            packages: |
+              pool/main/h/hip-runtime-amd7.2.4/hip-runtime-amd7.2.4_7.2.53211.70204-93~24.04_amd64.deb b6f4293233c35784f1b8b6e913c4a44b7a42fbcd1d6510cde9092d3f33d85082
+              pool/main/c/comgr7.2.4/comgr7.2.4_3.0.0.70204-93~24.04_amd64.deb d710fc02e73f016245c50615def2713661bb5dc616dda65ada613487e2913d17
+            libraries: opt/rocm-7.2.4/lib
+            archs: >-
+              gfx900 gfx906 gfx908 gfx90a gfx942 gfx950 gfx1010 gfx1030 gfx1100 gfx1101 gfx1102
+              gfx1150 gfx1151 gfx1200 gfx1201 gfx1250
+          - version: 10.2.0
+            repository: https://stable.repo.amd.com/rocm/core/packages/ubuntu2404
+            packages: |
+              pool/main/amdrocm-base10.2_10.2.0-2_amd64.deb 33a4de9d3c59e74131b46bd31f0ce6694fbe62dff5ed2f6dd3fd4bd7f98c41e6
+              pool/main/amdrocm-llvm10.2_10.2.0-2_amd64.deb f7aef5f955d375680fb7ebdbb40f245230fbd7ef303593968dec67c7366916e2
+              pool/main/amdrocm-runtime10.2_10.2.0-2_amd64.deb 987610001de42cef3c5325f9a71e26e90d56cac595765e77c1d1a5e97b650593
+              pool/main/amdrocm-sysdeps10.2_10.2.0-2_amd64.deb e81ee425b56d3c37b267480530d82a512aaa2fbf1f5b32df01ac1ef9b86a1fac
+            libraries: opt/rocm/core-10.2/lib
+            archs: >-
+              gfx900 gfx906 gfx908 gfx90a gfx942 gfx950 gfx1010 gfx1030 gfx1100 gfx1101 gfx1102
+              gfx1150 gfx1151 gfx1200 gfx1201 gfx1250
+    env:
+      REPOSITORY: ${{ matrix.repository }}
+      PACKAGES: ${{ matrix.packages }}
+      LIBRARIES: ${{ matrix.libraries }}
+      ARCHS: ${{ matrix.archs }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: kernels
+
+      - run: tar xzf kernels.tar.gz
+
+      - name: Download hipRTC
+        run: |
+          while read -r path sha256; do
+            curl -fsSL --retry 3 -o package.deb "$REPOSITORY/$path"
+            echo "$sha256  package.deb" | sha256sum --check
+            dpkg-deb -x package.deb rocm
+          done <<< "$PACKAGES"
+          echo "CHRONO_COMPUTE_HIPRTC_PATH=$PWD/rocm/$LIBRARIES/libhiprtc.so" >> "$GITHUB_ENV"
+          echo "LD_LIBRARY_PATH=$PWD/build/ci/driver_check:$PWD/rocm/$LIBRARIES" >> "$GITHUB_ENV"
+
+      - name: Compile every kernel for every architecture
+        env:
+          AMD_COMGR_CACHE: 0
+        run: |
+          mapfile -t kernels < <(find build/ci -name '*.cu')
+          printf '%s\n' $ARCHS |
+            xargs -P "$(nproc)" -I ARCH build/ci/driver_check/chrono_compute_driver_check hiprtc ARCH "${kernels[@]}"
+
+  metal:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: kernels
+
+      - run: tar xzf kernels.tar.gz
+
+      - name: Download the Metal toolchain
+        run: xcodebuild -downloadComponent MetalToolchain
+
+      - name: Compile every kernel for Metal 4
+        run: |
+          find build/ci -name '*.metal' -print0 |
+            xargs -0 -P "$(sysctl -n hw.ncpu)" -I FILE \
+              xcrun -sdk macosx metal -std=metal4.0 -fno-fast-math -ffp-contract=off -c FILE -o /dev/null

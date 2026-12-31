@@ -1,0 +1,124 @@
+# SPDX-License-Identifier: BSD-3-Clause
+target_sources(
+    chrono_compute
+    PRIVATE
+        VariantKernel.cpp
+        KernelArgument.cpp
+        KernelHeaderList.h
+        KernelHeaders.cpp
+        Launch.cpp
+        LaunchRecording.cpp
+        LaunchRecording.h
+        Map.cpp
+        Module.cpp
+        ModuleCache.cpp
+        ModuleCache.h
+        SlangTypes.cpp
+        SlangTypes.h
+        SpatialStructure.cpp
+        Specialize.cpp
+    PUBLIC
+        FILE_SET HEADERS
+            FILES
+                VariantKernel.h
+                KernelHeaders.h
+                Launch.h
+                Map.h
+                MapPosition.slang
+                Module.h
+                SpatialStructure.h
+                Specialize.h
+)
+target_link_libraries(chrono_compute PRIVATE chrono_compute_compiler)
+chrono_compute_embed_sources(
+    chrono_compute
+    HEADER EmbeddedHeaders.h
+    VARIABLE embedded_headers
+    BASE_DIR "${PROJECT_SOURCE_DIR}/src"
+    FILES
+        chrono_compute/runtime/array/AppendArrayView.h
+        chrono_compute/runtime/array/GradArrayView.h
+        chrono_compute/runtime/array/OverwriteRecord.h
+        chrono_compute/runtime/atomics/AtomicElements.slang
+        chrono_compute/runtime/atomics/AtomicOperations.slang
+        chrono_compute/runtime/atomics/Atomics.slang
+        chrono_compute/runtime/atomics/ScatterLog.h
+        chrono_compute/spatial/bvh/Bvh.slang
+        chrono_compute/spatial/bvh/BvhData.h
+        chrono_compute/runtime/graphics/AccelerationStructures.slang
+        chrono_compute/spatial/geometry/Closest.slang
+        chrono_compute/spatial/geometry/Intersect.slang
+        chrono_compute/collections/FreeList.slang
+        chrono_compute/collections/FreeListData.h
+        chrono_compute/collections/HashMap.slang
+        chrono_compute/collections/HashMapData.h
+        chrono_compute/collections/HashMapSlots.slang
+        chrono_compute/spatial/hash_grid/HashGrid.slang
+        chrono_compute/spatial/hash_grid/HashGridData.h
+        chrono_compute/spatial/heightfield/Heightfield.slang
+        chrono_compute/spatial/heightfield/HeightfieldCursor.slang
+        chrono_compute/spatial/heightfield/HeightfieldData.h
+        chrono_compute/spatial/heightfield/HeightfieldGrid.slang
+        chrono_compute/image/Colormap.h
+        chrono_compute/image/Colors.slang
+        chrono_compute/math/Decompositions.slang
+        chrono_compute/math/DoubleFloat.slang
+        chrono_compute/math/DoubleFloatExponentials.slang
+        chrono_compute/math/ErrorFunctions.slang
+        chrono_compute/math/Jet.slang
+        chrono_compute/math/Matrices.slang
+        chrono_compute/math/Rotations.slang
+        chrono_compute/math/Scalars.slang
+        chrono_compute/math/Vectors.slang
+        chrono_compute/spatial/mesh/Mesh.slang
+        chrono_compute/spatial/mesh/MeshData.h
+        chrono_compute/spatial/mesh/MeshFace.slang
+        chrono_compute/spatial/mesh/MeshPoint.slang
+        chrono_compute/runtime/module/MapPosition.slang
+        chrono_compute/spatial/mesh/MeshRay.slang
+        chrono_compute/math/noise/GradientNoise.slang
+        chrono_compute/math/noise/PixelSampler.slang
+        chrono_compute/math/noise/Sequences.slang
+        chrono_compute/math/random/Distributions.slang
+        chrono_compute/math/random/Hash.slang
+        chrono_compute/math/random/Random.slang
+        chrono_compute/math/random/Warps.slang
+        chrono_compute/runtime/types/ArrayView.h
+        chrono_compute/runtime/types/DevicePointer.h
+        chrono_compute/runtime/types/DoubleFloat.h
+        chrono_compute/runtime/types/ElementLayout.h
+        chrono_compute/runtime/types/IndexFault.h
+        chrono_compute/runtime/types/Matrix.h
+        chrono_compute/runtime/types/Prelude.h
+        chrono_compute/runtime/types/Printf.h
+        chrono_compute/runtime/types/Quaternion.h
+        chrono_compute/runtime/types/Scalar.h
+        chrono_compute/runtime/types/Spatial.h
+        chrono_compute/runtime/texture/CubeSampling.slang
+        chrono_compute/runtime/texture/SrgbCurve.h
+        chrono_compute/runtime/texture/Texels.slang
+        chrono_compute/runtime/texture/TextureFiltering.slang
+        chrono_compute/runtime/texture/TextureHandles.slang
+        chrono_compute/runtime/texture/TextureSampling.slang
+        chrono_compute/runtime/texture/TextureSurfaces.slang
+        chrono_compute/runtime/texture/TextureViews.slang
+        chrono_compute/runtime/types/TextureView.h
+        chrono_compute/runtime/types/Transform.h
+        chrono_compute/runtime/types/Vector.h
+        chrono_compute/runtime/utils/Search.slang
+        chrono_compute/spatial/volume/NanoVdb.slang
+        chrono_compute/spatial/volume/Volume.slang
+        chrono_compute/spatial/volume/VolumeData.h
+        chrono_compute/spatial/volume/VolumeGradients.slang
+        chrono_compute/spatial/volume/VolumeMap.slang
+        chrono_compute/spatial/volume/VolumeSampling.slang
+        chrono_compute/spatial/volume/VolumeValues.slang
+)
+chrono_compute_embed_sources(
+    chrono_compute
+    HEADER EmbeddedVendorHeaders.h
+    VARIABLE embedded_vendor_headers
+    BASE_DIR "${chrono_compute_pnanovdb_include_dir}"
+    FILES
+        nanovdb/PNanoVDB.h
+)

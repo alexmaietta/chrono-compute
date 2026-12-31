@@ -1,0 +1,9 @@
+prefix=${pcfiledir}/@pkgconfig_to_prefix@
+includedir=${prefix}/@CMAKE_INSTALL_INCLUDEDIR@
+libdir=${prefix}/@CMAKE_INSTALL_LIBDIR@
+
+Name: chrono_compute
+Description: @PROJECT_DESCRIPTION@
+Version: @PROJECT_VERSION@
+Cflags: -I${includedir} -I${prefix}/@chrono_compute_vulkan_include_dir@
+Libs: -L${libdir} -lchrono_compute

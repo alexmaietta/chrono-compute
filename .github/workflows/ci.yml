@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "release-*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  version:
+    uses: ./.github/workflows/version.yml
+
+  lint:
+    uses: ./.github/workflows/lint.yml
+
+  build:
+    uses: ./.github/workflows/build.yml
+
+  kernels:
+    needs: build
+    uses: ./.github/workflows/kernels.yml
+
+  coverage:
+    uses: ./.github/workflows/coverage.yml
+
+  packages:
+    uses: ./.github/workflows/packages.yml
+
+  docs:
+    needs: coverage
+    uses: ./.github/workflows/docs.yml
+    with:
+      version: ${{ github.ref == 'refs/heads/main' && 'dev' || '' }}
+    permissions:
+      contents: write

@@ -1,0 +1,15 @@
+* text=auto eol=lf
+
+*.bpc binary
+*.bsp binary
+*.exr binary
+*.glb binary
+*.jpeg binary
+*.jpg binary
+*.ktx2 binary
+*.png binary
+*.tif binary
+*.tiff binary
+*.usdc binary
+*.usdz binary
+*.vdb binary

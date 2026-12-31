@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: BSD-3-Clause
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+
+include("${CMAKE_CURRENT_LIST_DIR}/chrono_compute_targets.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/chrono_compute_embed.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/chrono_compute_kernels.cmake")
+
+if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/chrono_compute_python_targets.cmake")
+    find_dependency(
+        Python
+        3.12
+        COMPONENTS Interpreter Development.Module
+        OPTIONAL_COMPONENTS Development.SABIModule
+    )
+    find_dependency(nanobind CONFIG PATHS "@PACKAGE_chrono_compute_nanobind_dir@/cmake" NO_DEFAULT_PATH)
+    include("${CMAKE_CURRENT_LIST_DIR}/chrono_compute_python_targets.cmake")
+    include("${CMAKE_CURRENT_LIST_DIR}/chrono_compute_python.cmake")
+endif()
+
+check_required_components(chrono_compute)

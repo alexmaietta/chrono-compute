@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: BSD-3-Clause
+target_sources(
+    chrono_compute
+    PRIVATE
+        BuildInfo.cpp
+        DiskCache.cpp
+        DiskCache.h
+        KernelCache.cpp
+        Library.cpp
+        Library.h
+        LibrarySearch.cpp
+        LibrarySearch.h
+        Logger.cpp
+        SharedHandle.cpp
+        Stopwatch.h
+        TemporaryFolder.cpp
+        TemporaryFolder.h
+    PUBLIC
+        FILE_SET HEADERS
+            FILES
+                Attachments.h
+                BuildInfo.h
+                ContentHash.h
+                Error.h
+                File.h
+                Format.h
+                KernelCache.h
+                Logger.h
+                SharedHandle.h
+)
+chrono_compute_add_build_info(chrono_compute)

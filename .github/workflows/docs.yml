@@ -1,0 +1,61 @@
+name: Docs
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: The version to deploy, dev or a release such as 1.2.0, or empty to only build
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  docs:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    concurrency:
+      group: docs-${{ inputs.version && 'deploy' || github.ref }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
+
+      - run: python -m pip install -r docs/requirements.txt
+
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: inputs.version == 'dev'
+        with:
+          path: docs/_src/coverage
+          key: coverage-report-${{ github.run_id }}
+          restore-keys: coverage-report-
+
+      - name: Build
+        run: mkdocs build --strict
+
+      - name: Deploy
+        if: inputs.version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch --depth=1 origin gh-pages:gh-pages || true
+
+          latest=$(git ls-remote --tags --refs origin 'v*' \
+            | sed -nE 's|.*refs/tags/v([0-9]+\.[0-9]+\.[0-9]+)$|\1|p' | sort -V | tail -n 1)
+          latest=${latest:-dev}
+
+          aliases=()
+          if [[ "$VERSION" == "$latest" ]]; then
+            aliases=(latest)
+          fi
+          mike deploy --push --update-aliases "${VERSION%.*}" "${aliases[@]}"
+
+          if [[ "$(git show gh-pages:index.html 2>/dev/null)" != *'latest/'* ]]; then
+            mike set-default --push latest
+          fi

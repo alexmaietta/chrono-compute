@@ -1,0 +1,19 @@
+BasedOnStyle: LLVM
+IndentWidth: 4
+ColumnLimit: 100
+PointerAlignment: Left
+AlignAfterOpenBracket: BlockIndent
+BinPackArguments: false
+BinPackParameters: OnePerLine
+AllowAllParametersOfDeclarationOnNextLine: false
+BreakTemplateDeclarations: Yes
+AllowShortFunctionsOnASingleLine: Empty
+SpacesBeforeTrailingComments: 2
+BreakBeforeBraces: Custom
+BraceWrapping:
+  AfterFunction: true
+  AfterControlStatement: Always
+  BeforeCatch: true
+  BeforeElse: true
+PackConstructorInitializers: Never
+PenaltyReturnTypeOnItsOwnLine: 1000

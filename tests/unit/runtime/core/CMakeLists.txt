@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: BSD-3-Clause
+chrono_compute_add_test(
+    utest_CORE
+    LIBRARIES
+        chrono_compute
+        GTest::gmock
+    SOURCES
+        utest_CORE_build_info.cpp
+        utest_CORE_disk_cache.cpp
+        utest_CORE_error.cpp
+        utest_CORE_file.cpp
+        utest_CORE_library.cpp
+        utest_CORE_library_search.cpp
+        utest_CORE_logger.cpp
+        utest_CORE_shared_handle.cpp
+        utest_CORE_temporary_folder.cpp
+)
+target_compile_definitions(
+    utest_CORE
+    PRIVATE
+        "EXPECTED_VERSION=\"${chrono_compute_version}\""
+        "CHRONO_COMPUTE_TEST_LIBRARY=\"$<TARGET_FILE:chrono_compute>\""
+)
