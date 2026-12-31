@@ -63,10 +63,13 @@ CastOperands MatchOperands(
 {
     if (!HasMatchingLayout(source, target))
     {
-        const int32_t component_count = source.GetDtype().GetComponentCount();
-        const std::optional<int32_t> scalar_count =
-            count ? std::optional<int32_t>(*count * component_count) : std::nullopt;
-        return MatchOperands(FlattenScalars(source), FlattenScalars(target), scalar_count);
+        const AnyArray source_scalars = FlattenScalars(source);
+        const AnyArray target_scalars = FlattenScalars(target);
+        if (!count)
+            return MatchOperands(source_scalars, target_scalars, std::nullopt);
+        return MatchOperands(
+            source_scalars, target_scalars, *count * source.GetDtype().GetComponentCount()
+        );
     }
 
     if (count)
