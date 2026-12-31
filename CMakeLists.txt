@@ -37,6 +37,7 @@ include(third_party/nlohmann_json)
 include(third_party/pnanovdb)
 include(third_party/miniz)
 include(ChronoComputeBuildInfo)
+include(ChronoComputeRuntimeLibraries)
 include(chrono_compute_embed)
 include(chrono_compute_kernels)
 

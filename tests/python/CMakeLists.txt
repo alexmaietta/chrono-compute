@@ -21,6 +21,11 @@ set_target_properties(
         LIBRARY_OUTPUT_DIRECTORY
             "$<1:${CMAKE_BINARY_DIR}/python>"
 )
+chrono_compute_copy_runtime_dlls(
+    chrono_compute_test_extension
+    "$<TARGET_FILE_DIR:chrono_compute_test_extension>"
+    chrono_compute
+)
 nanobind_add_stub(
     chrono_compute_test_extension_stub
     MODULE chrono_compute_test_extension
