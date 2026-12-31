@@ -1,4 +1,11 @@
 # SPDX-License-Identifier: BSD-3-Clause
+import os
+import sys
+from pathlib import Path
+
+if sys.platform == "win32":
+    os.add_dll_directory(str(Path(__file__).parent / "bin"))
+
 from ._chrono_compute import *  # noqa: F403
 
 # isort: split
