@@ -1,0 +1,197 @@
+/* Academic project page, the layout of sbel-project.html. Every rule is scoped to .sbel-project. */
+
+.sbel-project {
+    --sbel-project-band: color-mix(in srgb, var(--md-default-fg-color) 4%, var(--md-default-bg-color));
+    --sbel-project-pill: var(--md-default-fg-color);
+    --sbel-project-pill-text: var(--md-default-bg-color);
+}
+
+/* The page renders as full-width bands above the main grid, which stays empty. */
+.sbel-project ~ .md-main {
+    display: none;
+}
+
+/* Columns */
+
+.sbel-project__column {
+    max-width: 42rem;
+    margin: 0 auto;
+}
+
+.sbel-project__column--wide {
+    max-width: 56rem;
+}
+
+/* Header */
+
+.sbel-project__header {
+    padding: 4rem 1rem 1.5rem;
+    text-align: center;
+}
+
+.sbel-project__title {
+    margin: 0 0 1.2rem;
+    font-size: 2.4rem;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: var(--md-default-fg-color);
+}
+
+.sbel-project__authors {
+    margin: 0;
+    font-size: 1.15rem;
+}
+
+.sbel-project__author:not(:last-child)::after {
+    content: ",";
+    margin-right: 0.35em;
+}
+
+.sbel-project__authors a {
+    color: var(--md-typeset-a-color);
+}
+
+.sbel-project__affiliations {
+    margin: 0.4rem 0 0;
+    font-size: 0.95rem;
+    color: var(--md-default-fg-color--light);
+}
+
+.sbel-project__affiliations span:not(:last-child) {
+    margin-right: 1em;
+}
+
+.sbel-project__venue {
+    margin: 0.6rem 0 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.sbel-project__links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 1.6rem;
+}
+
+.sbel-project__button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    padding: 0.5em 1.25em;
+    border-radius: 999px;
+    background: var(--sbel-project-pill);
+    color: var(--sbel-project-pill-text);
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: opacity 125ms;
+}
+
+.sbel-project__button:hover,
+.sbel-project__button:focus {
+    color: var(--sbel-project-pill-text);
+    opacity: 0.8;
+}
+
+.sbel-project__icon svg {
+    display: block;
+    width: 1.1em;
+    height: 1.1em;
+    fill: currentColor;
+}
+
+/* Teaser */
+
+.sbel-project__teaser {
+    padding: 1rem 1rem 3rem;
+}
+
+.sbel-project__teaser figure {
+    margin: 0;
+    text-align: center;
+}
+
+.sbel-project__teaser img {
+    width: 100%;
+    height: auto;
+}
+
+.sbel-project figcaption {
+    margin: 0.8rem auto 0;
+    max-width: 42rem;
+    font-size: 0.8rem;
+    font-style: normal;
+    color: var(--md-default-fg-color--light);
+}
+
+/* Bands, the abstract, each ## section and the BibTeX, tinted every other one */
+
+.sbel-project__band {
+    padding: 3rem 1rem;
+}
+
+.sbel-project__bands > .sbel-project__band:nth-child(odd) {
+    background: var(--sbel-project-band);
+}
+
+.sbel-project .md-typeset h2 {
+    margin: 0 0 1.2rem;
+    text-align: center;
+    font-size: 1.6rem;
+    font-weight: 600;
+    border: none;
+}
+
+.sbel-project .md-typeset h2 .headerlink {
+    display: none;
+}
+
+.sbel-project__abstract p {
+    text-align: justify;
+    hyphens: auto;
+}
+
+.sbel-project .md-typeset figure {
+    margin: 1.6rem auto;
+}
+
+.sbel-project .md-typeset figure img {
+    width: 100%;
+    height: auto;
+}
+
+.sbel-project .md-typeset figure.narrow {
+    max-width: 85%;
+}
+
+/* Side-by-side figures, a <div class="sbel-project__row" markdown> of <figure>s */
+.sbel-project .md-typeset .sbel-project__row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 1.2rem;
+    margin: 1.6rem 0;
+}
+
+.sbel-project .md-typeset .sbel-project__row figure {
+    margin: 0;
+}
+
+.sbel-project .md-typeset pre > code {
+    font-size: 0.75rem;
+}
+
+@media screen and (max-width: 44.9375em) {
+    .sbel-project__header {
+        padding-top: 2.5rem;
+    }
+
+    .sbel-project__title {
+        font-size: 1.7rem;
+    }
+
+    .sbel-project__band {
+        padding: 2.2rem 1rem;
+    }
+}
