@@ -1,21 +1,4 @@
 # SPDX-License-Identifier: BSD-3-Clause
-if(APPLE OR CHRONO_COMPUTE_METAL_KERNELS)
-    chrono_compute_add_kernels(
-        chrono_compute
-        SOURCE kernels/ConditionalDispatch.slang
-        NAMESPACE chrono_compute::metal
-    )
-    chrono_compute_add_kernels(
-        chrono_compute
-        SOURCE kernels/InstanceDescriptors.slang
-        NAMESPACE chrono_compute::metal
-    )
-    chrono_compute_add_kernels(
-        chrono_compute
-        SOURCE kernels/SwapchainFrame.slang
-        NAMESPACE chrono_compute::metal
-    )
-endif()
 if(NOT APPLE)
     target_sources(
         chrono_compute
@@ -27,6 +10,21 @@ if(NOT APPLE)
 endif()
 
 include(third_party/metal_cpp)
+chrono_compute_add_kernels(
+    chrono_compute
+    SOURCE kernels/ConditionalDispatch.slang
+    NAMESPACE chrono_compute::metal
+)
+chrono_compute_add_kernels(
+    chrono_compute
+    SOURCE kernels/InstanceDescriptors.slang
+    NAMESPACE chrono_compute::metal
+)
+chrono_compute_add_kernels(
+    chrono_compute
+    SOURCE kernels/SwapchainFrame.slang
+    NAMESPACE chrono_compute::metal
+)
 target_sources(
     chrono_compute
     PRIVATE

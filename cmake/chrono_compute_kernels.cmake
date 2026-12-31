@@ -26,7 +26,6 @@ function(chrono_compute_add_kernels target)
             "--include=${CMAKE_CURRENT_SOURCE_DIR}"
             "$<LIST:TRANSFORM,${include_directories},PREPEND,--include=>"
             "$<$<CONFIG:Debug>:--define=CHRONO_COMPUTE_DEBUG>"
-            "$<$<BOOL:${CHRONO_COMPUTE_METAL_KERNELS}>:--metal>"
             "$<$<BOOL:${ARG_SKIP_DETERMINISTIC}>:--skip-deterministic>"
         DEPENDS
             "${source}"

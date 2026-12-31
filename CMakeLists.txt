@@ -16,7 +16,6 @@ project(
 option(CHRONO_COMPUTE_BUILD_TESTS "Build the tests" OFF)
 option(CHRONO_COMPUTE_BUILD_PYTHON "Build the Python package" OFF)
 option(CHRONO_COMPUTE_BUILD_BENCHMARKS "Build the benchmarks" OFF)
-option(CHRONO_COMPUTE_METAL_KERNELS "Generate Metal kernels on every platform" OFF)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

@@ -19,7 +19,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: linux-gcc, os: ubuntu-22.04, cc: gcc, cxx: g++, python: "3.12", options: -DCHRONO_COMPUTE_METAL_KERNELS=ON }
+          - { name: linux-gcc, os: ubuntu-22.04, cc: gcc, cxx: g++, python: "3.12" }
           - { name: linux-clang, os: ubuntu-22.04, cc: clang-15, cxx: clang++-15, python: "3.15t" }
           - { name: linux-arm, os: ubuntu-22.04-arm, cc: gcc, cxx: g++, python: "3.12" }
           - { name: windows, os: windows-2025, python: "3.12", msvc: x64 }
@@ -79,7 +79,7 @@ jobs:
           Python_ROOT_DIR: ${{ env.pythonLocation }}
         run: |
           cmake --version
-          cmake --preset ci ${{ matrix.options }}
+          cmake --preset ci
 
       - name: Build
         run: |
@@ -103,7 +103,7 @@ jobs:
           cp build/ci/bin/chrono_compute_driver_check build/ci/driver_check
           ldd build/ci/bin/chrono_compute_driver_check |
             awk '/chrono_compute|slang/ {print $3}' | xargs cp -L -t build/ci/driver_check
-          find build/ci -name '*.cu' -o -name '*.metal' -size +0 > kernel_files.txt
+          find build/ci -name '*.cu' > kernel_files.txt
           tar czf kernels.tar.gz -T kernel_files.txt build/ci/driver_check
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -111,6 +111,19 @@ jobs:
         with:
           name: kernels
           path: kernels.tar.gz
+          retention-days: 1
+
+      - name: Pack the generated Metal kernels
+        if: matrix.name == 'macos'
+        run: |
+          find build/ci -name '*.metal' -size +0 > metal_kernel_files.txt
+          tar czf metal_kernels.tar.gz -T metal_kernel_files.txt
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: matrix.name == 'macos'
+        with:
+          name: metal_kernels
+          path: metal_kernels.tar.gz
           retention-days: 1
 
       - name: Type-check the Python tests against the stubs

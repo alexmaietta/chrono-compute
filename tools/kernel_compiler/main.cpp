@@ -25,7 +25,6 @@ struct CompilerOptions {
     std::string name_space;
     std::vector<std::filesystem::path> include_directories;
     std::vector<std::string> macros;
-    cc::MetalOutput metal_output = cc::ChoosePlatformMetalOutput();
     cc::DeterministicVariants deterministic_variants = cc::DeterministicVariants::Build;
 };
 
@@ -58,8 +57,6 @@ CompilerOptions ParseCompilerOptions(const std::vector<std::string_view>& argume
             options.include_directories.emplace_back(value);
         else if (option == "--define")
             options.macros.push_back(value);
-        else if (option == "--metal")
-            options.metal_output = cc::MetalOutput::Source;
         else if (option == "--skip-deterministic")
             options.deterministic_variants = cc::DeterministicVariants::Skip;
         else
@@ -91,7 +88,7 @@ void WriteTextFile(const std::filesystem::path& path, const std::string& text)
 
 void WriteMetalSources(const CompilerOptions& options, const cc::CompiledModule& module)
 {
-    if (options.metal_output == cc::MetalOutput::None)
+    if (cc::ChoosePlatformMetalOutput() == cc::MetalOutput::None)
         return;
 
     const std::string stem = options.source.stem().u8string();
@@ -141,8 +138,7 @@ int main(int argument_count, char** arguments)
         };
 
         const cc::SpecializableModule specializable =
-            cc::SlangCompiler(options.metal_output)
-                .CompileSpecializable(source, options.deterministic_variants);
+            cc::SlangCompiler().CompileSpecializable(source, options.deterministic_variants);
         WriteTextFile(options.output, cc::MakeKernelHeader(specializable, header));
         WriteTextFile(
             std::filesystem::path(options.output).replace_extension(".cpp"),
