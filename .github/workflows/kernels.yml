@@ -58,7 +58,8 @@ jobs:
       - name: Compile every kernel for every architecture
         run: |
           mapfile -t kernels < <(find build/ci -name '*.cu')
-          printf '%s\n' $ARCHS |
+          read -ra archs <<< "$ARCHS"
+          printf '%s\n' "${archs[@]}" |
             xargs -P "$(nproc)" -I ARCH build/ci/driver_check/chrono_compute_driver_check nvrtc ARCH "${kernels[@]}"
 
   hip:
@@ -134,7 +135,8 @@ jobs:
           AMD_COMGR_CACHE: 0
         run: |
           mapfile -t kernels < <(find build/ci -name '*.cu')
-          printf '%s\n' $ARCHS |
+          read -ra archs <<< "$ARCHS"
+          printf '%s\n' "${archs[@]}" |
             xargs -P "$(nproc)" -I ARCH build/ci/driver_check/chrono_compute_driver_check hiprtc ARCH "${kernels[@]}"
 
   metal:

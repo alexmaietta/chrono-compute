@@ -114,7 +114,11 @@ KernelArgument::KernelArgument(const AnyArray& array, std::vector<HeldResource> 
 }
 
 KernelArgument::KernelArgument(const IndexedArray& array)
-    : m_type{ParameterKind::IndexedArray, array.GetDtype(), static_cast<int32_t>(array.GetShape().size())},
+    : m_type{
+          ParameterKind::IndexedArray,
+          array.GetDtype(),
+          static_cast<int32_t>(array.GetShape().size())
+      },
       m_bytes(DescribeIndexedArrayView(array)),
       m_source(array),
       m_texture_paths(FindTexturePaths(array.GetDtype()))
