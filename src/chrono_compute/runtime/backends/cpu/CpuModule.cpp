@@ -15,19 +15,25 @@
 #include "chrono_compute/runtime/core/KernelCache.h"
 #include "chrono_compute/runtime/core/Logger.h"
 #include "chrono_compute/runtime/core/Stopwatch.h"
-#include "chrono_compute/runtime/core/TemporaryFolder.h"
 
 namespace chrono_compute {
 
 namespace {
+
+#if defined(_WIN32)
+constexpr const char* export_attribute = "__attribute__((dllexport)) ";
+#else
+constexpr const char* export_attribute = "__attribute__((visibility(\"default\"))) ";
+#endif
 
 std::string MakeSource(const KernelCode& code)
 {
     const CpuRunners runners = {
         "#include \"chrono_compute/runtime/backends/cpu/prelude/CpuGroupLaunch.h\"\n\n"
         "namespace chrono_compute::runtime_kernels {\n\n"
-        "extern \"C\" __attribute__((visibility(\"default\"))) " +
-            DeclareCpuRunner(code.name) + ";\n\n}  // namespace chrono_compute::runtime_kernels\n",
+        "extern \"C\" " +
+            std::string(export_attribute) + DeclareCpuRunner(code.name) +
+            ";\n\n}  // namespace chrono_compute::runtime_kernels\n",
         "chrono_compute::runtime_kernels"
     };
     const CpuEntryPoint entry_point = {
@@ -39,25 +45,24 @@ std::string MakeSource(const KernelCode& code)
     return MakeCpuSource(runners, {{"kernels", cuda_source, {entry_point}}});
 }
 
-std::unique_ptr<const Library> OpenImage(const std::string& image)
+std::filesystem::path WriteImage(const std::filesystem::path& folder, const std::string& bytes)
 {
-    const TemporaryFolder folder;
-    const std::filesystem::path file = folder.GetPath() / "kernels.so";
-    std::ofstream(file, std::ios::binary) << image;
-    return std::make_unique<const Library>(file);
+    const std::filesystem::path file = folder / "kernels.so";
+    std::ofstream(file, std::ios::binary) << bytes;
+    return file;
 }
 
-std::unique_ptr<const Library> OpenStoredImage(const DiskCache& images, const CacheEntry& entry)
+std::unique_ptr<const CpuImage> OpenStoredImage(const DiskCache& images, const CacheEntry& entry)
 {
-    const std::optional<std::string> image = images.Load(entry, ".so");
-    if (!image)
+    const std::optional<std::string> bytes = images.Load(entry, ".so");
+    if (!bytes)
         return nullptr;
 
     try
     {
-        std::unique_ptr<const Library> library = OpenImage(*image);
+        auto image = std::make_unique<const CpuImage>(*bytes);
         images.MarkUsed(entry);
-        return library;
+        return image;
     }
     catch (const DriverError& error)
     {
@@ -66,7 +71,7 @@ std::unique_ptr<const Library> OpenStoredImage(const DiskCache& images, const Ca
     }
 }
 
-std::unique_ptr<const Library> CompileOrLoadLibrary(const KernelCode& code)
+std::unique_ptr<const CpuImage> CompileOrLoadImage(const KernelCode& code)
 {
     if (code.cuda_size == 0)
         throw UnsupportedError("{} has no CPU version", code.name);
@@ -80,13 +85,13 @@ std::unique_ptr<const Library> CompileOrLoadLibrary(const KernelCode& code)
 
     const DiskCache images(GetKernelCacheDirectory(), GetKernelCacheSizeLimit());
     const CacheEntry entry = {code.name, hash.GetValue()};
-    std::unique_ptr<const Library> library = OpenStoredImage(images, entry);
-    const bool is_cached = library != nullptr;
+    std::unique_ptr<const CpuImage> image = OpenStoredImage(images, entry);
+    const bool is_cached = image != nullptr;
     if (!is_cached)
     {
-        const std::string image = compiler.Compile(code.name, source);
-        library = OpenImage(image);
-        images.Store(entry, {{".so", image}});
+        const std::string bytes = compiler.Compile(code.name, source);
+        image = std::make_unique<const CpuImage>(bytes);
+        images.Store(entry, {{".so", bytes}});
     }
 
     LogDebug(
@@ -95,18 +100,28 @@ std::unique_ptr<const Library> CompileOrLoadLibrary(const KernelCode& code)
         stopwatch.FormatElapsed(),
         is_cached ? "cached" : "compiled"
     );
-    return library;
+    return image;
 }
 
 }  // namespace
 
+CpuImage::CpuImage(const std::string& bytes)
+    : m_library(WriteImage(m_folder.GetPath(), bytes))
+{
+}
+
+const Library& CpuImage::GetLibrary() const
+{
+    return m_library;
+}
+
 CpuModule::CpuModule(const KernelCode& code)
-    : m_library(code.run_cpu_groups ? nullptr : CompileOrLoadLibrary(code)),
+    : m_image(code.run_cpu_groups ? nullptr : CompileOrLoadImage(code)),
       m_runner(
-          m_library ? m_library->GetFunction<void(const CpuGroupLaunch&)>(
-                          NameCpuRunner(code.name).c_str()
-                      )
-                    : code.run_cpu_groups
+          m_image ? m_image->GetLibrary().GetFunction<void(const CpuGroupLaunch&)>(
+                        NameCpuRunner(code.name).c_str()
+                    )
+                  : code.run_cpu_groups
       )
 {
 }

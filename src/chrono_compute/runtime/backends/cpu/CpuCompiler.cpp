@@ -17,49 +17,44 @@ namespace chrono_compute {
 
 namespace {
 
-constexpr const char* compile_options =
-    " -std=c++17 -O3 -march=native -fPIC -shared -fvisibility=hidden "
-    "-fvisibility-inlines-hidden " CHRONO_COMPUTE_CPU_KERNEL_OPTIONS;
-
-struct CommandResult {
-    bool has_succeeded;
-    std::string output;
-};
-
 #if defined(_WIN32)
 
-CommandResult RunCommand(const std::string&)
+constexpr const char* default_compiler = "clang++";
+constexpr const char* empty_file = "NUL";
+constexpr const char* compile_options =
+    " -std=c++17 -O3 -march=native -shared " CHRONO_COMPUTE_CPU_KERNEL_OPTIONS;
+
+FILE* OpenPipe(const std::string& command)
 {
-    throw UnsupportedError("Kernels can't be compiled for the CPU at run time on Windows");
+    return _popen(("\"" + command + "\"").c_str(), "r");
+}
+
+int ClosePipe(FILE* pipe)
+{
+    return _pclose(pipe);
+}
+
+std::string Quote(const std::filesystem::path& path)
+{
+    return "\"" + path.string() + "\"";
 }
 
 #else
 
-CommandResult RunCommand(const std::string& command)
-{
-    FILE* pipe = popen((command + " 2>&1").c_str(), "r");
-    if (!pipe)
-        return {false, "no process could be started"};
+constexpr const char* default_compiler = "c++";
+constexpr const char* empty_file = "/dev/null";
+constexpr const char* compile_options =
+    " -std=c++17 -O3 -march=native -fPIC -shared -fvisibility=hidden "
+    "-fvisibility-inlines-hidden " CHRONO_COMPUTE_CPU_KERNEL_OPTIONS;
 
-    constexpr size_t part_size = 4096;
-    std::string output;
-    std::array<char, part_size> part;
-    while (const size_t size = std::fread(part.data(), 1, part.size(), pipe))
-        output.append(part.data(), size);
-    return {pclose(pipe) == 0, output};
+FILE* OpenPipe(const std::string& command)
+{
+    return popen(command.c_str(), "r");
 }
 
-#endif
-
-std::string ChooseCommand()
+int ClosePipe(FILE* pipe)
 {
-    for (const char* variable : {"CHRONO_COMPUTE_CXX", "CXX"})
-    {
-        const char* command = std::getenv(variable);
-        if (command && *command != '\0')
-            return command;
-    }
-    return "c++";
+    return pclose(pipe);
 }
 
 std::string Quote(const std::filesystem::path& path)
@@ -74,9 +69,41 @@ std::string Quote(const std::filesystem::path& path)
     return quoted + "'";
 }
 
+#endif
+
+struct CommandResult {
+    bool has_succeeded;
+    std::string output;
+};
+
+CommandResult RunCommand(const std::string& command)
+{
+    FILE* pipe = OpenPipe(command + " 2>&1");
+    if (!pipe)
+        return {false, "no process could be started"};
+
+    constexpr size_t part_size = 4096;
+    std::string output;
+    std::array<char, part_size> part;
+    while (const size_t size = std::fread(part.data(), 1, part.size(), pipe))
+        output.append(part.data(), size);
+    return {ClosePipe(pipe) == 0, output};
+}
+
+std::string ChooseCommand()
+{
+    for (const char* variable : {"CHRONO_COMPUTE_CXX", "CXX"})
+    {
+        const char* command = std::getenv(variable);
+        if (command && *command != '\0')
+            return command;
+    }
+    return default_compiler;
+}
+
 std::string ReadPredefinedMacros(const std::string& command)
 {
-    const CommandResult macros = RunCommand(command + " -march=native -dM -E -x c++ /dev/null");
+    const CommandResult macros = RunCommand(command + " -march=native -dM -E -x c++ " + empty_file);
     if (!macros.has_succeeded)
         throw UnsupportedError(
             "Kernels compiled at run time need a C++ compiler on the CPU, {} doesn't run, set "

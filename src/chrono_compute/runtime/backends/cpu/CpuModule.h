@@ -3,11 +3,24 @@
 #pragma once
 
 #include <memory>
+#include <string>
 
 #include "chrono_compute/runtime/backends/KernelCode.h"
 #include "chrono_compute/runtime/core/Library.h"
+#include "chrono_compute/runtime/core/TemporaryFolder.h"
 
 namespace chrono_compute {
+
+class CpuImage {
+  public:
+    explicit CpuImage(const std::string& bytes);
+
+    const Library& GetLibrary() const;
+
+  private:
+    TemporaryFolder m_folder;
+    Library m_library;
+};
 
 class CpuModule {
   public:
@@ -16,7 +29,7 @@ class CpuModule {
     CpuGroupRunner GetRunner() const;
 
   private:
-    std::unique_ptr<const Library> m_library;
+    std::unique_ptr<const CpuImage> m_image;
     CpuGroupRunner m_runner;
 };
 

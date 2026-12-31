@@ -124,7 +124,7 @@ inline double __longlong_as_double(longlong bits)
     return __builtin_bit_cast(double, bits);
 }
 
-#if defined(_MSC_VER)
+#if defined(_MSC_VER) && !defined(__clang__)
 inline int __popcll(ulonglong value)
 {
     return static_cast<int>(__popcnt64(value));
