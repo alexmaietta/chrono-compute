@@ -108,7 +108,7 @@ TEST_F(TEXTURE_texture, builds_from_data_with_warps_shape_rules)
 
 TEST_P(TEXTURE_texture_modes, copies_each_mip_level_at_its_own_size)
 {
-    const Texture2D texture(GetStream(), {4, 2, 1, 1, ScalarType::Float32, 0}, DescribeMode());
+    const Texture2D texture(GetStream(), {4, 2, 1, 1, ScalarType::Float32, {0}}, DescribeMode());
     const AnyArray level_1 =
         UploadBytes(2 * sizeof(float), ScalarType::Float32, {1, 2}, GetStream());
     const AnyArray level_2 = UploadBytes(sizeof(float), ScalarType::Float32, {1, 1}, GetStream());
@@ -240,9 +240,9 @@ TEST_P(TEXTURE_texture_modes, copies_between_textures_of_the_same_shape_in_eithe
     std::vector<TextureMode> target_modes = {TextureMode::Software};
     if (GetDevice().SupportsHardwareTextures())
         target_modes.push_back(TextureMode::Hardware);
-    const TextureLayout layout = {2, 2, 1, 4, ScalarType::UInt8, 2};
+    const TextureLayout layout = {2, 2, 1, 4, ScalarType::UInt8, {2}};
     const Texture2D source(GetStream(), layout, DescribeMode());
-    const Texture2D narrower(GetStream(), {1, 2, 1, 4, ScalarType::UInt8, 2}, DescribeMode());
+    const Texture2D narrower(GetStream(), {1, 2, 1, 4, ScalarType::UInt8, {2}}, DescribeMode());
     const AnyArray level_0 = UploadBytes(2 * 2 * 4, ScalarType::UInt8, {2, 2, 4}, GetStream());
     const AnyArray level_1 = UploadBytes(4, ScalarType::UInt8, {1, 1, 4}, GetStream());
     source.CopyFrom(level_0, GetStream(), 0);
@@ -380,7 +380,7 @@ TEST_F(TEXTURE_texture, rejects_layouts_it_cant_hold)
 {
     EXPECT_THROW(Texture2D(GetStream(), {2, 2, 1, 3, ScalarType::Float32}), ArgumentError);
     EXPECT_THROW(Texture2D(GetStream(), {2, 2, 1, 1, ScalarType::Float64}), ArgumentError);
-    EXPECT_THROW(Texture2D(GetStream(), {4, 4, 1, 1, ScalarType::Float32, 4}), ArgumentError);
+    EXPECT_THROW(Texture2D(GetStream(), {4, 4, 1, 1, ScalarType::Float32, {4}}), ArgumentError);
     EXPECT_THROW(Texture2D(GetStream(), {0, 1}), ArgumentError);
     EXPECT_THROW(Texture1D(GetStream(), {2, 2}), ArgumentError);
 }

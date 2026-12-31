@@ -383,7 +383,7 @@ TEST_F(TEXTURE_hardware_sampling, filters_across_cube_edges_and_corners_in_softw
 TEST_P(TEXTURE_sampling, samples_and_loads_a_chosen_mip_level)
 {
     const Stream stream = GetStream();
-    const Texture2D texture(GetStream(), {2, 2, 1, 1, ScalarType::Float32, 2}, DescribeMode());
+    const Texture2D texture(GetStream(), {2, 2, 1, 1, ScalarType::Float32, {2}}, DescribeMode());
     texture.CopyFrom(UploadRows<float>({1, 2, 3, 4}, 2, stream), stream, 0);
     texture.CopyFrom(UploadRows<float>({7}, 1, stream), stream, 1);
     const Array<int32_t, 2> positions = UploadRows<int32_t>({1, 1, 0, 0}, 2, stream);
@@ -464,9 +464,9 @@ TEST_P(TEXTURE_sampling, rejects_blending_32_bit_integer_texels)
 
     EXPECT_THROW(Texture2D(GetStream(), {1, 1, 1, 1, ScalarType::UInt32}, linear), ArgumentError);
     EXPECT_THROW(
-        Texture2D(GetStream(), {2, 2, 1, 1, ScalarType::Int32, 2}, blended_levels), ArgumentError
+        Texture2D(GetStream(), {2, 2, 1, 1, ScalarType::Int32, {2}}, blended_levels), ArgumentError
     );
-    EXPECT_NO_THROW(Texture2D(GetStream(), {2, 2, 1, 1, ScalarType::Int32, 1}, blended_levels));
+    EXPECT_NO_THROW(Texture2D(GetStream(), {2, 2, 1, 1, ScalarType::Int32, {1}}, blended_levels));
 }
 
 TEST_F(TEXTURE_hardware_sampling, refuses_linear_filtering_the_device_cant_do)
@@ -482,7 +482,7 @@ TEST_P(TEXTURE_sampling, describes_its_texels_and_sampling_for_kernels)
         TextureAddressMode::Wrap, TextureAddressMode::Mirror, TextureAddressMode::Border
     };
     sampling.normalized_coords = false;
-    const Texture2D texture(GetStream(), {3, 2, 1, 2, ScalarType::UInt16, 2}, sampling);
+    const Texture2D texture(GetStream(), {3, 2, 1, 2, ScalarType::UInt16, {2}}, sampling);
 
     const Texture2DView view = texture;
 
@@ -515,7 +515,7 @@ TEST_P(TEXTURE_sampling, blends_mip_levels_exactly_like_a_host_filter)
         true,
         true,
     };
-    const Texture2D texture(GetStream(), {4, 3, 1, 1, ScalarType::Float32, 3}, sampling);
+    const Texture2D texture(GetStream(), {4, 3, 1, 1, ScalarType::Float32, {3}}, sampling);
     for (int32_t level = 0; level < 3; ++level)
         texture.CopyFrom(
             UploadRows<float>(host.levels[level], host.sizes[level][0], stream), stream, level
@@ -573,8 +573,8 @@ TEST_P(TEXTURE_sampling, picks_the_level_a_footprint_covers)
     sampling.mip_filter_mode = TextureFilterMode::Closest;
     TextureSampling in_texels = sampling;
     in_texels.normalized_coords = false;
-    const Texture2D normalized(GetStream(), {4, 4, 1, 1, ScalarType::Float32, 3}, sampling);
-    const Texture2D unnormalized(GetStream(), {4, 4, 1, 1, ScalarType::Float32, 3}, in_texels);
+    const Texture2D normalized(GetStream(), {4, 4, 1, 1, ScalarType::Float32, {3}}, sampling);
+    const Texture2D unnormalized(GetStream(), {4, 4, 1, 1, ScalarType::Float32, {3}}, in_texels);
     for (const Texture2D* texture : {&normalized, &unnormalized})
         for (int32_t level = 0; level < 3; ++level)
         {

@@ -277,7 +277,7 @@ TEST_F(VOLUME_gradients, reach_voxel_values_and_the_background_of_index_volumes)
 TEST_F(VOLUME_gradients, follow_points_between_index_and_world_space)
 {
     const VolumeTransform sheared = {
-        {0.5f, 0.1f, 0.0f, 0.0f, 0.4f, 0.2f, 0.1f, 0.0f, 0.8f}, {1.0f, -2.0f, 0.5f}
+        {{{0.5f, 0.1f, 0.0f}, {0.0f, 0.4f, 0.2f}, {0.1f, 0.0f, 0.8f}}}, {1.0f, -2.0f, 0.5f}
     };
     const Volume volume = Volume::AllocateByVoxels(
         Array<Vec3i>(std::vector<Vec3i>{{0, 0, 0}}, GetStream()), sheared, GetStream()

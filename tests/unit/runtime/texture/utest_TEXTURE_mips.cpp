@@ -150,7 +150,7 @@ TEST_F(TEXTURE_mips, regenerates_each_cube_face_from_its_base_level)
     std::vector<float> faces;
     for (int32_t texel = 0; texel < 6 * 4; ++texel)
         faces.push_back(static_cast<float>(texel * texel % 11) + 0.5f);
-    const TextureCube cube(GetStream(), {2, 2, 1, 1, ScalarType::Float32, 2});
+    const TextureCube cube(GetStream(), {2, 2, 1, 1, ScalarType::Float32, {2}});
     cube.CopyFrom(Upload<float, 3>(faces, {6, 2, 2}, stream), stream, 0);
 
     cube.GenerateMips(stream);

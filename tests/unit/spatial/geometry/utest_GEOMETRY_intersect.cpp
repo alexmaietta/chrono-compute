@@ -76,9 +76,9 @@ bool HasCrossingEdge(const GridTriangle& edges, const GridTriangle& triangle)
 
 bool AreCoplanar(const TrianglePair& pair)
 {
-    const auto& [a, b, c] = pair.first;
+    const GridTriangle& plane = pair.first;
     return std::all_of(pair.second.begin(), pair.second.end(), [&](const GridPoint& corner) {
-        return FindSide(a, b, c, corner) == 0;
+        return FindSide(plane[0], plane[1], plane[2], corner) == 0;
     });
 }
 

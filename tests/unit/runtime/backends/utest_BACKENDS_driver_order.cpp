@@ -81,7 +81,7 @@ class BACKENDS_driver_order : public DeviceTest {
 };
 
 using DriverOrders = ::testing::Types<ImportedDriverOrder, CountedDriverOrder>;
-TYPED_TEST_SUITE(BACKENDS_driver_order, DriverOrders);
+TYPED_TEST_SUITE(BACKENDS_driver_order, DriverOrders, );
 
 TYPED_TEST(BACKENDS_driver_order, runs_driver_work_after_held_vulkan_work_without_blocking)
 {
