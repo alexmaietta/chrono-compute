@@ -7,6 +7,10 @@
 
 NB_MODULE(_chrono_compute, module)
 {
+#ifdef Py_GIL_DISABLED
+    nanobind::set_leak_warnings(false);
+#endif
+
     chrono_compute::python::BindCore(module);
     chrono_compute::python::BindTypes(module);
     chrono_compute::python::BindValues(module);
