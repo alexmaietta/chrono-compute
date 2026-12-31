@@ -84,6 +84,19 @@ TEST_F(CORE_disk_cache, loads_the_files_it_stored)
     );
 }
 
+TEST_F(CORE_disk_cache, stores_entries_whose_paths_pass_the_limit_of_windows)
+{
+    constexpr size_t long_name_length = 200;
+    const DiskCache cache(m_directory, unlimited);
+    const CacheEntry entry{std::string(long_name_length, 'k'), m_entry.key};
+
+    cache.Store(entry, {{".meta", "meta"}});
+
+    EXPECT_EQ(cache.Load(entry, ".meta"), "meta");
+    cache.Clear();
+    EXPECT_EQ(cache.Load(entry, ".meta"), std::nullopt);
+}
+
 TEST_F(CORE_disk_cache, misses_an_entry_it_never_stored)
 {
     const DiskCache cache(m_directory, unlimited);

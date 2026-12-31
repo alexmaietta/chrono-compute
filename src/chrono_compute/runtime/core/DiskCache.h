@@ -22,7 +22,7 @@ struct CacheEntry {
 
 class DiskCache {
   public:
-    DiskCache(std::filesystem::path directory, uint64_t size_limit);
+    DiskCache(const std::filesystem::path& directory, uint64_t size_limit);
 
     std::optional<std::string> Load(const CacheEntry& entry, const std::string& extension) const;
     void MarkUsed(const CacheEntry& entry) const;

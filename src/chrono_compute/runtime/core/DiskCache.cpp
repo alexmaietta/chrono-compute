@@ -10,7 +10,6 @@
 #include <random>
 #include <sstream>
 #include <system_error>
-#include <utility>
 #include <vector>
 
 #include "chrono_compute/runtime/core/BuildInfo.h"
@@ -29,6 +28,29 @@ struct StoredEntry {
     std::filesystem::file_time_type used;
     uint64_t size;
 };
+
+#if defined(_WIN32)
+
+std::filesystem::path AllowLongPaths(const std::filesystem::path& directory)
+{
+    const std::wstring local_prefix = L"\\\\?\\";
+    const std::wstring share_prefix = L"\\\\";
+    const std::wstring absolute = std::filesystem::absolute(directory).make_preferred().wstring();
+    if (absolute.rfind(local_prefix, 0) == 0)
+        return absolute;
+    if (absolute.rfind(share_prefix, 0) == 0)
+        return local_prefix + L"UNC\\" + absolute.substr(share_prefix.size());
+    return local_prefix + absolute;
+}
+
+#else
+
+std::filesystem::path AllowLongPaths(const std::filesystem::path& directory)
+{
+    return directory;
+}
+
+#endif
 
 bool HasPrefix(const std::filesystem::path& path, const char* prefix)
 {
@@ -141,8 +163,8 @@ std::string CacheEntry::GetFolderName() const
     return folder_prefix + safe_name + "_" + GetShortHash();
 }
 
-DiskCache::DiskCache(std::filesystem::path directory, uint64_t size_limit)
-    : m_directory(std::move(directory)),
+DiskCache::DiskCache(const std::filesystem::path& directory, uint64_t size_limit)
+    : m_directory(AllowLongPaths(directory)),
       m_size_limit(size_limit)
 {
 }
