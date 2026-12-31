@@ -390,7 +390,7 @@ Quaternion<T> QuatFromRpy(const Vector<T, 3>& roll_pitch_yaw)
 template <typename T>
 Vector<T, 3> QuatToRpy(const Quaternion<T>& q)
 {
-    constexpr T pi = T(3.14159265358979323846);
+    static constexpr T pi = T(3.14159265358979323846);
     const auto wrap = [](T angle) {
         if (angle > pi)
             return angle - T(2) * pi;

@@ -128,7 +128,8 @@ bool OverflowsOnDivision(T dividend, T divisor)
 {
     if constexpr (std::is_signed_v<T> && std::is_integral_v<T>)
         return dividend == std::numeric_limits<T>::min() && divisor == T(-1);
-    return false;
+    else
+        return false;
 }
 
 template <typename T>
@@ -337,7 +338,14 @@ void BindComponentArithmetic(nb::handle family)
         nb::sig("def __sub__(self, other: typing.Self, /) -> typing.Self")
     );
     nb::cpp_function_def(
-        [](nb::handle self) { return CombineValues(self, self, [](auto a, auto) { return -a; }); },
+        [](nb::handle self) {
+            return CombineValues(self, self, [](auto a, auto) {
+                if constexpr (std::is_unsigned_v<decltype(a)>)
+                    return decltype(a)(0) - a;
+                else
+                    return -a;
+            });
+        },
         nb::scope(family),
         nb::name("__neg__"),
         nb::is_method(),

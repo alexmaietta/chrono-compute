@@ -2,7 +2,6 @@
 
 #include <algorithm>
 #include <cstdint>
-#include <cstdlib>
 #include <memory>
 #include <optional>
 #include <vector>
@@ -14,6 +13,7 @@
 #include "chrono_compute/runtime/display/Swapchain.h"
 #include "chrono_compute/runtime/texture/Texture.h"
 #include "support/DeviceTest.h"
+#include "support/Environment.h"
 
 using namespace chrono_compute;
 using namespace chrono_compute::display;
@@ -39,12 +39,12 @@ class ScopedStallLimit {
   public:
     explicit ScopedStallLimit(const char* seconds)
     {
-        setenv(variable, seconds, 1);
+        SetEnvironment(variable, seconds);
     }
 
     ~ScopedStallLimit()
     {
-        unsetenv(variable);
+        ClearEnvironment(variable);
     }
 
     ScopedStallLimit(const ScopedStallLimit&) = delete;

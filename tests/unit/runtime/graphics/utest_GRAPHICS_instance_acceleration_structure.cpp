@@ -120,7 +120,7 @@ TEST_F(GRAPHICS_instance_acceleration_structure, follows_poses_when_rebuilt)
 
 TEST_F(GRAPHICS_instance_acceleration_structure, rebuilds_only_the_listed_structures)
 {
-    constexpr size_t structure_count = 12;
+    static constexpr size_t structure_count = 12;
     constexpr int32_t listed = 3;
     const InstanceAccelerationStructure instances(
         {BuildTriangle(0.0f)}, {structure_count, 1}, {}, GetStream()
@@ -163,7 +163,7 @@ TEST_F(GRAPHICS_instance_acceleration_structure, follows_poses_when_refitted)
 
 TEST_F(GRAPHICS_instance_acceleration_structure, refits_only_the_listed_structures)
 {
-    constexpr size_t structure_count = 12;
+    static constexpr size_t structure_count = 12;
     constexpr int32_t listed = 3;
     const auto make_inputs = [](const Transform& pose) {
         return InstanceInputs{

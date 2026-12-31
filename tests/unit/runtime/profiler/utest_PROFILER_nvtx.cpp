@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include <cstdlib>
 #include <string>
 
 #include <gmock/gmock.h>
@@ -9,6 +8,7 @@
 #include "chrono_compute/runtime/core/Library.h"
 #include "chrono_compute/runtime/profiler/Nvtx.h"
 #include "chrono_compute/runtime/profiler/ProfileZones.h"
+#include "support/Environment.h"
 #include "support/LogRecording.h"
 
 using namespace chrono_compute;
@@ -20,15 +20,6 @@ namespace {
 
 constexpr const char* tool_variable = "NVTX_INJECTION64_PATH";
 
-void SetToolPath(const char* path)
-{
-#if defined(_WIN32)
-    _putenv_s(tool_variable, path);
-#else
-    setenv(tool_variable, path, 1);
-#endif
-}
-
 }  // namespace
 
 TEST(PROFILER_nvtx, attaches_only_a_working_tool)
@@ -36,7 +27,7 @@ TEST(PROFILER_nvtx, attaches_only_a_working_tool)
     const LogRecording log;
     for (const char* path : {"", "chrono_compute_missing_tool", CHRONO_COMPUTE_TEST_LIBRARY})
     {
-        SetToolPath(path);
+        SetEnvironment(tool_variable, path);
         EXPECT_FALSE(AttachNvtx()) << path;
     }
     EXPECT_THAT(
@@ -44,7 +35,7 @@ TEST(PROFILER_nvtx, attaches_only_a_working_tool)
         ElementsAre(HasSubstr("chrono_compute_missing_tool"), HasSubstr("InitializeInjectionNvtx2"))
     );
 
-    SetToolPath(CHRONO_COMPUTE_TEST_NVTX_TOOL);
+    SetEnvironment(tool_variable, CHRONO_COMPUTE_TEST_NVTX_TOOL);
     ASSERT_TRUE(AttachNvtx());
     ASSERT_TRUE(AttachNvtx());
     SetThreadName("worker");

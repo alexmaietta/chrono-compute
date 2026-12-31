@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include <fcntl.h>
-
 #include <memory>
 
 #include <gtest/gtest.h>
 
 #include "chrono_compute/runtime/backends/cuda_hip/DriverInterop.h"
+#include "support/NativeHandles.h"
 
 using namespace chrono_compute;
 
@@ -40,31 +39,26 @@ std::shared_ptr<const DriverContext> CreateContext(HandleOwner owner)
     return std::make_shared<const DriverContext>(std::move(vendor), DriverTarget{});
 }
 
-bool IsOpen(int descriptor)
-{
-    return fcntl(descriptor, F_GETFD) != -1;
-}
-
-int ImportDescriptor(HandleOwner owner)
+NativeSharedHandle ImportHandle(HandleOwner owner)
 {
     constexpr size_t block_size = 16;
-    const int descriptor = open("/dev/null", O_RDONLY);
-    SharedBlock block(SharedHandle(descriptor), block_size, false);
+    const NativeSharedHandle handle = OpenNativeHandle();
+    SharedBlock block(SharedHandle(handle), block_size, false);
     const DriverMappedBlock mapped(CreateContext(owner), block);
-    return descriptor;
+    return handle;
 }
 
 }  // namespace
 
 TEST(BACKENDS_driver_interop, closes_descriptors_the_driver_does_not_take)
 {
-    EXPECT_FALSE(IsOpen(ImportDescriptor(HandleOwner::Caller)));
+    EXPECT_FALSE(IsOpen(ImportHandle(HandleOwner::Caller)));
 }
 
 TEST(BACKENDS_driver_interop, leaves_descriptors_the_driver_takes_open)
 {
-    const int descriptor = ImportDescriptor(HandleOwner::Driver);
+    const NativeSharedHandle handle = ImportHandle(HandleOwner::Driver);
 
-    EXPECT_TRUE(IsOpen(descriptor));
-    const SharedHandle closed_by_the_test(descriptor);
+    EXPECT_TRUE(IsOpen(handle));
+    const SharedHandle closed_by_the_test(handle);
 }

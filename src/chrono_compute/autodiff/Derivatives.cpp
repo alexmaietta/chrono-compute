@@ -52,7 +52,10 @@ void WriteScalars(const AnyArray& array, size_t offset, const Scalars& values, c
         return;
     }
 
-    const std::vector<float> narrow(values.begin(), values.end());
+    std::vector<float> narrow(values.size());
+    std::transform(values.begin(), values.end(), narrow.begin(), [](double value) {
+        return static_cast<float>(value);
+    });
     scalars.Write(offset, narrow.data(), narrow.size(), stream);
 }
 

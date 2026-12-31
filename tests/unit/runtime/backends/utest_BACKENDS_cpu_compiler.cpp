@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include <cstdint>
-#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <optional>
@@ -14,6 +13,7 @@
 #include "chrono_compute/runtime/core/Error.h"
 #include "chrono_compute/runtime/core/KernelCache.h"
 #include "chrono_compute/runtime/core/TemporaryFolder.h"
+#include "support/Environment.h"
 
 using namespace chrono_compute;
 
@@ -77,7 +77,7 @@ class BACKENDS_cpu_compiler : public testing::Test {
     void TearDown() override
     {
         SetKernelCacheDirectory(previous_cache);
-        unsetenv(compiler_variable);
+        ClearEnvironment(compiler_variable);
     }
 
     static constexpr const char* compiler_variable = "CHRONO_COMPUTE_CXX";
@@ -111,7 +111,7 @@ TEST_F(BACKENDS_cpu_compiler, compiles_again_when_the_cached_image_is_damaged)
 
 TEST_F(BACKENDS_cpu_compiler, names_the_variable_to_set_when_the_compiler_doesnt_run)
 {
-    setenv(compiler_variable, "/nowhere/c++", 1);
+    SetEnvironment(compiler_variable, "/nowhere/c++");
 
     try
     {

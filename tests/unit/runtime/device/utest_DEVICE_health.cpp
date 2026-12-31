@@ -2,7 +2,6 @@
 
 #include <chrono>
 #include <cstdint>
-#include <cstdlib>
 #include <memory>
 #include <optional>
 #include <string>
@@ -15,6 +14,7 @@
 #include "chrono_compute/runtime/device/Buffer.h"
 #include "chrono_compute/runtime/device/Device.h"
 #include "chrono_compute/runtime/device/Stream.h"
+#include "support/Environment.h"
 #include "support/ForwardingDevice.h"
 
 using namespace chrono_compute;
@@ -152,14 +152,14 @@ class DEVICE_health : public ::testing::Test {
   protected:
     void SetUp() override
     {
-        setenv(stall_variable, "0.01", 1);
+        SetEnvironment(stall_variable, "0.01");
         m_device = RegisterDevice("scripted", std::make_unique<ScriptedDevice>(m_state));
     }
 
     void TearDown() override
     {
         m_device.reset();
-        unsetenv(stall_variable);
+        ClearEnvironment(stall_variable);
     }
 
     void Work() const
@@ -183,7 +183,7 @@ TEST_F(DEVICE_health, loses_a_device_that_finishes_nothing_and_never_waits_for_i
     EXPECT_THROW(Work(), DeviceLostError);
     EXPECT_TRUE(m_device->IsLost());
 
-    setenv(stall_variable, "0", 1);
+    SetEnvironment(stall_variable, "0");
     EXPECT_THROW(m_device->Synchronize(), DeviceLostError);
     EXPECT_THROW(Work(), DeviceLostError);
 }
@@ -238,7 +238,7 @@ TEST_F(DEVICE_health, frees_a_healthy_device_and_leaves_a_lost_one_unfreed)
 
 TEST_F(DEVICE_health, rejects_a_limit_that_is_not_a_number)
 {
-    setenv(stall_variable, "soon", 1);
+    SetEnvironment(stall_variable, "soon");
 
     EXPECT_THROW(ScriptedFence(m_state).Wait(1), ArgumentError);
 }

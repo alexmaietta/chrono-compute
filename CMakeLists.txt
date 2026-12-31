@@ -45,7 +45,7 @@ target_compile_options(
     chrono_compute_warnings
     INTERFACE
         "$<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-Wall;-Wextra;-Wpedantic>"
-        $<$<CXX_COMPILER_ID:MSVC>:/W4>
+        "$<$<CXX_COMPILER_ID:MSVC>:/W4;/wd4714;/utf-8>"
 )
 target_compile_definitions(
     chrono_compute_warnings

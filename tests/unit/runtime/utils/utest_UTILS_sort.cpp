@@ -195,8 +195,8 @@ TEST_F(UTILS_sort, orders_infinite_keys_and_single_items)
 
 TEST_F(UTILS_sort, keeps_the_order_of_keys_that_match_in_the_sorted_bits)
 {
-    constexpr int32_t begin_bit = 3;
-    constexpr int32_t end_bit = 20;
+    static constexpr int32_t begin_bit = 3;
+    static constexpr int32_t end_bit = 20;
     const std::vector<uint32_t> keys = DrawKeys<uint32_t>(several_tiles);
 
     const auto expected = SortOnHost<uint32_t, int32_t>(keys, [](uint32_t key) {
@@ -212,7 +212,7 @@ TEST_F(UTILS_sort, orders_more_tiles_than_a_block_has_threads)
 {
     constexpr int32_t tile_size = 2048;
     constexpr int32_t tile_count = 300;
-    constexpr int32_t end_bit = 8;
+    static constexpr int32_t end_bit = 8;
     const std::vector<uint64_t> keys = DrawKeys<uint64_t>(tile_size * tile_count);
 
     const auto expected = SortOnHost<uint64_t, int32_t>(keys, [](uint64_t key) {
