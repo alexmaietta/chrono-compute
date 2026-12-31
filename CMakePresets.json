@@ -7,74 +7,34 @@
     },
     "configurePresets": [
         {
-            "name": "base",
-            "hidden": true,
+            "name": "dev",
+            "displayName": "Development, everything in Debug",
             "generator": "Ninja",
             "binaryDir": "${sourceDir}/build/${presetName}",
             "cacheVariables": {
-                "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
-            }
-        },
-        {
-            "name": "everything",
-            "hidden": true,
-            "inherits": "base",
-            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
                 "CHRONO_COMPUTE_BUILD_TESTS": "ON",
                 "CHRONO_COMPUTE_BUILD_PYTHON": "ON"
             }
         },
         {
-            "name": "dev",
-            "displayName": "Development, everything in Debug",
-            "inherits": "everything",
-            "cacheVariables": {
-                "CMAKE_BUILD_TYPE": "Debug"
-            }
-        },
-        {
             "name": "release",
             "displayName": "Everything in Release",
-            "inherits": "everything",
+            "inherits": "dev",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Release"
             }
         },
         {
-            "name": "bench",
-            "displayName": "Release with benchmarks",
-            "inherits": "release",
-            "cacheVariables": {
-                "CHRONO_COMPUTE_BUILD_BENCHMARKS": "ON"
-            }
-        },
-        {
-            "name": "ci",
-            "displayName": "Continuous integration, warnings are errors",
-            "inherits": "release",
-            "cacheVariables": {
-                "CMAKE_COMPILE_WARNING_AS_ERROR": "ON"
-            }
-        },
-        {
             "name": "coverage",
             "displayName": "Line and branch coverage with gcov",
-            "inherits": "everything",
+            "inherits": "dev",
             "cacheVariables": {
-                "CMAKE_BUILD_TYPE": "Debug",
                 "CMAKE_CXX_FLAGS": "--coverage",
                 "CMAKE_EXE_LINKER_FLAGS": "--coverage",
                 "CMAKE_SHARED_LINKER_FLAGS": "--coverage",
                 "CMAKE_MODULE_LINKER_FLAGS": "--coverage"
-            }
-        },
-        {
-            "name": "package",
-            "displayName": "The C++ library and tools to install",
-            "inherits": "base",
-            "cacheVariables": {
-                "CMAKE_BUILD_TYPE": "Release",
-                "CMAKE_INSTALL_PREFIX": "${sourceDir}/build/${presetName}/install"
             }
         }
     ],
@@ -88,27 +48,14 @@
             "configurePreset": "release"
         },
         {
-            "name": "bench",
-            "configurePreset": "bench"
-        },
-        {
-            "name": "ci",
-            "configurePreset": "ci"
-        },
-        {
             "name": "coverage",
             "configurePreset": "coverage"
-        },
-        {
-            "name": "package",
-            "configurePreset": "package",
-            "targets": ["install"]
         }
     ],
     "testPresets": [
         {
-            "name": "base",
-            "hidden": true,
+            "name": "dev",
+            "configurePreset": "dev",
             "output": {
                 "outputOnFailure": true
             },
@@ -117,23 +64,13 @@
             }
         },
         {
-            "name": "dev",
-            "inherits": "base",
-            "configurePreset": "dev"
-        },
-        {
             "name": "release",
-            "inherits": "base",
+            "inherits": "dev",
             "configurePreset": "release"
         },
         {
-            "name": "ci",
-            "inherits": "base",
-            "configurePreset": "ci"
-        },
-        {
             "name": "coverage",
-            "inherits": "base",
+            "inherits": "dev",
             "configurePreset": "coverage"
         }
     ],

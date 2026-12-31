@@ -48,8 +48,9 @@ jobs:
 
       - name: Build and install the library and tools
         run: |
-          cmake --preset package
-          cmake --build --preset package -- -k 0
+          cmake -B build/package -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/package -- -k 0
+          cmake --install build/package --prefix build/package/install
 
       - name: Build and run a program against the installed library
         run: |

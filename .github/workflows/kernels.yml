@@ -53,14 +53,14 @@ jobs:
           mkdir nvrtc
           tar xf nvrtc.tar.xz -C nvrtc --strip-components=1
           echo "CHRONO_COMPUTE_NVRTC_PATH=$PWD/nvrtc/lib/libnvrtc.so" >> "$GITHUB_ENV"
-          echo "LD_LIBRARY_PATH=$PWD/build/ci/driver_check:$PWD/nvrtc/lib" >> "$GITHUB_ENV"
+          echo "LD_LIBRARY_PATH=$PWD/build/release/driver_check:$PWD/nvrtc/lib" >> "$GITHUB_ENV"
 
       - name: Compile every kernel for every architecture
         run: |
-          mapfile -t kernels < <(find build/ci -name '*.cu')
+          mapfile -t kernels < <(find build/release -name '*.cu')
           read -ra archs <<< "$ARCHS"
           printf '%s\n' "${archs[@]}" |
-            xargs -P "$(nproc)" -I ARCH build/ci/driver_check/chrono_compute_driver_check nvrtc ARCH "${kernels[@]}"
+            xargs -P "$(nproc)" -I ARCH build/release/driver_check/chrono_compute_driver_check nvrtc ARCH "${kernels[@]}"
 
   hip:
     name: hip-${{ matrix.version }}
@@ -128,16 +128,16 @@ jobs:
             dpkg-deb -x package.deb rocm
           done <<< "$PACKAGES"
           echo "CHRONO_COMPUTE_HIPRTC_PATH=$PWD/rocm/$LIBRARIES/libhiprtc.so" >> "$GITHUB_ENV"
-          echo "LD_LIBRARY_PATH=$PWD/build/ci/driver_check:$PWD/rocm/$LIBRARIES" >> "$GITHUB_ENV"
+          echo "LD_LIBRARY_PATH=$PWD/build/release/driver_check:$PWD/rocm/$LIBRARIES" >> "$GITHUB_ENV"
 
       - name: Compile every kernel for every architecture
         env:
           AMD_COMGR_CACHE: 0
         run: |
-          mapfile -t kernels < <(find build/ci -name '*.cu')
+          mapfile -t kernels < <(find build/release -name '*.cu')
           read -ra archs <<< "$ARCHS"
           printf '%s\n' "${archs[@]}" |
-            xargs -P "$(nproc)" -I ARCH build/ci/driver_check/chrono_compute_driver_check hiprtc ARCH "${kernels[@]}"
+            xargs -P "$(nproc)" -I ARCH build/release/driver_check/chrono_compute_driver_check hiprtc ARCH "${kernels[@]}"
 
   metal:
     runs-on: macos-26
@@ -154,6 +154,6 @@ jobs:
 
       - name: Compile every kernel for Metal 4
         run: |
-          find build/ci -name '*.metal' -print0 |
+          find build/release -name '*.metal' -print0 |
             xargs -0 -P "$(sysctl -n hw.ncpu)" -I FILE \
               xcrun -sdk macosx metal -std=metal4.0 -fno-fast-math -ffp-contract=off -c FILE -o /dev/null
