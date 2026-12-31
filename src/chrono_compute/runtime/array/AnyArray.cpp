@@ -140,7 +140,8 @@ AnyArray::AnyArray(
     const bool has_supported_dimensions = !m_shape.empty() && m_shape.size() <= max_dimension_count;
     if (!has_supported_dimensions)
         throw ArgumentError(
-            "Arrays have one to {} dimensions but the shape has {}", max_dimension_count,
+            "Arrays have one to {} dimensions but the shape has {}",
+            max_dimension_count,
             m_shape.size()
         );
 
@@ -148,7 +149,8 @@ AnyArray::AnyArray(
         m_strides = DescribeContiguousStrides(m_shape, m_dtype.GetSize());
     if (m_strides.size() != m_shape.size())
         throw ArgumentError(
-            "Arrays need one byte stride per axis, not {} for {} axes", m_strides.size(),
+            "Arrays need one byte stride per axis, not {} for {} axes",
+            m_strides.size(),
             m_shape.size()
         );
 
@@ -158,8 +160,10 @@ AnyArray::AnyArray(
                                 static_cast<int64_t>(m_offset) <= buffer_size;
     if (!fits_in_buffer)
         throw ArgumentError(
-            "An array reaching bytes {} to {} does not fit in a buffer of {}", bytes.first,
-            bytes.end, buffer_size
+            "An array reaching bytes {} to {} does not fit in a buffer of {}",
+            bytes.first,
+            bytes.end,
+            buffer_size
         );
 }
 
@@ -484,8 +488,11 @@ void Copy(
     if (dest.IsContiguous() && src.IsContiguous())
     {
         dest.GetBuffer().CopyFrom(
-            src.GetBuffer(), src.GetOffset() + element_size * src_offset,
-            dest.GetOffset() + element_size * dest_offset, element_size * copied, stream
+            src.GetBuffer(),
+            src.GetOffset() + element_size * src_offset,
+            dest.GetOffset() + element_size * dest_offset,
+            element_size * copied,
+            stream
         );
         return;
     }

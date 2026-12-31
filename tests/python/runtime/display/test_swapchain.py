@@ -88,9 +88,7 @@ def test_presents_on_the_stream_that_draws(
 ) -> None:
     stream = cc.Stream(device, queue_kind=cc.QueueKind.GRAPHICS)
     own = cc.display.Swapchain(stream, cc.display.HeadlessSurface(), 64, 48)
-    texture = cc.Texture2D(
-        np.zeros((48, 64, 4), dtype=np.uint8), device=device, stream=stream
-    )
+    texture = cc.Texture2D(np.zeros((48, 64, 4), dtype=np.uint8), device=device, stream=stream)
 
     own.present(texture, stream=stream)
     stream.synchronize()

@@ -27,12 +27,16 @@ TEST(BACKENDS_vulkan_instance, routes_driver_messages_to_the_logger)
     VkDebugUtilsMessengerCallbackDataEXT slow = broken;
     slow.pMessage = "slow";
     submit(
-        instance.GetHandle(), VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT,
-        VK_DEBUG_UTILS_MESSAGE_TYPE_VALIDATION_BIT_EXT, &broken
+        instance.GetHandle(),
+        VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT,
+        VK_DEBUG_UTILS_MESSAGE_TYPE_VALIDATION_BIT_EXT,
+        &broken
     );
     submit(
-        instance.GetHandle(), VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT,
-        VK_DEBUG_UTILS_MESSAGE_TYPE_PERFORMANCE_BIT_EXT, &slow
+        instance.GetHandle(),
+        VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT,
+        VK_DEBUG_UTILS_MESSAGE_TYPE_PERFORMANCE_BIT_EXT,
+        &slow
     );
 
     EXPECT_EQ(recording.GetMessages(), (std::vector<std::string>{"Vulkan broken", "Vulkan slow"}));

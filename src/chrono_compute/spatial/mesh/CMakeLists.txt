@@ -8,13 +8,13 @@ target_sources(
         MeshState.h
     PUBLIC
         FILE_SET HEADERS
-        FILES
-            Mesh.h
-            Mesh.slang
-            MeshData.h
-            MeshFace.slang
-            MeshPoint.slang
-            MeshRay.slang
+            FILES
+                Mesh.h
+                Mesh.slang
+                MeshData.h
+                MeshFace.slang
+                MeshPoint.slang
+                MeshRay.slang
 )
 chrono_compute_add_kernels(
     chrono_compute

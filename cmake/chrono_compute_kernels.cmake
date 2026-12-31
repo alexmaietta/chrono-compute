@@ -21,11 +21,8 @@ function(chrono_compute_add_kernels target)
             "${header}"
             "${cpu_source}"
         COMMAND
-            chrono_compute::kernel_compiler
-            "--source=${source}"
-            "--output=${header}"
-            "--depfile=${header}.d"
-            "--namespace=${ARG_NAMESPACE}"
+            chrono_compute::kernel_compiler "--source=${source}" "--output=${header}"
+            "--depfile=${header}.d" "--namespace=${ARG_NAMESPACE}"
             "--include=${CMAKE_CURRENT_SOURCE_DIR}"
             "$<LIST:TRANSFORM,${include_directories},PREPEND,--include=>"
             "$<$<CONFIG:Debug>:--define=CHRONO_COMPUTE_DEBUG>"
@@ -45,10 +42,7 @@ function(chrono_compute_add_kernels target)
             "${header}"
             "${cpu_source}"
     )
-    add_dependencies(
-        ${target}
-        ${target}_${stem}_kernels
-    )
+    add_dependencies(${target} ${target}_${stem}_kernels)
     target_sources(
         ${target}
         PRIVATE
@@ -57,12 +51,15 @@ function(chrono_compute_add_kernels target)
     )
     set_source_files_properties(
         "${cpu_source}"
-        TARGET_DIRECTORY ${target}
+        TARGET_DIRECTORY
+            ${target}
         PROPERTIES
             COMPILE_OPTIONS
                 "$<IF:$<CXX_COMPILER_ID:MSVC>,/w,${chrono_compute_cpu_kernel_options}>"
-            SKIP_LINTING ON
-            SKIP_UNITY_BUILD_INCLUSION ON
+            SKIP_LINTING
+                ON
+            SKIP_UNITY_BUILD_INCLUSION
+                ON
     )
     target_include_directories(
         ${target}

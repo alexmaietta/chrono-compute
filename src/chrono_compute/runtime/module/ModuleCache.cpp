@@ -501,7 +501,9 @@ std::optional<CompiledModule> LoadCachedModule(const DiskCache& cache, const Cac
     catch (const CorruptEntryError& error)
     {
         LogDebug(
-            "Module {} {} has a corrupt cache entry, {}", entry.name, entry.GetShortHash(),
+            "Module {} {} has a corrupt cache entry, {}",
+            entry.name,
+            entry.GetShortHash(),
             error.what()
         );
         return std::nullopt;
@@ -577,7 +579,9 @@ std::optional<SlangCallResult> LoadCachedCall(const DiskCache& cache, const Cach
     catch (const CorruptEntryError& error)
     {
         LogDebug(
-            "Call {} {} has a corrupt cache entry, {}", entry.name, entry.GetShortHash(),
+            "Call {} {} has a corrupt cache entry, {}",
+            entry.name,
+            entry.GetShortHash(),
             error.what()
         );
         return std::nullopt;
@@ -589,8 +593,11 @@ void LogMissingMetal(const CacheEntry& entry, const CompiledModule& module)
     for (const CompiledKernel& kernel : module.kernels)
         if (!kernel.metal.diagnostics.empty())
             LogDebug(
-                "Kernel {} of module {} {} has no Metal code\n{}", kernel.name, entry.name,
-                entry.GetShortHash(), kernel.metal.diagnostics
+                "Kernel {} of module {} {} has no Metal code\n{}",
+                kernel.name,
+                entry.name,
+                entry.GetShortHash(),
+                kernel.metal.diagnostics
             );
 }
 
@@ -611,11 +618,15 @@ KernelCode DescribeKernelCode(const CompiledModule& module, const CompiledKernel
     code.hash = kernel.hash;
     code.max_registers = kernel.max_registers;
     code.metal = {
-        kernel.metal.source.data(), kernel.metal.source.size(), kernel.metal.parameter_slot,
-        kernel.metal.parameter_moves.data(), kernel.metal.parameter_moves.size()
+        kernel.metal.source.data(),
+        kernel.metal.source.size(),
+        kernel.metal.parameter_slot,
+        kernel.metal.parameter_moves.data(),
+        kernel.metal.parameter_moves.size()
     };
     code.printf_formats = {
-        module.printf_formats.hashes.data(), module.printf_formats.terminated_texts.c_str(),
+        module.printf_formats.hashes.data(),
+        module.printf_formats.terminated_texts.c_str(),
         module.printf_formats.hashes.size()
     };
     code.uses_reports = kernel.uses_reports;
@@ -702,7 +713,9 @@ CompiledModule CompileOrLoadModule(
         CompiledModule compiled = compile(PrepareCompiler());
         if (!compiled.cuda_diagnostics.empty())
             LogDebug(
-                "Module {} {} has no CUDA or HIP code\n{}", entry.name, entry.GetShortHash(),
+                "Module {} {} has no CUDA or HIP code\n{}",
+                entry.name,
+                entry.GetShortHash(),
                 compiled.cuda_diagnostics
             );
         LogMissingMetal(entry, compiled);

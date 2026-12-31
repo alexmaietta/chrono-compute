@@ -90,7 +90,9 @@ std::unique_ptr<const Library> CompileOrLoadLibrary(const KernelCode& code)
     }
 
     LogDebug(
-        "Kernel {} load on device 'cpu' took {} ({})", code.name, stopwatch.FormatElapsed(),
+        "Kernel {} load on device 'cpu' took {} ({})",
+        code.name,
+        stopwatch.FormatElapsed(),
         is_cached ? "cached" : "compiled"
     );
     return library;

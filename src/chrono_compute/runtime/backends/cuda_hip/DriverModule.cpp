@@ -79,8 +79,11 @@ void* LoadModule(const DriverContext& context, const KernelCode& code)
         module = CompileModule(context, request, images, entry, extension);
 
     LogDebug(
-        "Kernel {} load on device '{}' took {} ({})", code.name, context.GetTarget().alias,
-        stopwatch.FormatElapsed(), is_cached ? "cached" : "compiled"
+        "Kernel {} load on device '{}' took {} ({})",
+        code.name,
+        context.GetTarget().alias,
+        stopwatch.FormatElapsed(),
+        is_cached ? "cached" : "compiled"
     );
     return module;
 }
@@ -121,8 +124,10 @@ void DriverModule::BindGlobals(const KernelCode& code, const IndexFaultRange& fa
     const KernelGlobals globals = {code.hash, faults, code.texture_paths};
     if (size != size_without_textures && size != sizeof(globals))
         throw DriverError(
-            "The kernel globals take {} bytes, not the {} or {} this backend fills", size,
-            size_without_textures, sizeof(globals)
+            "The kernel globals take {} bytes, not the {} or {} this backend fills",
+            size,
+            size_without_textures,
+            sizeof(globals)
         );
     m_context->Write(target, &globals, size);
 }

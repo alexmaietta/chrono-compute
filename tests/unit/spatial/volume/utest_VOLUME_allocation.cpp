@@ -46,7 +46,11 @@ class VOLUME_allocation : public DeviceTest {
     )
     {
         return Volume::AllocateByTiles(
-            Array<Vec3i>(points, GetStream()), VolumeTransform{}, 1.5f, GetStream(), capacity,
+            Array<Vec3i>(points, GetStream()),
+            VolumeTransform{},
+            1.5f,
+            GetStream(),
+            capacity,
             options
         );
     }
@@ -117,8 +121,12 @@ TEST_F(VOLUME_allocation, allocates_boxes_given_in_index_or_world_space)
         Vec3i{-9, 0, 0}, Vec3i{8, 7, 7}, {0.5f, 0.5f, 0.5f}, 0.0f, {0.0f, 0.0f, 0.0f}, GetStream()
     );
     const Volume by_world = Volume::Allocate(
-        Vec3{-3.5f, 1.0f, 1.0f}, Vec3{5.0f, 4.5f, 4.5f}, {0.5f, 0.5f, 0.5f}, 0.0f,
-        {1.0f, 1.0f, 1.0f}, GetStream()
+        Vec3{-3.5f, 1.0f, 1.0f},
+        Vec3{5.0f, 4.5f, 4.5f},
+        {0.5f, 0.5f, 0.5f},
+        0.0f,
+        {1.0f, 1.0f, 1.0f},
+        GetStream()
     );
 
     const std::vector<std::array<int32_t, 3>> tiles = {

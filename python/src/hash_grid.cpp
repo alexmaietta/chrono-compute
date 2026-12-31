@@ -21,19 +21,29 @@ void BindHashGrid(nb::module_& module)
     nb::class_<HashGrid>(module, "HashGrid")
         .def(
             "__init__",
-            [](HashGrid* grid, int32_t dim_x, int32_t dim_y, int32_t dim_z,
-               const std::optional<DeviceArgument>& device, const std::optional<Stream>& stream) {
+            [](HashGrid* grid,
+               int32_t dim_x,
+               int32_t dim_y,
+               int32_t dim_z,
+               const std::optional<DeviceArgument>& device,
+               const std::optional<Stream>& stream) {
                 new (grid) HashGrid(
                     {dim_x, dim_y, dim_z}, ChooseStream(stream, ChooseDevice(device, stream))
                 );
             },
-            "dim_x"_a, "dim_y"_a, "dim_z"_a, "device"_a = nb::none(), "stream"_a = nb::none()
+            "dim_x"_a,
+            "dim_y"_a,
+            "dim_z"_a,
+            "device"_a = nb::none(),
+            "stream"_a = nb::none()
         )
         .def(StructureMembers())
         .def_prop_ro("revision", &HashGrid::GetRevision)
         .def(
-            "reserve", [](HashGrid& grid, int32_t num_points, bool) { grid.Reserve(num_points); },
-            "num_points"_a, "with_groups"_a = false
+            "reserve",
+            [](HashGrid& grid, int32_t num_points, bool) { grid.Reserve(num_points); },
+            "num_points"_a,
+            "with_groups"_a = false
         )
         .def(
             "build",
@@ -51,7 +61,10 @@ void BindHashGrid(nb::module_& module)
                     ToItemCount(point_count)
                 );
             },
-            "points"_a, "radius"_a, "groups"_a = nb::none(), "point_count"_a = nb::none(),
+            "points"_a,
+            "radius"_a,
+            "groups"_a = nb::none(),
+            "point_count"_a = nb::none(),
             "stream"_a = nb::none()
         );
 }

@@ -129,8 +129,9 @@ TEST_P(TEXTURE_mip_chains, rounds_signed_integers_to_even_and_averages_volumes)
     const Stream stream = GetStream();
     const std::vector<int32_t> line = {-3, -2, 5, 6, 7};
     const Texture1D integers(Upload<int32_t, 1>(line, {5}, stream), stream, {3}, DescribeMode());
-    const std::vector<float> volume = {0.5f, 1.25f, -2.0f, 4.0f, 3.5f, 0.75f,
-                                       8.0f, -1.5f, 2.25f, 6.0f, 1.0f, -0.25f};
+    const std::vector<float> volume = {
+        0.5f, 1.25f, -2.0f, 4.0f, 3.5f, 0.75f, 8.0f, -1.5f, 2.25f, 6.0f, 1.0f, -0.25f
+    };
     const Texture3D blended(
         Upload<float, 3>(volume, {2, 2, 3}, stream), stream, {2}, DescribeMode()
     );
@@ -170,8 +171,9 @@ TEST_F(TEXTURE_mips, regenerates_writable_textures_of_every_shape_in_place)
                                        -1,   0,   55, 66, -77, 88, 1,   2,    -3, 4,
                                        5,    -6,  7,  -8, 9,   10, 11,  -12,  13, 14};
     const Texture2D bytes(Upload<int8_t, 3>(image, {3, 5, 2}, stream), stream, writable_chain);
-    const std::vector<float> volume = {0.5f, 1.25f, -2.0f, 4.0f, 3.5f, 0.75f,
-                                       8.0f, -1.5f, 2.25f, 6.0f, 1.0f, -0.25f};
+    const std::vector<float> volume = {
+        0.5f, 1.25f, -2.0f, 4.0f, 3.5f, 0.75f, 8.0f, -1.5f, 2.25f, 6.0f, 1.0f, -0.25f
+    };
     const Texture3D blended(Upload<float, 3>(volume, {3, 2, 2}, stream), stream, {2, true});
     std::vector<float> faces;
     for (int32_t texel = 0; texel < 6 * 4; ++texel)

@@ -46,12 +46,16 @@ void BindQuaternionMath(nb::module_& module)
         "quat_rotate", [](const Q& q, const V& v) { return QuatRotate(q, v); }, "q"_a, "v"_a
     );
     module.def(
-        "quat_rotate_inverse", [](const Q& q, const V& v) { return QuatRotateInverse(q, v); },
-        "q"_a, "v"_a
+        "quat_rotate_inverse",
+        [](const Q& q, const V& v) { return QuatRotateInverse(q, v); },
+        "q"_a,
+        "v"_a
     );
     module.def(
         "quat_from_axis_angle",
-        [](const V& axis, T angle) { return QuatFromAxisAngle(axis, angle); }, "axis"_a, "angle"_a
+        [](const V& axis, T angle) { return QuatFromAxisAngle(axis, angle); },
+        "axis"_a,
+        "angle"_a
     );
     module.def(
         "quat_to_axis_angle",
@@ -62,7 +66,10 @@ void BindQuaternionMath(nb::module_& module)
         "q"_a
     );
     module.def(
-        "quat_slerp", [](const Q& a, const Q& b, T t) { return QuatSlerp(a, b, t); }, "a"_a, "b"_a,
+        "quat_slerp",
+        [](const Q& a, const Q& b, T t) { return QuatSlerp(a, b, t); },
+        "a"_a,
+        "b"_a,
         "t"_a
     );
     module.def("quat_to_matrix", [](const Q& q) { return QuatToMatrix(q); }, "q"_a);
@@ -70,7 +77,8 @@ void BindQuaternionMath(nb::module_& module)
         "quat_from_matrix", [](const Matrix<T, 3, 3>& m) { return QuatFromMatrix(m); }, "m"_a
     );
     module.def(
-        "quat_from_rpy", [](const V& roll_pitch_yaw) { return QuatFromRpy(roll_pitch_yaw); },
+        "quat_from_rpy",
+        [](const V& roll_pitch_yaw) { return QuatFromRpy(roll_pitch_yaw); },
         "roll_pitch_yaw"_a
     );
     module.def("quat_to_rpy", [](const Q& q) { return QuatToRpy(q); }, "q"_a);
@@ -82,17 +90,22 @@ void BindTransformMath(nb::module_& module)
     using Pose = Transformation<T>;
     using V = Vector<T, 3>;
     module.def(
-        "transform_point", [](const Pose& t, const V& point) { return TransformPoint(t, point); },
-        "t"_a, "point"_a
+        "transform_point",
+        [](const Pose& t, const V& point) { return TransformPoint(t, point); },
+        "t"_a,
+        "point"_a
     );
     module.def(
         "transform_vector",
-        [](const Pose& t, const V& vector) { return TransformVector(t, vector); }, "t"_a, "vector"_a
+        [](const Pose& t, const V& vector) { return TransformVector(t, vector); },
+        "t"_a,
+        "vector"_a
     );
     module.def("transform_inverse", [](const Pose& t) { return TransformInverse(t); }, "t"_a);
     module.def("transform_to_matrix", [](const Pose& t) { return TransformToMatrix(t); }, "t"_a);
     module.def(
-        "transform_from_matrix", [](const Matrix<T, 4, 4>& m) { return TransformFromMatrix(m); },
+        "transform_from_matrix",
+        [](const Matrix<T, 4, 4>& m) { return TransformFromMatrix(m); },
         "m"_a
     );
 }

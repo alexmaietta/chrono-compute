@@ -101,7 +101,9 @@ std::vector<NS::SharedPtr<MTL::Texture>> CreateLevelViews(const ITexture& textur
     {
         levels.push_back(
             NS::TransferPtr(handle.newTextureView(
-                DescribeStorageFormat(desc.format), type, NS::Range(level, 1),
+                DescribeStorageFormat(desc.format),
+                type,
+                NS::Range(level, 1),
                 NS::Range(0, desc.layer_count)
             ))
         );

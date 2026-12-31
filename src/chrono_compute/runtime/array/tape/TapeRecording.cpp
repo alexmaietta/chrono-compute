@@ -106,7 +106,8 @@ void RecordCopy(const ElementRange& target, const ElementRange& source, const St
                               target.array.GetShape() == source.array.GetShape();
     RecordGradientCopy(
         copies_alike ? *target.array.GetGrad() : SelectGrad(target),
-        copies_alike ? *source.array.GetGrad() : SelectGrad(source), stream,
+        copies_alike ? *source.array.GetGrad() : SelectGrad(source),
+        stream,
         ChooseTreatment(target.array)
     );
 }

@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: BSD-3-Clause
-import chrono_compute as cc
 import numpy as np
 import pytest
+
+import chrono_compute as cc
 
 
 def test_sums_a_whole_array_to_a_host_value(device: cc.Device) -> None:
@@ -22,7 +23,9 @@ def test_sums_along_an_axis_into_a_new_array(device: cc.Device) -> None:
 
 
 def test_takes_inner_products_into_a_given_output(device: cc.Device) -> None:
-    points = cc.array(np.array([[1, 2, 3], [4, 5, 6]], dtype=np.float32), dtype=cc.vec3, device=device)
+    points = cc.array(
+        np.array([[1, 2, 3], [4, 5, 6]], dtype=np.float32), dtype=cc.vec3, device=device
+    )
     out = cc.zeros(1, dtype=cc.float32, device=device)
 
     result = cc.utils.array_inner(points, points, out=out)

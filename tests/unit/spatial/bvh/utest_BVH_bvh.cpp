@@ -125,8 +125,10 @@ class BVH_bvh : public DeviceTest {
     static Bvh BuildBvh(const Boxes& boxes, BvhOptions options = {})
     {
         return Bvh(
-            Array<Vec3>(boxes.lowers, GetStream()), Array<Vec3>(boxes.uppers, GetStream()),
-            GetStream(), std::move(options)
+            Array<Vec3>(boxes.lowers, GetStream()),
+            Array<Vec3>(boxes.uppers, GetStream()),
+            GetStream(),
+            std::move(options)
         );
     }
 
@@ -144,9 +146,13 @@ class BVH_bvh : public DeviceTest {
     {
         const Array<int32_t, 2> hits = CreateHits(bvh);
         Launch(
-            bvh_test::QueryAabbs, {query_count, 1, 1},
-            {bvh.GetId(), Array<Vec3>(queries.lowers, GetStream()),
-             Array<Vec3>(queries.uppers, GetStream()), Array<int32_t>(groups, GetStream()), hits},
+            bvh_test::QueryAabbs,
+            {query_count, 1, 1},
+            {bvh.GetId(),
+             Array<Vec3>(queries.lowers, GetStream()),
+             Array<Vec3>(queries.uppers, GetStream()),
+             Array<int32_t>(groups, GetStream()),
+             hits},
             GetStream()
         );
         return hits.List(GetStream());
@@ -157,9 +163,12 @@ class BVH_bvh : public DeviceTest {
         const Boxes queries = DrawBoxes(query_count, 11, 3.0f);
         const Array<int32_t, 2> visits = CreateHits(bvh);
         Launch(
-            bvh_test::ListVisits, {query_count, 1, 1},
-            {bvh.GetId(), Array<Vec3>(queries.lowers, GetStream()),
-             Array<Vec3>(queries.uppers, GetStream()), visits},
+            bvh_test::ListVisits,
+            {query_count, 1, 1},
+            {bvh.GetId(),
+             Array<Vec3>(queries.lowers, GetStream()),
+             Array<Vec3>(queries.uppers, GetStream()),
+             visits},
             GetStream()
         );
         return visits.List(GetStream());
@@ -227,9 +236,12 @@ TEST_P(BVH_bvh_builds, offers_every_overlapping_box_once_as_a_candidate)
     const Array<int32_t, 2> candidates = CreateHits(bvh);
 
     Launch(
-        bvh_test::QueryAabbCandidates, {query_count, 1, 1},
-        {bvh.GetId(), Array<Vec3>(queries.lowers, GetStream()),
-         Array<Vec3>(queries.uppers, GetStream()), candidates},
+        bvh_test::QueryAabbCandidates,
+        {query_count, 1, 1},
+        {bvh.GetId(),
+         Array<Vec3>(queries.lowers, GetStream()),
+         Array<Vec3>(queries.uppers, GetStream()),
+         candidates},
         GetStream()
     );
 
@@ -377,8 +389,10 @@ TEST_F(BVH_bvh, finds_boxes_near_a_point)
     const Array<int32_t, 2> hits = CreateHits(bvh);
 
     Launch(
-        bvh_test::QuerySpheres, {query_count, 1, 1},
-        {bvh.GetId(), Array<Vec3>(centers, GetStream()), radius, hits}, GetStream()
+        bvh_test::QuerySpheres,
+        {query_count, 1, 1},
+        {bvh.GetId(), Array<Vec3>(centers, GetStream()), radius, hits},
+        GetStream()
     );
 
     EXPECT_EQ(hits.List(GetStream()), CountOnHost(box_count, [&](size_t i, size_t j) {
@@ -409,12 +423,16 @@ TEST_F(BVH_bvh, finds_boxes_along_rays_and_capsules)
     const Array<int32_t, 2> capsule_hits = CreateHits(bvh);
 
     Launch(
-        bvh_test::QueryRays, {query_count, 1, 1},
-        {bvh.GetId(), start_array, direction_array, max_dist, ray_hits}, GetStream()
+        bvh_test::QueryRays,
+        {query_count, 1, 1},
+        {bvh.GetId(), start_array, direction_array, max_dist, ray_hits},
+        GetStream()
     );
     Launch(
-        bvh_test::QueryCapsules, {query_count, 1, 1},
-        {bvh.GetId(), start_array, direction_array, radius, max_dist, capsule_hits}, GetStream()
+        bvh_test::QueryCapsules,
+        {query_count, 1, 1},
+        {bvh.GetId(), start_array, direction_array, radius, max_dist, capsule_hits},
+        GetStream()
     );
 
     const auto count_hits = [&](float inflation) {
@@ -444,8 +462,11 @@ TEST_F(BVH_bvh, walks_rays_front_to_back_to_the_nearest_box)
     const Bvh bvh = BuildBvh(boxes);
     const Array<int32_t> nearest = Zeros<int32_t>({query_count}, GetStream());
     Launch(
-        bvh_test::FindNearestBoxes, {query_count, 1, 1},
-        {bvh.GetId(), Array<Vec3>(starts, GetStream()), Array<Vec3>(directions, GetStream()),
+        bvh_test::FindNearestBoxes,
+        {query_count, 1, 1},
+        {bvh.GetId(),
+         Array<Vec3>(starts, GetStream()),
+         Array<Vec3>(directions, GetStream()),
          nearest},
         GetStream()
     );
@@ -508,11 +529,13 @@ TEST_F(BVH_bvh, bounds_many_boxes)
         Vec3& lower = expected.lowers[0];
         Vec3& upper = expected.uppers[0];
         lower = {
-            std::min(lower.x, boxes.lowers[item].x), std::min(lower.y, boxes.lowers[item].y),
+            std::min(lower.x, boxes.lowers[item].x),
+            std::min(lower.y, boxes.lowers[item].y),
             std::min(lower.z, boxes.lowers[item].z)
         };
         upper = {
-            std::max(upper.x, boxes.uppers[item].x), std::max(upper.y, boxes.uppers[item].y),
+            std::max(upper.x, boxes.uppers[item].x),
+            std::max(upper.y, boxes.uppers[item].y),
             std::max(upper.z, boxes.uppers[item].z)
         };
     }

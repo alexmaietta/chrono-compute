@@ -105,7 +105,8 @@ class VOLUME_file : public DeviceTest {
     {
         return Volume::AllocateByTiles(
             Array<Vec3i>(tiles, GetStream()),
-            VolumeTransform::FromVoxelSize({0.5f, 1.0f, 2.0f}, {1.0f, -2.0f, 3.0f}), background,
+            VolumeTransform::FromVoxelSize({0.5f, 1.0f, 2.0f}, {1.0f, -2.0f, 3.0f}),
+            background,
             GetStream()
         );
     }

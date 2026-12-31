@@ -18,7 +18,8 @@ namespace {
 using MODULE_map = DeviceTest;
 
 const MapFunction blend = {
-    "Blend", "[Differentiable] float Blend(float a, float b, float t) { return a * b + t; }"
+    "Blend",
+    "[Differentiable] float Blend(float a, float b, float t) { return a * b + t; }"
 };
 
 }  // namespace
@@ -43,7 +44,8 @@ TEST_F(MODULE_map, infers_the_element_type_of_the_result)
 
     const AnyArray sums =
         Map({"CountPositive", "int CountPositive(Vec3 v) { return int(v.x > 2) + int(v.y > 2); }"},
-            {vectors}, GetStream());
+            {vectors},
+            GetStream());
 
     EXPECT_EQ(Array<int32_t>(sums).List(GetStream()), (std::vector<int32_t>{0, 2}));
 }
@@ -62,7 +64,9 @@ TEST_F(MODULE_map, maps_more_elements_than_one_row_of_groups)
     constexpr int32_t count = 65535 * 256 + 3;
     const Array<uint8_t> bytes = Zeros<uint8_t>({count}, GetStream());
 
-    Map({"Advance", "uint8_t Advance(uint8_t v) { return uint8_t(v + 1); }"}, {bytes}, bytes,
+    Map({"Advance", "uint8_t Advance(uint8_t v) { return uint8_t(v + 1); }"},
+        {bytes},
+        bytes,
         GetStream());
 
     const std::vector<uint8_t> listed = bytes.List(GetStream());

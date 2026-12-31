@@ -45,7 +45,8 @@ void RequireKeyedArrays(const KeyedArrays& items, const KeyedArrays& reduced, co
     if (items.keys.GetSize() != items.values.GetSize())
         throw ArgumentError(
             "Reducing by key needs one key for each of its {} values, not {}",
-            items.values.GetSize(), items.keys.GetSize()
+            items.values.GetSize(),
+            items.keys.GetSize()
         );
 
     const bool fits = reduced.values.GetDtype() == items.values.GetDtype() &&
@@ -70,7 +71,8 @@ void FoldRuns(
     const LaunchSize threads = thread_count;
     for (int64_t stride = 1; stride < runs.capacity; stride *= keyed_fold_size)
         Launch(
-            fold, threads,
+            fold,
+            threads,
             {runs, {run_indices.GetPtr()}, items, static_cast<int32_t>(stride), thread_count},
             stream
         );
@@ -123,8 +125,12 @@ void ReduceByKey(
     const Array<uint64_t, 2> partials =
         Empty<uint64_t, 2>({capacity, dtype.GetComponentCount()}, device);
     const KeyedRuns runs = {
-        {starts.GetPtr()},         {lengths.GetPtr()}, {reduced_count.GetPtr()},
-        partials.GetPtr().address, capacity,           dtype.GetComponentCount()
+        {starts.GetPtr()},
+        {lengths.GetPtr()},
+        {reduced_count.GetPtr()},
+        partials.GetPtr().address,
+        capacity,
+        dtype.GetComponentCount()
     };
     const int32_t thread_count = LimitThreadCount(ClearLaterLengths.code, capacity);
     const LaunchSize threads = thread_count;
@@ -136,13 +142,15 @@ void ReduceByKey(
 
     const bool folds_keys = operation != ReduceOperation::Add;
     Launch(
-        LoadPartials, threads,
+        LoadPartials,
+        threads,
         {runs, ViewItems<uint32_t>(items.values), limit, format, folds_keys ? 1 : 0, thread_count},
         stream
     );
     FoldPartials(runs, run_indices, limit, dtype, operation, stream);
     Launch(
-        StoreReduced, threads,
+        StoreReduced,
+        threads,
         {runs, ViewItems<uint32_t>(reduced.values), format, folds_keys ? 1 : 0, thread_count},
         stream
     );

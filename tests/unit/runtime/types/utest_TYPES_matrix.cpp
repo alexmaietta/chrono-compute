@@ -33,7 +33,9 @@ TEST_F(TYPES_matrix, multiplies_row_major_matrices_from_parameters_and_arrays)
     const Array<Vec3> results = Zeros<Vec3>({3}, GetStream());
 
     Launch(
-        types_test::MultiplyMatrices, {1, 1, 1}, {matrix, stored, {1.0f, 2.0f, 3.0f}, results},
+        types_test::MultiplyMatrices,
+        {1, 1, 1},
+        {matrix, stored, {1.0f, 2.0f, 3.0f}, results},
         GetStream()
     );
     const std::vector<Vec3> values = results.List(GetStream());

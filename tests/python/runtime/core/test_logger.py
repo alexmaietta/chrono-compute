@@ -4,8 +4,9 @@ import subprocess
 import sys
 from collections.abc import Iterator
 
-import chrono_compute as cc
 import pytest
+
+import chrono_compute as cc
 
 SOURCE = """
 [shader("compute")]

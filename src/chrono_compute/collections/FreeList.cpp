@@ -161,7 +161,9 @@ void FreeList::FillFrom(int32_t first_slot, const Stream& stream)
 
     const int32_t thread_count = LimitThreadCount(FillFreeIndices.code, added);
     Launch(
-        FillFreeIndices, thread_count, {m_state->stack, first_slot, capacity - 1, thread_count},
+        FillFreeIndices,
+        thread_count,
+        {m_state->stack, first_slot, capacity - 1, thread_count},
         stream
     );
 }

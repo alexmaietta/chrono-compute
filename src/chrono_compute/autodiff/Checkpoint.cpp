@@ -43,7 +43,9 @@ States ListTracked(const States& states)
 {
     States tracked;
     std::copy_if(
-        states.begin(), states.end(), std::back_inserter(tracked),
+        states.begin(),
+        states.end(),
+        std::back_inserter(tracked),
         std::mem_fn(&AnyArray::RequiresGrad)
     );
     return tracked;

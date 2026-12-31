@@ -234,8 +234,9 @@ class TopologyBuilder {
             return;
 
         std::stable_sort(
-            m_references.begin(), m_references.end(),
-            [&](const Reference& a, const Reference& b) { return groups[a.item] < groups[b.item]; }
+            m_references.begin(), m_references.end(), [&](const Reference& a, const Reference& b) {
+                return groups[a.item] < groups[b.item];
+            }
         );
         for (size_t position = 1; position < m_references.size(); ++position)
         {
@@ -293,8 +294,10 @@ class TopologyBuilder {
 
         const int32_t middle = range.begin + range.GetSize() / 2;
         std::nth_element(
-            m_references.begin() + range.begin, m_references.begin() + middle,
-            m_references.begin() + range.end, is_before
+            m_references.begin() + range.begin,
+            m_references.begin() + middle,
+            m_references.begin() + range.end,
+            is_before
         );
         return middle;
     }

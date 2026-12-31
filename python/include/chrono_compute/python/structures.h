@@ -18,12 +18,14 @@ struct StructureMembers : nanobind::def_visitor<StructureMembers> {
 
         bound.def_prop_ro("id", &Structure::GetId, extra...);
         bound.def_prop_ro(
-            "device", [](const Structure& structure) -> Device { return structure.GetDevice(); },
+            "device",
+            [](const Structure& structure) -> Device { return structure.GetDevice(); },
             extra...
         );
         bound.def(
             "__spatial_structure__",
-            [](const Structure& structure) { return SpatialStructure(structure); }, extra...
+            [](const Structure& structure) { return SpatialStructure(structure); },
+            extra...
         );
     }
 };

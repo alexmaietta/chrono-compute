@@ -57,8 +57,10 @@ std::vector<float> Scatter(
 {
     const Array<float> out = Zeros<float>({target_count}, stream);
     utils::ScatterAdd(
-        Array<float>(contributions.values, stream), Array<int32_t>(contributions.indices, stream),
-        out, stream
+        Array<float>(contributions.values, stream),
+        Array<int32_t>(contributions.indices, stream),
+        out,
+        stream
     );
     return out.List(stream);
 }
@@ -79,7 +81,9 @@ TEST_P(UTILS_scatter, adds_to_what_the_targets_hold)
     const Array<float> out({10.0f, 20.0f, 30.0f}, GetStream());
 
     utils::ScatterAdd(
-        Array<float>({1.0f, 2.0f, 4.0f}, GetStream()), Array<int32_t>({2, 0, 2}, GetStream()), out,
+        Array<float>({1.0f, 2.0f, 4.0f}, GetStream()),
+        Array<int32_t>({2, 0, 2}, GetStream()),
+        out,
         GetStream()
     );
 
@@ -101,7 +105,9 @@ TEST_P(UTILS_scatter, skips_indices_outside_the_targets)
     const Array<float> out = Zeros<float>({2}, GetStream());
 
     utils::ScatterAdd(
-        Array<float>({1.0f, 2.0f, 4.0f}, GetStream()), Array<int32_t>({-1, 1, 2}, GetStream()), out,
+        Array<float>({1.0f, 2.0f, 4.0f}, GetStream()),
+        Array<int32_t>({-1, 1, 2}, GetStream()),
+        out,
         GetStream()
     );
 
@@ -148,7 +154,9 @@ TEST_P(UTILS_scatter, keeps_the_precision_of_doubles)
     const Array<double> out = Zeros<double>({1}, GetStream());
 
     utils::ScatterAdd(
-        Array<double>({1.0, 1e-12}, GetStream()), Array<int32_t>({0, 0}, GetStream()), out,
+        Array<double>({1.0, 1e-12}, GetStream()),
+        Array<int32_t>({0, 0}, GetStream()),
+        out,
         GetStream()
     );
 

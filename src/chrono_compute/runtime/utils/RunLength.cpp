@@ -44,7 +44,8 @@ void RequireRunArrays(const AnyArray& values, const RunOutputs& runs, int32_t va
         );
     if (runs.values.GetDtype() != dtype)
         throw ArgumentError(
-            "Run values need the dtype of the values, {}, not {}", dtype.GetName(),
+            "Run values need the dtype of the values, {}, not {}",
+            dtype.GetName(),
             runs.values.GetDtype().GetName()
         );
 
@@ -58,7 +59,8 @@ void RequireRunArrays(const AnyArray& values, const RunOutputs& runs, int32_t va
                       count <= runs.values.GetSize() && count <= runs.lengths.GetSize();
     if (!fits)
         throw ArgumentError(
-            "Encoding {} of {} values needs run arrays of at least as many elements", value_count,
+            "Encoding {} of {} values needs run arrays of at least as many elements",
+            value_count,
             values.GetSize()
         );
 }
@@ -119,14 +121,20 @@ void RunlengthEncode(
             RunKernels<MarkRunStartsUintParameters, WriteRunsUintParameters>{
                 MarkRunStartsUint, WriteRunsUint
             },
-            values, runs, items, stream
+            values,
+            runs,
+            items,
+            stream
         );
     else
         EncodeRuns<uint64_t>(
             RunKernels<MarkRunStartsUint64Parameters, WriteRunsUint64Parameters>{
                 MarkRunStartsUint64, WriteRunsUint64
             },
-            values, runs, items, stream
+            values,
+            runs,
+            items,
+            stream
         );
 }
 

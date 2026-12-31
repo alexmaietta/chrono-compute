@@ -102,9 +102,15 @@ void BindDataTypes(nb::module_& module)
     nb::class_<DataType>(module, "DataType")
         .def(
             "__init__",
-            [](DataType* dtype, ScalarType scalar_type, ElementKind kind, int32_t rows,
+            [](DataType* dtype,
+               ScalarType scalar_type,
+               ElementKind kind,
+               int32_t rows,
                int32_t columns) { new (dtype) DataType{scalar_type, kind, rows, columns}; },
-            "scalar_type"_a, "kind"_a = ElementKind::Scalar, "rows"_a = 1, "columns"_a = 1
+            "scalar_type"_a,
+            "kind"_a = ElementKind::Scalar,
+            "rows"_a = 1,
+            "columns"_a = 1
         )
         .def(
             "__init__",
@@ -156,11 +162,13 @@ void BindDataTypes(nb::module_& module)
             [](StructMember* member, const std::string& name, const DtypeArgument& dtype) {
                 new (member) StructMember{name, dtype};
             },
-            "name"_a, "dtype"_a
+            "name"_a,
+            "dtype"_a
         )
         .def_rw("name", &StructMember::name)
         .def_prop_rw(
-            "dtype", [](const StructMember& member) { return FindDtypeClass(member.dtype); },
+            "dtype",
+            [](const StructMember& member) { return FindDtypeClass(member.dtype); },
             [](StructMember& member, const DtypeArgument& dtype) { member.dtype = dtype; }
         )
         .def("__repr__", [](const StructMember& member) {
@@ -173,14 +181,16 @@ void BindDataTypes(nb::module_& module)
         [](int32_t length, const DtypeArgument& dtype) {
             return FindDtypeClass(DescribeVector(length, dtype.scalar_type));
         },
-        "length"_a, "dtype"_a
+        "length"_a,
+        "dtype"_a
     );
     module.def(
         "matrix",
         [](const std::pair<int32_t, int32_t>& shape, const DtypeArgument& dtype) {
             return FindDtypeClass(DescribeMatrix(shape.first, shape.second, dtype.scalar_type));
         },
-        "shape"_a, "dtype"_a
+        "shape"_a,
+        "dtype"_a
     );
 
     nb::implicitly_convertible<nb::type_object, DataType>();
@@ -216,13 +226,20 @@ void BindKernelParameters(nb::module_& module)
     nb::class_<ParameterType>(module, "ParameterType")
         .def(
             "__init__",
-            [](ParameterType* type, ParameterKind kind, const DtypeArgument& dtype, int32_t ndim,
+            [](ParameterType* type,
+               ParameterKind kind,
+               const DtypeArgument& dtype,
+               int32_t ndim,
                TexelEncoding encoding) { new (type) ParameterType{kind, dtype, ndim, encoding}; },
-            "kind"_a, "dtype"_a, "ndim"_a = 0, "encoding"_a = TexelEncoding::Any
+            "kind"_a,
+            "dtype"_a,
+            "ndim"_a = 0,
+            "encoding"_a = TexelEncoding::Any
         )
         .def_rw("kind", &ParameterType::kind)
         .def_prop_rw(
-            "dtype", [](const ParameterType& type) { return FindDtypeClass(type.dtype); },
+            "dtype",
+            [](const ParameterType& type) { return FindDtypeClass(type.dtype); },
             [](ParameterType& type, const DtypeArgument& dtype) { type.dtype = dtype; }
         )
         .def_rw("ndim", &ParameterType::ndim)

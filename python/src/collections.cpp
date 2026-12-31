@@ -39,11 +39,15 @@ void BindHashMap(nb::module_& module)
     nb::class_<HashMap>(module, "HashMap")
         .def(
             "__init__",
-            [](HashMap* map, int32_t capacity, const std::optional<DeviceArgument>& device,
+            [](HashMap* map,
+               int32_t capacity,
+               const std::optional<DeviceArgument>& device,
                const std::optional<Stream>& stream) {
                 new (map) HashMap(capacity, ChooseStream(stream, ChooseDevice(device, stream)));
             },
-            "capacity"_a, "device"_a = nb::none(), "stream"_a = nb::none()
+            "capacity"_a,
+            "device"_a = nb::none(),
+            "stream"_a = nb::none()
         )
         .def_prop_ro("id", &HashMap::GetId)
         .def_prop_ro("device", [](const HashMap& map) { return map.GetDevice(); })
@@ -72,7 +76,10 @@ void BindHashMap(nb::module_& module)
                     keys, values, ChooseStream(stream, map.GetDevice()), ToItemCount(key_count)
                 );
             },
-            "keys"_a, "values"_a, "key_count"_a = nb::none(), "stream"_a = nb::none()
+            "keys"_a,
+            "values"_a,
+            "key_count"_a = nb::none(),
+            "stream"_a = nb::none()
         )
         .def(
             "find",
@@ -90,7 +97,10 @@ void BindHashMap(nb::module_& module)
                     ToItemCount(key_count)
                 );
             },
-            "keys"_a, "values"_a, "missing_value"_a = -1, "key_count"_a = nb::none(),
+            "keys"_a,
+            "values"_a,
+            "missing_value"_a = -1,
+            "key_count"_a = nb::none(),
             "stream"_a = nb::none()
         )
         .def(
@@ -101,7 +111,9 @@ void BindHashMap(nb::module_& module)
                const std::optional<Stream>& stream) {
                 map.Erase(keys, ChooseStream(stream, map.GetDevice()), ToItemCount(key_count));
             },
-            "keys"_a, "key_count"_a = nb::none(), "stream"_a = nb::none()
+            "keys"_a,
+            "key_count"_a = nb::none(),
+            "stream"_a = nb::none()
         );
 }
 
@@ -110,11 +122,15 @@ void BindFreeList(nb::module_& module)
     nb::class_<FreeList>(module, "FreeList")
         .def(
             "__init__",
-            [](FreeList* list, int32_t capacity, const std::optional<DeviceArgument>& device,
+            [](FreeList* list,
+               int32_t capacity,
+               const std::optional<DeviceArgument>& device,
                const std::optional<Stream>& stream) {
                 new (list) FreeList(capacity, ChooseStream(stream, ChooseDevice(device, stream)));
             },
-            "capacity"_a, "device"_a = nb::none(), "stream"_a = nb::none()
+            "capacity"_a,
+            "device"_a = nb::none(),
+            "stream"_a = nb::none()
         )
         .def_prop_ro("id", &FreeList::GetId)
         .def_prop_ro("device", [](const FreeList& list) { return list.GetDevice(); })
@@ -122,11 +138,13 @@ void BindFreeList(nb::module_& module)
         .def("get_free_count", OnStream(&FreeList::GetFreeCount), "stream"_a = nb::none())
         .def("get_used_count", OnStream(&FreeList::GetUsedCount), "stream"_a = nb::none())
         .def(
-            "get_failed_acquire_count", OnStream(&FreeList::GetFailedAcquireCount),
+            "get_failed_acquire_count",
+            OnStream(&FreeList::GetFailedAcquireCount),
             "stream"_a = nb::none()
         )
         .def(
-            "get_failed_release_count", OnStream(&FreeList::GetFailedReleaseCount),
+            "get_failed_release_count",
+            OnStream(&FreeList::GetFailedReleaseCount),
             "stream"_a = nb::none()
         )
         .def("reset", OnStream(&FreeList::Reset), "stream"_a = nb::none())
@@ -141,7 +159,9 @@ void BindFreeList(nb::module_& module)
                     indices, ChooseStream(stream, list.GetDevice()), ToItemCount(index_count)
                 );
             },
-            "indices"_a, "index_count"_a = nb::none(), "stream"_a = nb::none()
+            "indices"_a,
+            "index_count"_a = nb::none(),
+            "stream"_a = nb::none()
         )
         .def(
             "release",
@@ -153,7 +173,9 @@ void BindFreeList(nb::module_& module)
                     indices, ChooseStream(stream, list.GetDevice()), ToItemCount(index_count)
                 );
             },
-            "indices"_a, "index_count"_a = nb::none(), "stream"_a = nb::none()
+            "indices"_a,
+            "index_count"_a = nb::none(),
+            "stream"_a = nb::none()
         );
 }
 

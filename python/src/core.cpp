@@ -107,7 +107,9 @@ void BindLogger(nb::module_& module)
 
     module.def("get_logger", &GetLogger);
     module.def(
-        "set_logger", &SetLogger, "logger"_a.none(),
+        "set_logger",
+        &SetLogger,
+        "logger"_a.none(),
         nb::sig("def set_logger(logger: Logger | None) -> None")
     );
     module.def("get_log_level", &GetLogLevel);

@@ -35,7 +35,8 @@ void RequireMappable(const MapFunction& function, const std::vector<KernelArgume
         const bool is_constant = kind == ParameterKind::Value && !input.FindStructure();
         if (kind != ParameterKind::Array && !is_constant)
             throw ArgumentError(
-                "Mapping {} takes arrays and constants, not {}", function.name,
+                "Mapping {} takes arrays and constants, not {}",
+                function.name,
                 input.GetType().GetName()
             );
         has_array = has_array || kind == ParameterKind::Array;
@@ -92,7 +93,9 @@ class MapSource {
     std::vector<std::string> GetKey() const
     {
         std::vector<std::string> key = {
-            m_function.name, WriteFunctionSource(), std::to_string(m_dimension_count),
+            m_function.name,
+            WriteFunctionSource(),
+            std::to_string(m_dimension_count),
             std::to_string(static_cast<int>(GetKernelMode()))
         };
         for (const std::filesystem::path& directory : m_function.include_directories)
@@ -182,7 +185,9 @@ class MapSource {
     )
     {
         return FormatText(
-            "uniform {}<{}, {}>", has_gradient ? "GradArrayView" : "ArrayView", type,
+            "uniform {}<{}, {}>",
+            has_gradient ? "GradArrayView" : "ArrayView",
+            type,
             dimension_count
         );
     }
@@ -263,7 +268,8 @@ void Map(
     if (out.GetShape() != shape)
         throw ArgumentError(
             "Mapping {} needs an output of the broadcast shape of its inputs, with {} elements",
-            function.name, CountElements(shape)
+            function.name,
+            CountElements(shape)
         );
     LaunchMap(
         FindMapKernel({function, inputs, static_cast<int32_t>(shape.size())}), inputs, out, stream

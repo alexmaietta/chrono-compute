@@ -23,7 +23,10 @@ void BindCpu(nb::module_& module)
                 device, reinterpret_cast<void*>(ptr), size, RetainPythonValue(std::move(owner))
             );
         },
-        "device"_a, "ptr"_a, "size"_a, "owner"_a.none() = nb::none()
+        "device"_a,
+        "ptr"_a,
+        "size"_a,
+        "owner"_a.none() = nb::none()
     );
 }
 

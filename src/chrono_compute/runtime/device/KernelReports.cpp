@@ -107,8 +107,11 @@ void KernelReports::ThrowPendingFault()
     const IndexFault cleared = {};
     m_buffer->Write(fault_offset, &cleared, sizeof(cleared));
     throw IndexError(
-        "{} indexed axis {} at {}, outside its extent of {}", m_kernel_names.at(fault.kernel_hash),
-        fault.axis, fault.index, fault.extent
+        "{} indexed axis {} at {}, outside its extent of {}",
+        m_kernel_names.at(fault.kernel_hash),
+        fault.axis,
+        fault.index,
+        fault.extent
     );
 }
 
@@ -127,7 +130,9 @@ void KernelReports::ThrowPendingOverflow()
     throw ArgumentError(
         "{} made {} additions in a deterministic launch with room for {}, so the result isn't "
         "reproducible. Raise max_records_per_thread in the device config to at least {}",
-        m_kernel_names.at(overflow.kernel_hash), overflow.demanded, overflow.capacity,
+        m_kernel_names.at(overflow.kernel_hash),
+        overflow.demanded,
+        overflow.capacity,
         (overflow.demanded - 1) / thread_count + 1
     );
 }
@@ -145,7 +150,9 @@ void KernelReports::ThrowPendingAppendOverflow()
     throw ArgumentError(
         "{} appended {} items in a deterministic launch that can order {}, so which of them the "
         "array keeps isn't reproducible. Give the array room for at least {} items",
-        m_kernel_names.at(overflow.kernel_hash), overflow.item_count, overflow.capacity,
+        m_kernel_names.at(overflow.kernel_hash),
+        overflow.item_count,
+        overflow.capacity,
         overflow.required_size
     );
 }

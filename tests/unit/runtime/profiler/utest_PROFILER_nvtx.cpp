@@ -57,11 +57,12 @@ TEST(PROFILER_nvtx, attaches_only_a_working_tool)
     const Library tool(CHRONO_COMPUTE_TEST_NVTX_TOOL);
     const auto read_log = tool.GetFunction<const char*()>("ReadNvtxLog");
     EXPECT_STREQ(
-        read_log(), "domain chrono_compute\n"
-                    "thread worker\n"
-                    "push step\n"
-                    "mark contacts 12\n"
-                    "mark reset\n"
-                    "pop\n"
+        read_log(),
+        "domain chrono_compute\n"
+        "thread worker\n"
+        "push step\n"
+        "mark contacts 12\n"
+        "mark reset\n"
+        "pop\n"
     );
 }

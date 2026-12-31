@@ -45,12 +45,16 @@ void BindIndexedArrays(nb::module_& module)
     nb::class_<IndexedArray>(module, "indexedarray")
         .def(
             "__init__",
-            [](IndexedArray* array, const AnyArray& data, const IndicesArgument& indices,
+            [](IndexedArray* array,
+               const AnyArray& data,
+               const IndicesArgument& indices,
                const std::optional<Stream>& stream) {
                 new (array)
                     IndexedArray(data, ToIndices(indices), ChooseStream(stream, data.GetDevice()));
             },
-            "data"_a, "indices"_a = nb::none(), "stream"_a = nb::none()
+            "data"_a,
+            "indices"_a = nb::none(),
+            "stream"_a = nb::none()
         )
         .def_prop_ro("data", &IndexedArray::GetData)
         .def_prop_ro("indices", &IndexedArray::GetIndices)
@@ -75,7 +79,8 @@ void BindIndexedArrays(nb::module_& module)
             [](const IndexedArray& array) {
                 return nb::str("indexedarray(shape={}, dtype={}, device={})")
                     .format(
-                        ToTuple(array.GetShape()), array.GetDtype().GetName(),
+                        ToTuple(array.GetShape()),
+                        array.GetDtype().GetName(),
                         array.GetDevice().GetAlias()
                     );
             }
@@ -103,7 +108,8 @@ void BindIndexedArrays(nb::module_& module)
                     ChooseStream(stream, array.GetDevice())
                 );
             },
-            "value"_a, "stream"_a = nb::none()
+            "value"_a,
+            "stream"_a = nb::none()
         )
         .def(
             "assign",
@@ -111,7 +117,8 @@ void BindIndexedArrays(nb::module_& module)
                 const Stream chosen = ChooseStream(stream, array.GetDevice());
                 array.Assign(ToDeviceValues(array, data, chosen), chosen);
             },
-            "data"_a, "stream"_a = nb::none()
+            "data"_a,
+            "stream"_a = nb::none()
         )
         .def(
             "numpy",

@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
-import chrono_compute as cc
 import pytest
+
+import chrono_compute as cc
 
 
 @pytest.mark.parametrize("value", [0.1, -1.0 / 3.0, 12345678.912345678])

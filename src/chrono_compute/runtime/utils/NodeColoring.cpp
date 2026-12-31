@@ -314,7 +314,9 @@ float BalanceNodeColors(
     if (iteration == iteration_limit && ratio > target_max_min_ratio)
         LogWarning(
             "Balancing stopped at its limit of {} iterations with a ratio of {} instead of {}",
-            iteration_limit, ratio, target_max_min_ratio
+            iteration_limit,
+            ratio,
+            target_max_min_ratio
         );
     node_colors.Write(0, colors.data(), colors.size(), stream);
     return ratio;

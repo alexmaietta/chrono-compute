@@ -84,7 +84,8 @@ Mailbox::Mailbox(const Device& device, int slot_count)
     if (slot_count < smallest_slot_count)
         throw ArgumentError(
             "A mailbox needs at least {} slots so writing never waits for reading, not {}",
-            smallest_slot_count, slot_count
+            smallest_slot_count,
+            slot_count
         );
 
     m_state = std::make_shared<MailboxState>(device, slot_count);

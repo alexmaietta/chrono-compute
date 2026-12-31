@@ -126,8 +126,10 @@ void TraceBottomLevel(benchmark::State& state, BottomLevelOptions options)
 
     TimeWork(state, pixel_count, [&] {
         Launch(
-            graphics_benchmark::TraceStructure, {pixel_count, 1, 1},
-            {instances.GetId(0), image_width, depths}, stream
+            graphics_benchmark::TraceStructure,
+            {pixel_count, 1, 1},
+            {instances.GetId(0), image_width, depths},
+            stream
         );
     });
 }

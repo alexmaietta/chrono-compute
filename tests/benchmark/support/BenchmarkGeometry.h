@@ -60,7 +60,8 @@ inline SurfaceMesh MakeBumpySphere(int32_t rows, const Stream& stream)
             const float radius = FindBumpyRadius(polar, azimuth);
             points.push_back(
                 {radius * std::sin(polar) * std::cos(azimuth),
-                 radius * std::sin(polar) * std::sin(azimuth), radius * std::cos(polar)}
+                 radius * std::sin(polar) * std::sin(azimuth),
+                 radius * std::cos(polar)}
             );
         }
     }

@@ -53,9 +53,11 @@ class NOISE_noise : public DeviceTest {
         const auto samples = Zeros<Vec4, 3>({sample_count, side, side}, GetStream());
         Launch(
             noise_test::SamplePixels,
-            {static_cast<uint32_t>(side), static_cast<uint32_t>(side),
+            {static_cast<uint32_t>(side),
+             static_cast<uint32_t>(side),
              static_cast<uint32_t>(sample_count)},
-            {sampler_seed, samples}, GetStream()
+            {sampler_seed, samples},
+            GetStream()
         );
         return {sample_count, side, samples.List(GetStream())};
     }
@@ -93,8 +95,10 @@ std::vector<NoiseValues> EvaluateNoise(const std::vector<Vec4>& points, const St
     const int32_t count = static_cast<int32_t>(points.size());
     const Array<Vec4> values = Zeros<Vec4>({4 * count}, stream);
     Launch(
-        noise_test::EvaluateNoise, {static_cast<uint32_t>(count), 1, 1},
-        {Array<Vec4>(points, stream), values}, stream
+        noise_test::EvaluateNoise,
+        {static_cast<uint32_t>(count), 1, 1},
+        {Array<Vec4>(points, stream), values},
+        stream
     );
 
     const std::vector<Vec4> found = values.List(stream);
@@ -148,8 +152,10 @@ TEST_F(NOISE_noise, curl_noise_has_no_divergence)
             const Vec4& a = after[row].curl;
             const Vec4& b = before[row].curl;
             slopes[row].curl = {
-                (a.x - b.x) / (2.0f * step), (a.y - b.y) / (2.0f * step),
-                (a.z - b.z) / (2.0f * step), 0.0f
+                (a.x - b.x) / (2.0f * step),
+                (a.y - b.y) / (2.0f * step),
+                (a.z - b.z) / (2.0f * step),
+                0.0f
             };
             const Vec4& c = after[row].flat_curl;
             const Vec4& d = before[row].flat_curl;
@@ -174,13 +180,16 @@ TEST_F(NOISE_noise, curl_noise_has_no_divergence)
 
 TEST_F(NOISE_noise, sobol_bits_match_the_first_two_sobol_dimensions)
 {
-    const std::vector<uint32_t> indices = {0u, 1u, 2u, 3u,          4u,
-                                           5u, 6u, 7u, 0x12345678u, 0xFFFFFFFFu};
+    const std::vector<uint32_t> indices = {
+        0u, 1u, 2u, 3u, 4u, 5u, 6u, 7u, 0x12345678u, 0xFFFFFFFFu
+    };
     const int32_t count = static_cast<int32_t>(indices.size());
     const auto bits = Zeros<uint32_t, 2>({count, 2}, GetStream());
     Launch(
-        noise_test::FindSobol, {static_cast<uint32_t>(count), 1, 1},
-        {Array<uint32_t>(indices, GetStream()), bits}, GetStream()
+        noise_test::FindSobol,
+        {static_cast<uint32_t>(count), 1, 1},
+        {Array<uint32_t>(indices, GetStream()), bits},
+        GetStream()
     );
 
     const std::vector<uint32_t> expected = {0x00000000u, 0x00000000u, 0x80000000u, 0x80000000u,

@@ -27,19 +27,19 @@ target_sources(
         cpu/CpuSort.h
     PUBLIC
         FILE_SET HEADERS
-        FILES
-            Cast.h
-            Extrema.h
-            ItemCount.h
-            NodeColoring.h
-            Reduce.h
-            ReduceByKey.h
-            RunLength.h
-            Scan.h
-            Scatter.h
-            Search.slang
-            Select.h
-            Sort.h
+            FILES
+                Cast.h
+                Extrema.h
+                ItemCount.h
+                NodeColoring.h
+                Reduce.h
+                ReduceByKey.h
+                RunLength.h
+                Scan.h
+                Scatter.h
+                Search.slang
+                Select.h
+                Sort.h
 )
 chrono_compute_add_kernels(
     chrono_compute

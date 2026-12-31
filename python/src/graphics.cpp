@@ -66,11 +66,11 @@ void BindOptions(nb::module_& module)
     nb::class_<AccelerationStructureOptions>(module, "AccelerationStructureOptions")
         .def(
             "__init__",
-            [](AccelerationStructureOptions* options, BuildPreference preference,
-               bool allow_update) {
-                new (options) AccelerationStructureOptions{preference, allow_update};
-            },
-            "preference"_a = BuildPreference::FastTrace, "allow_update"_a = false
+            [](
+                AccelerationStructureOptions* options, BuildPreference preference, bool allow_update
+            ) { new (options) AccelerationStructureOptions{preference, allow_update}; },
+            "preference"_a = BuildPreference::FastTrace,
+            "allow_update"_a = false
         )
         .def_rw("preference", &AccelerationStructureOptions::preference)
         .def_rw("allow_update", &AccelerationStructureOptions::allow_update);
@@ -78,9 +78,11 @@ void BindOptions(nb::module_& module)
     nb::class_<BottomLevelOptions>(module, "BottomLevelOptions")
         .def(
             "__init__",
-            [](BottomLevelOptions* options, const AccelerationStructureOptions& build,
+            [](BottomLevelOptions* options,
+               const AccelerationStructureOptions& build,
                bool compact) { new (options) BottomLevelOptions{build, compact}; },
-            "build"_a = AccelerationStructureOptions{}, "compact"_a = false
+            "build"_a = AccelerationStructureOptions{},
+            "compact"_a = false
         )
         .def_rw("build", &BottomLevelOptions::build)
         .def_rw("compact", &BottomLevelOptions::compact);
@@ -128,40 +130,51 @@ void BindBottomLevelGeometry(
     structure
         .def(
             "__init__",
-            [](BottomLevelAccelerationStructure* created, const std::vector<Geometry>& geometries,
-               const BottomLevelOptions& options, const std::optional<Stream>& stream) {
+            [](BottomLevelAccelerationStructure* created,
+               const std::vector<Geometry>& geometries,
+               const BottomLevelOptions& options,
+               const std::optional<Stream>& stream) {
                 new (created) BottomLevelAccelerationStructure(
                     geometries, options, ChooseGeometryStream<Geometry>({geometries}, stream)
                 );
             },
-            "geometries"_a, "options"_a = BottomLevelOptions{}, "stream"_a = nb::none()
+            "geometries"_a,
+            "options"_a = BottomLevelOptions{},
+            "stream"_a = nb::none()
         )
         .def(
             "rebuild",
             [](const BottomLevelAccelerationStructure& rebuilt,
-               const std::vector<Geometry>& geometries, const std::optional<Stream>& stream) {
+               const std::vector<Geometry>& geometries,
+               const std::optional<Stream>& stream) {
                 rebuilt.Rebuild(geometries, ChooseGeometryStream<Geometry>({geometries}, stream));
             },
-            "geometries"_a, "stream"_a = nb::none()
+            "geometries"_a,
+            "stream"_a = nb::none()
         )
         .def(
             "refit",
             [](const BottomLevelAccelerationStructure& refitted,
-               const std::vector<Geometry>& geometries, const std::optional<Stream>& stream) {
+               const std::vector<Geometry>& geometries,
+               const std::optional<Stream>& stream) {
                 refitted.Refit(geometries, ChooseGeometryStream<Geometry>({geometries}, stream));
             },
-            "geometries"_a, "stream"_a = nb::none()
+            "geometries"_a,
+            "stream"_a = nb::none()
         );
 
     module.def(
         "build_bottom_levels",
         [](const std::vector<std::vector<Geometry>>& geometry_lists,
-           const BottomLevelOptions& options, const std::optional<Stream>& stream) {
+           const BottomLevelOptions& options,
+           const std::optional<Stream>& stream) {
             return graphics::BuildBottomLevels(
                 geometry_lists, options, ChooseGeometryStream(geometry_lists, stream)
             );
         },
-        "geometry_lists"_a, "options"_a = BottomLevelOptions{}, "stream"_a = nb::none()
+        "geometry_lists"_a,
+        "options"_a = BottomLevelOptions{},
+        "stream"_a = nb::none()
     );
     module.def(
         "rebuild_bottom_levels",
@@ -172,7 +185,9 @@ void BindBottomLevelGeometry(
                 bottom_levels, geometry_lists, ChooseGeometryStream(geometry_lists, stream)
             );
         },
-        "bottom_levels"_a, "geometry_lists"_a, "stream"_a = nb::none()
+        "bottom_levels"_a,
+        "geometry_lists"_a,
+        "stream"_a = nb::none()
     );
     module.def(
         "refit_bottom_levels",
@@ -183,7 +198,9 @@ void BindBottomLevelGeometry(
                 bottom_levels, geometry_lists, ChooseGeometryStream(geometry_lists, stream)
             );
         },
-        "bottom_levels"_a, "geometry_lists"_a, "stream"_a = nb::none()
+        "bottom_levels"_a,
+        "geometry_lists"_a,
+        "stream"_a = nb::none()
     );
 }
 
@@ -229,8 +246,12 @@ void BindInstanceInputs(nb::module_& module)
                 new (inputs)
                     InstanceInputs{poses, bottom_levels, masks, custom_indices, flags, scales};
             },
-            "poses"_a, "bottom_levels"_a, "masks"_a, "custom_indices"_a = nb::none(),
-            "flags"_a = nb::none(), "scales"_a = nb::none()
+            "poses"_a,
+            "bottom_levels"_a,
+            "masks"_a,
+            "custom_indices"_a = nb::none(),
+            "flags"_a = nb::none(),
+            "scales"_a = nb::none()
         )
         .def_ro("poses", &InstanceInputs::poses)
         .def_ro("bottom_levels", &InstanceInputs::bottom_levels)
@@ -249,13 +270,17 @@ void BindInstanceAccelerationStructure(nb::module_& module)
                std::vector<BottomLevelAccelerationStructure> bottom_levels,
                const InstanceAccelerationStructure::Shape& shape,
                const AccelerationStructureOptions& options,
-               const std::optional<DeviceArgument>& device, const std::optional<Stream>& stream) {
+               const std::optional<DeviceArgument>& device,
+               const std::optional<Stream>& stream) {
                 const Stream chosen = ChooseStream(stream, ChooseDevice(device, stream));
                 new (structure)
                     InstanceAccelerationStructure(std::move(bottom_levels), shape, options, chosen);
             },
-            "bottom_levels"_a, "shape"_a, "options"_a = AccelerationStructureOptions{},
-            "device"_a = nb::none(), "stream"_a = nb::none()
+            "bottom_levels"_a,
+            "shape"_a,
+            "options"_a = AccelerationStructureOptions{},
+            "device"_a = nb::none(),
+            "stream"_a = nb::none()
         )
         .def_prop_ro(
             "shape",
@@ -269,50 +294,65 @@ void BindInstanceAccelerationStructure(nb::module_& module)
         .def("get_id", &InstanceAccelerationStructure::GetId, "structure"_a)
         .def(
             "replace_bottom_level",
-            [](InstanceAccelerationStructure& structure, int32_t index,
+            [](InstanceAccelerationStructure& structure,
+               int32_t index,
                const BottomLevelAccelerationStructure& bottom_level,
                const std::optional<Stream>& stream) {
                 structure.ReplaceBottomLevel(
                     index, bottom_level, ChooseStream(stream, bottom_level.GetDevice())
                 );
             },
-            "index"_a, "bottom_level"_a, "stream"_a = nb::none()
+            "index"_a,
+            "bottom_level"_a,
+            "stream"_a = nb::none()
         )
         .def(
             "rebuild",
-            [](const InstanceAccelerationStructure& structure, const InstanceInputs& inputs,
+            [](const InstanceAccelerationStructure& structure,
+               const InstanceInputs& inputs,
                const std::optional<Stream>& stream) {
                 structure.Rebuild(inputs, ChooseStream(stream, inputs.poses.GetDevice()));
             },
-            "inputs"_a, "stream"_a = nb::none()
+            "inputs"_a,
+            "stream"_a = nb::none()
         )
         .def(
             "rebuild_structures",
-            [](const InstanceAccelerationStructure& structure, const InstanceInputs& inputs,
-               const std::vector<int32_t>& structures, const std::optional<Stream>& stream) {
+            [](const InstanceAccelerationStructure& structure,
+               const InstanceInputs& inputs,
+               const std::vector<int32_t>& structures,
+               const std::optional<Stream>& stream) {
                 structure.RebuildStructures(
                     inputs, structures, ChooseStream(stream, inputs.poses.GetDevice())
                 );
             },
-            "inputs"_a, "structures"_a, "stream"_a = nb::none()
+            "inputs"_a,
+            "structures"_a,
+            "stream"_a = nb::none()
         )
         .def(
             "refit",
-            [](const InstanceAccelerationStructure& structure, const InstanceInputs& inputs,
+            [](const InstanceAccelerationStructure& structure,
+               const InstanceInputs& inputs,
                const std::optional<Stream>& stream) {
                 structure.Refit(inputs, ChooseStream(stream, inputs.poses.GetDevice()));
             },
-            "inputs"_a, "stream"_a = nb::none()
+            "inputs"_a,
+            "stream"_a = nb::none()
         )
         .def(
             "refit_structures",
-            [](const InstanceAccelerationStructure& structure, const InstanceInputs& inputs,
-               const std::vector<int32_t>& structures, const std::optional<Stream>& stream) {
+            [](const InstanceAccelerationStructure& structure,
+               const InstanceInputs& inputs,
+               const std::vector<int32_t>& structures,
+               const std::optional<Stream>& stream) {
                 structure.RefitStructures(
                     inputs, structures, ChooseStream(stream, inputs.poses.GetDevice())
                 );
             },
-            "inputs"_a, "structures"_a, "stream"_a = nb::none()
+            "inputs"_a,
+            "structures"_a,
+            "stream"_a = nb::none()
         )
         .def(
             "refit",
@@ -326,7 +366,9 @@ void BindInstanceAccelerationStructure(nb::module_& module)
                 else
                     structure.Refit(poses, chosen);
             },
-            "poses"_a, "scales"_a = nb::none(), "stream"_a = nb::none()
+            "poses"_a,
+            "scales"_a = nb::none(),
+            "stream"_a = nb::none()
         );
 }
 

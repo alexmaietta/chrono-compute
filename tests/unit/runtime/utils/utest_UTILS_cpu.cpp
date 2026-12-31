@@ -60,13 +60,15 @@ std::vector<float> Sum(int32_t thread_count)
     CpuPool pool(thread_count);
     std::vector<float> values = DrawValues(several_chunks);
     std::vector<float> total(1);
-    const LaneLayout layout = {reinterpret_cast<uint64_t>(values.data()),
-                               {1, 1, 1},
-                               {},
-                               1,
-                               0,
-                               several_chunks,
-                               sizeof(float)};
+    const LaneLayout layout = {
+        reinterpret_cast<uint64_t>(values.data()),
+        {1, 1, 1},
+        {},
+        1,
+        0,
+        several_chunks,
+        sizeof(float)
+    };
     SumOnPool<float>(pool, layout, reinterpret_cast<uint64_t>(total.data()));
     return total;
 }

@@ -12,11 +12,11 @@ target_sources(
         Roctx.cpp
     PUBLIC
         FILE_SET HEADERS
-        FILES
-            Nvtx.h
-            ProfileReport.h
-            ProfileTrace.h
-            ProfileZones.h
-            Profiler.h
-            Roctx.h
+            FILES
+                Nvtx.h
+                ProfileReport.h
+                ProfileTrace.h
+                ProfileZones.h
+                Profiler.h
+                Roctx.h
 )

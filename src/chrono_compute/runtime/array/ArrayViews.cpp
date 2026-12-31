@@ -185,8 +185,11 @@ AnyArray SplitComponents(const AnyArray& array, const DataType& scalar)
         DescribeContiguousStrides(components, scalar.GetSize());
 
     return AnyArray(
-        array.GetBuffer(), scalar, Join(array.GetShape(), components),
-        Join(array.GetStrides(), component_strides), array.GetOffset()
+        array.GetBuffer(),
+        scalar,
+        Join(array.GetShape(), components),
+        Join(array.GetStrides(), component_strides),
+        array.GetOffset()
     );
 }
 
@@ -268,9 +271,7 @@ AnyArray AnyArray::operator[](const std::vector<ArrayIndex>& indices) const
     }
 
     const AnyArray view(m_buffer, m_dtype, shape, strides, static_cast<size_t>(offset));
-    return KeepGradAndResources(view, *this, [&](const AnyArray& grad) {
-        return grad[indices];
-    });
+    return KeepGradAndResources(view, *this, [&](const AnyArray& grad) { return grad[indices]; });
 }
 
 AnyArray AnyArray::Transpose(const std::optional<std::vector<int32_t>>& axes) const

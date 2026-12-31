@@ -62,15 +62,11 @@ chrono_compute_embed_sources(
         chrono_compute/runtime/backends/prelude/Scalars.cuh
         chrono_compute/runtime/backends/prelude/Vectors.cuh
 )
-list(
-    JOIN
-    chrono_compute_cpu_kernel_options
-    " "
-    joined_cpu_kernel_options
-)
+list(JOIN chrono_compute_cpu_kernel_options " " joined_cpu_kernel_options)
 set_source_files_properties(
     CpuCompiler.cpp
-    TARGET_DIRECTORY chrono_compute
+    TARGET_DIRECTORY
+        chrono_compute
     PROPERTIES
         COMPILE_DEFINITIONS
             "CHRONO_COMPUTE_CPU_KERNEL_OPTIONS=\"${joined_cpu_kernel_options}\""

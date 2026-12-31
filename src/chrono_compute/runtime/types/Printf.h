@@ -194,16 +194,15 @@ struct PrintfFormat
 }
 // clang-format on
 #elif defined(__SLANG__)
-void SkipPrintf()
-{
-}
+void SkipPrintf() {}
 #endif
 
 }  // namespace chrono_compute
 
 #ifdef __SLANG__
 #ifdef CHRONO_COMPUTE_DEBUG
-#define Printf(format, ...) no_diff chrono_compute::PrintfFormat(getStringHash(format)).Write(__VA_ARGS__)
+#define Printf(format, ...)                                                                        \
+    no_diff chrono_compute::PrintfFormat(getStringHash(format)).Write(__VA_ARGS__)
 #else
 #define Printf(format, ...) chrono_compute::SkipPrintf()
 #endif

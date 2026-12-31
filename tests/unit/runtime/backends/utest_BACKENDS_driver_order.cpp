@@ -67,7 +67,10 @@ class BACKENDS_driver_order : public DeviceTest {
         const cuda::MappedBuffer from(source.GetBuffer());
         const cuda::MappedBuffer to(target.GetBuffer());
         m_context->Call(
-            m_context->GetApi().copy_memory, to.GetPtr(), from.GetPtr(), sizeof(int32_t),
+            m_context->GetApi().copy_memory,
+            to.GetPtr(),
+            from.GetPtr(),
+            sizeof(int32_t),
             m_driver_stream.get()
         );
     }

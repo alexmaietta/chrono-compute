@@ -126,7 +126,8 @@ TEST_F(GRAPHICS_bottom_level_acceleration_structure, traces_each_of_its_geometri
         {{10.0f, 0.0f, 2.0f}, {11.0f, 0.0f, 2.0f}, {10.0f, 1.0f, 2.0f}}, GetStream()
     );
     const BottomLevelAccelerationStructure bottom_level(
-        {TriangleGeometry{MakeTriangle(0.0f), MakeIndices()}, TriangleGeometry{far_triangle}}, {},
+        {TriangleGeometry{MakeTriangle(0.0f), MakeIndices()}, TriangleGeometry{far_triangle}},
+        {},
         GetStream()
     );
     const uint64_t id = PlaceOne(bottom_level, identity).GetId(0);
@@ -222,7 +223,8 @@ TEST_F(GRAPHICS_bottom_level_acceleration_structure, refits_a_bottom_level_once_
     EXPECT_THROW(
         RefitBottomLevels(
             {bottom_level, bottom_level},
-            {MakeTriangleGeometries(1.0f), MakeTriangleGeometries(2.0f)}, GetStream()
+            {MakeTriangleGeometries(1.0f), MakeTriangleGeometries(2.0f)},
+            GetStream()
         ),
         ArgumentError
     );

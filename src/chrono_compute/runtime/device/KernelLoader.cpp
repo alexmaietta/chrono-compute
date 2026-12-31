@@ -130,12 +130,14 @@ KernelProgress KernelLoader::GetProgress()
     }
     if (m_generating)
         progress.loading.push_back(
-            {m_generating->code.name, KernelStage::Generating,
+            {m_generating->code.name,
+             KernelStage::Generating,
              ToSeconds(now - *m_generating->timing.start)}
         );
 
     std::sort(
-        progress.loading.begin(), progress.loading.end(),
+        progress.loading.begin(),
+        progress.loading.end(),
         [](const LoadingKernel& left, const LoadingKernel& right) {
             return left.elapsed_seconds > right.elapsed_seconds;
         }
@@ -315,7 +317,8 @@ void KernelLoader::GenerateNext(std::unique_lock<std::mutex>& lock)
     m_generating.reset();
     KeepMessages(deferral);
     ReportEnd(
-        pending->code.name, failure ? "failed to generate code" : "finished generating code",
+        pending->code.name,
+        failure ? "failed to generate code" : "finished generating code",
         pending->timing
     );
     if (failure)
@@ -337,10 +340,14 @@ void KernelLoader::ReportEnd(const std::string& name, const char* outcome, const
     if (!timing.is_reported)
         return;
     m_messages.push_back(
-        {LogLevel::Info, FormatText(
-                             "Kernel {} {} on device '{}' after {} s", name, outcome, m_alias,
-                             ToSeconds(Clock::now() - *timing.start)
-                         )}
+        {LogLevel::Info,
+         FormatText(
+             "Kernel {} {} on device '{}' after {} s",
+             name,
+             outcome,
+             m_alias,
+             ToSeconds(Clock::now() - *timing.start)
+         )}
     );
 }
 
@@ -352,10 +359,14 @@ void KernelLoader::ReportIfSlow(const std::string& name, const char* activity, T
         return;
 
     m_messages.push_back(
-        {LogLevel::Info, FormatText(
-                             "Kernel {} is still {} on device '{}' after {} s", name, activity,
-                             m_alias, ToSeconds(now - *timing.start)
-                         )}
+        {LogLevel::Info,
+         FormatText(
+             "Kernel {} is still {} on device '{}' after {} s",
+             name,
+             activity,
+             m_alias,
+             ToSeconds(now - *timing.start)
+         )}
     );
     timing.next_report *= 2;
     timing.is_reported = true;

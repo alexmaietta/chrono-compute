@@ -46,8 +46,10 @@ std::vector<float> LoadEveryTexel(const Texture2D& texture, const Stream& stream
     const int32_t count = static_cast<int32_t>(texture.GetWidth() * texture.GetHeight());
     const Array<float, 2> texels = Zeros<float, 2>({count, texel_channels}, stream);
     Launch(
-        texture_view_test::LoadEveryTexel, {static_cast<uint32_t>(count), 1, 1},
-        {texture, 0, texels}, stream
+        texture_view_test::LoadEveryTexel,
+        {static_cast<uint32_t>(count), 1, 1},
+        {texture, 0, texels},
+        stream
     );
     return texels.List(stream);
 }
@@ -136,20 +138,29 @@ TEST_P(TEXTURE_views, stores_every_decoded_srgb_value_as_its_code)
         const float linear = static_cast<float>(ConvertSrgbToLinear(code));
         const float alpha = code / 255.0f;
         writes.insert(
-            writes.end(), {static_cast<float>(code % srgb_side),
-                           static_cast<float>(code / srgb_side), 0, linear, linear, linear, alpha}
+            writes.end(),
+            {static_cast<float>(code % srgb_side),
+             static_cast<float>(code / srgb_side),
+             0,
+             linear,
+             linear,
+             linear,
+             alpha}
         );
         expected.insert(expected.end(), texel_channels, static_cast<uint8_t>(code));
     }
     const TextureAllocation writable_srgb = {1, true, TextureFormat::Rgba8UnormSrgb};
     const Texture2D texture(
-        stream, {srgb_side, srgb_side, 1, texel_channels, ScalarType::UInt8, writable_srgb},
+        stream,
+        {srgb_side, srgb_side, 1, texel_channels, ScalarType::UInt8, writable_srgb},
         DescribeMode()
     );
 
     Launch(
-        texture_view_test::StoreImage, {srgb_code_count, 1, 1},
-        {texture, UploadRows(writes, write_columns, stream), 0}, stream
+        texture_view_test::StoreImage,
+        {srgb_code_count, 1, 1},
+        {texture, UploadRows(writes, write_columns, stream), 0},
+        stream
     );
 
     const Array<uint8_t, 3> stored =
@@ -169,12 +180,16 @@ TEST_P(TEXTURE_views, stores_each_encoding_into_every_level)
     const std::vector<float> level_one_write = {0, 0, 0, 0.6f, 0, 1, 0};
 
     Launch(
-        texture_view_test::StoreImage, {1, 1, 1},
-        {bytes, UploadRows(level_zero_write, write_columns, stream), 0}, stream
+        texture_view_test::StoreImage,
+        {1, 1, 1},
+        {bytes, UploadRows(level_zero_write, write_columns, stream), 0},
+        stream
     );
     Launch(
-        texture_view_test::StoreImage, {1, 1, 1},
-        {bytes, UploadRows(level_one_write, write_columns, stream), 1}, stream
+        texture_view_test::StoreImage,
+        {1, 1, 1},
+        {bytes, UploadRows(level_one_write, write_columns, stream), 1},
+        stream
     );
 
     const Array<uint8_t, 3> level_zero = Zeros<uint8_t, 3>({2, 2, 4}, stream);
@@ -192,8 +207,10 @@ TEST_P(TEXTURE_views, stores_each_encoding_into_every_level)
     const Texture2D srgb(stream, {2, 1, 1, 4, ScalarType::UInt8, writable_srgb}, DescribeMode());
     const std::vector<float> srgb_write = {1, 0, 0, 1, linear_of_srgb_128, 0, 0.6f};
     Launch(
-        texture_view_test::StoreImage, {1, 1, 1},
-        {srgb, UploadRows(srgb_write, write_columns, stream), 0}, stream
+        texture_view_test::StoreImage,
+        {1, 1, 1},
+        {srgb, UploadRows(srgb_write, write_columns, stream), 0},
+        stream
     );
     const Array<uint8_t, 3> srgb_texels = Zeros<uint8_t, 3>({1, 2, 4}, stream);
     srgb.CopyTo(srgb_texels, stream);
@@ -208,8 +225,10 @@ TEST_P(TEXTURE_views, stores_each_encoding_into_every_level)
     const auto store_second_texel = [&](const Texture1D& texture, float value) {
         const std::vector<float> write = {1, 0, 0, value, 0, 0, 0};
         Launch(
-            texture_view_test::StoreLine, {1, 1, 1},
-            {texture, UploadRows(write, write_columns, stream), 0}, stream
+            texture_view_test::StoreLine,
+            {1, 1, 1},
+            {texture, UploadRows(write, write_columns, stream), 0},
+            stream
         );
     };
     store_second_texel(unsigned_ints, 4000000.0f);
@@ -235,8 +254,10 @@ TEST_P(TEXTURE_views, stores_volume_texels)
     const std::vector<float> volume_write = {1, 0, 1, 7, 0, 0, 0};
 
     Launch(
-        texture_view_test::StoreVolume, {1, 1, 1},
-        {volume, UploadRows(volume_write, write_columns, stream), 0}, stream
+        texture_view_test::StoreVolume,
+        {1, 1, 1},
+        {volume, UploadRows(volume_write, write_columns, stream), 0},
+        stream
     );
 
     const Array<float, 3> volume_texels = Zeros<float, 3>({2, 2, 2}, stream);
@@ -254,8 +275,10 @@ TEST_P(TEXTURE_views, stores_cube_faces)
     const std::vector<float> face_write = {0, 1, 4, 3, 0, 0, 0};
 
     Launch(
-        texture_view_test::StoreCubeFace, {1, 1, 1},
-        {cube, UploadRows(face_write, write_columns, stream), 0}, stream
+        texture_view_test::StoreCubeFace,
+        {1, 1, 1},
+        {cube, UploadRows(face_write, write_columns, stream), 0},
+        stream
     );
 
     const Array<float, 3> face_texels = Zeros<float, 3>({6, 2, 2}, stream);
@@ -273,12 +296,16 @@ TEST_P(TEXTURE_views, decodes_compressed_blocks)
     const std::vector<uint8_t> one_dark_texel = {0xff, 0x00, 0x00, 0x80, 0x00, 0x00, 0x00, 0x00};
     const std::array<int32_t, 3> one_block = {1, 1, 8};
     const Texture2D colors(
-        UploadVolume(red_and_blue_rows, one_block, stream), stream,
-        {1, false, TextureFormat::Bc1RgbaUnorm}, DescribeClosestMode(GetParam())
+        UploadVolume(red_and_blue_rows, one_block, stream),
+        stream,
+        {1, false, TextureFormat::Bc1RgbaUnorm},
+        DescribeClosestMode(GetParam())
     );
     const Texture2D reds(
-        UploadVolume(one_dark_texel, one_block, stream), stream,
-        {1, false, TextureFormat::Bc4RUnorm}, DescribeClosestMode(GetParam())
+        UploadVolume(one_dark_texel, one_block, stream),
+        stream,
+        {1, false, TextureFormat::Bc4RUnorm},
+        DescribeClosestMode(GetParam())
     );
 
     std::vector<float> expected_colors;
@@ -308,11 +335,16 @@ TEST_F(TEXTURE_views_across_modes, decodes_every_compressed_format_in_software)
         float tolerance;
     };
     const Expectation expectations[] = {
-        {TextureFormat::Bc1RgbaUnorm, loose_colors}, {TextureFormat::Bc2RgbaUnorm, loose_colors},
-        {TextureFormat::Bc3RgbaUnorm, loose_colors}, {TextureFormat::Bc4RUnorm, loose_scalars},
-        {TextureFormat::Bc4RSnorm, loose_scalars},   {TextureFormat::Bc5RgUnorm, loose_scalars},
-        {TextureFormat::Bc5RgSnorm, loose_scalars},  {TextureFormat::Bc6hRgbUfloat, exact},
-        {TextureFormat::Bc6hRgbFloat, exact},        {TextureFormat::Bc7RgbaUnorm, same_code}
+        {TextureFormat::Bc1RgbaUnorm, loose_colors},
+        {TextureFormat::Bc2RgbaUnorm, loose_colors},
+        {TextureFormat::Bc3RgbaUnorm, loose_colors},
+        {TextureFormat::Bc4RUnorm, loose_scalars},
+        {TextureFormat::Bc4RSnorm, loose_scalars},
+        {TextureFormat::Bc5RgUnorm, loose_scalars},
+        {TextureFormat::Bc5RgSnorm, loose_scalars},
+        {TextureFormat::Bc6hRgbUfloat, exact},
+        {TextureFormat::Bc6hRgbFloat, exact},
+        {TextureFormat::Bc7RgbaUnorm, same_code}
     };
 
     const Stream stream = GetStream();
@@ -345,7 +377,9 @@ TEST_F(TEXTURE_software_views, interpolates_compressed_scalars_exactly_in_softwa
     const Stream stream = GetStream();
     const std::vector<uint8_t> every_index = {255, 0, 0x88, 0xc6, 0xfa, 0x88, 0xc6, 0xfa};
     const Texture2D texture(
-        UploadVolume(every_index, {1, 1, 8}, stream), stream, {1, false, TextureFormat::Bc4RUnorm},
+        UploadVolume(every_index, {1, 1, 8}, stream),
+        stream,
+        {1, false, TextureFormat::Bc4RUnorm},
         DescribeClosestMode(TextureMode::Software)
     );
 
@@ -361,7 +395,8 @@ TEST_F(TEXTURE_software_views, decodes_only_the_blocks_a_copy_touches)
     const Stream stream = GetStream();
     const std::vector<uint8_t> white = {0xff, 0xff, 0, 0, 0, 0, 0, 0};
     const Texture2D texture(
-        stream, {8, 8, 1, 1, ScalarType::Float32, {1, false, TextureFormat::Bc4RUnorm}},
+        stream,
+        {8, 8, 1, 1, ScalarType::Float32, {1, false, TextureFormat::Bc4RUnorm}},
         DescribeClosestMode(TextureMode::Software)
     );
 
@@ -380,8 +415,10 @@ TEST_P(TEXTURE_views, starts_zeroed_and_skips_stores_without_surface_access)
     const std::vector<float> write = {0, 0, 0, 9, 0, 0, 0};
 
     Launch(
-        texture_view_test::StoreImage, {1, 1, 1},
-        {texture, UploadRows(write, write_columns, stream), 0}, stream
+        texture_view_test::StoreImage,
+        {1, 1, 1},
+        {texture, UploadRows(write, write_columns, stream), 0},
+        stream
     );
 
     const Array<float, 2> texels = Zeros<float, 2>({1, 2}, stream);
@@ -393,11 +430,19 @@ TEST_P(TEXTURE_views, starts_zeroed_and_skips_stores_without_surface_access)
 TEST_F(TEXTURE_views_across_modes, loads_and_stores_every_texel_kind_alike)
 {
     const Stream stream = GetStream();
-    const ScalarType dtypes[] = {ScalarType::UInt8,   ScalarType::Int8,   ScalarType::UInt16,
-                                 ScalarType::Int16,   ScalarType::UInt32, ScalarType::Int32,
-                                 ScalarType::Float16, ScalarType::Float32};
-    const std::vector<float> writes = {0, 0, 0, -0.75f, 0.3f,  1.5f,  300.25f,
-                                       1, 1, 0, 0.5f,   -2.0f, 65.0f, 0.0001f};
+    const ScalarType dtypes[] = {
+        ScalarType::UInt8,
+        ScalarType::Int8,
+        ScalarType::UInt16,
+        ScalarType::Int16,
+        ScalarType::UInt32,
+        ScalarType::Int32,
+        ScalarType::Float16,
+        ScalarType::Float32
+    };
+    const std::vector<float> writes = {
+        0, 0, 0, -0.75f, 0.3f, 1.5f, 300.25f, 1, 1, 0, 0.5f, -2.0f, 65.0f, 0.0001f
+    };
     const TextureAllocation writable = {1, true};
 
     for (const ScalarType dtype : dtypes)
@@ -422,8 +467,10 @@ TEST_F(TEXTURE_views_across_modes, loads_and_stores_every_texel_kind_alike)
             const int64_t sampler_rounding_ulps = is_normalized ? 1 : 0;
 
             ExpectTexelsWithinUlps(
-                LoadEveryTexel(hardware, stream), LoadEveryTexel(software, stream),
-                sampler_rounding_ulps, kind
+                LoadEveryTexel(hardware, stream),
+                LoadEveryTexel(software, stream),
+                sampler_rounding_ulps,
+                kind
             );
 
             const Array<float, 2> stored = UploadRows(writes, write_columns, stream);
@@ -475,7 +522,9 @@ TEST_F(TEXTURE_views_across_modes, samples_an_array_that_mixes_both_modes)
     const Array<float, 2> texels = UploadRows<float>({1, 2, 3, 4}, 2, stream);
     const Texture2D hardware(texels, stream);
     const Texture2D software(
-        UploadRows<float>({5, 6, 7, 8}, 2, stream), stream, {},
+        UploadRows<float>({5, 6, 7, 8}, 2, stream),
+        stream,
+        {},
         DescribeSampling(TextureMode::Software)
     );
     const Array<Texture2DView> views(

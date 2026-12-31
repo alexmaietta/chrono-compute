@@ -53,8 +53,11 @@ void BindHeightfield(nb::module_& module)
                     {border, hardware_casting}
                 );
             },
-            "heights"_a, "spacing"_a, "border"_a = 0,
-            "hardware_casting"_a = HeightfieldCasting::March, "stream"_a = nb::none()
+            "heights"_a,
+            "spacing"_a,
+            "border"_a = 0,
+            "hardware_casting"_a = HeightfieldCasting::March,
+            "stream"_a = nb::none()
         )
         .def(StructureMembers())
         .def_prop_rw(
@@ -86,7 +89,8 @@ void BindHeightfield(nb::module_& module)
                 else
                     heightfield.Refit(chosen);
             },
-            "grids"_a = nb::none(), "stream"_a = nb::none()
+            "grids"_a = nb::none(),
+            "stream"_a = nb::none()
         )
         .def(
             "set_region",
@@ -98,7 +102,9 @@ void BindHeightfield(nb::module_& module)
                     ConvertRegion(region), heights, ChooseStream(stream, heightfield.GetDevice())
                 );
             },
-            "region"_a, "heights"_a, "stream"_a = nb::none()
+            "region"_a,
+            "heights"_a,
+            "stream"_a = nb::none()
         )
         .def(
             "refit_region",
@@ -107,7 +113,8 @@ void BindHeightfield(nb::module_& module)
                     ConvertRegion(region), ChooseStream(stream, heightfield.GetDevice())
                 );
             },
-            "region"_a, "stream"_a = nb::none()
+            "region"_a,
+            "stream"_a = nb::none()
         )
         .def(
             "refit_regions",
@@ -120,7 +127,10 @@ void BindHeightfield(nb::module_& module)
                     regions, most_rows, most_columns, ChooseStream(stream, heightfield.GetDevice())
                 );
             },
-            "regions"_a, "most_rows"_a, "most_columns"_a, "stream"_a = nb::none()
+            "regions"_a,
+            "most_rows"_a,
+            "most_columns"_a,
+            "stream"_a = nb::none()
         );
 }
 

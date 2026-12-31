@@ -228,7 +228,8 @@ TEST_F(TYPES_gradients, quaternions_match_finite_differences)
 {
     ExpectFiniteDifferences(
         "Quaternions",
-        {0.1f, 0.2f, -0.3f, 0.9f, 0.4f, -0.1f, 0.2f, 0.85f, 0.6f, -0.5f, 0.7f, 0.35f}, 14,
+        {0.1f, 0.2f, -0.3f, 0.9f, 0.4f, -0.1f, 0.2f, 0.85f, 0.6f, -0.5f, 0.7f, 0.35f},
+        14,
         GetStream()
     );
 }
@@ -238,7 +239,8 @@ TEST_F(TYPES_gradients, transforms_match_finite_differences)
     ExpectFiniteDifferences(
         "Transforms",
         {0.5f, -1.0f, 0.75f, 0.1f, 0.2f, -0.3f, 0.9f, 1.0f, 0.25f, -0.5f, 0.4f, -0.1f, 0.2f, 0.85f},
-        6, GetStream()
+        6,
+        GetStream()
     );
 }
 
@@ -246,9 +248,27 @@ TEST_F(TYPES_gradients, spatial_vectors_match_finite_differences)
 {
     ExpectFiniteDifferences(
         "SpatialVectors",
-        {1.0f, -0.5f, 0.25f, 0.75f, 0.5f, -1.0f, 0.3f, 0.6f, -0.9f, 0.2f, -0.4f, 0.8f, 0.5f, -1.0f,
-         0.7f, 0.1f, 0.2f, -0.3f, 0.9f},
-        11, GetStream()
+        {1.0f,
+         -0.5f,
+         0.25f,
+         0.75f,
+         0.5f,
+         -1.0f,
+         0.3f,
+         0.6f,
+         -0.9f,
+         0.2f,
+         -0.4f,
+         0.8f,
+         0.5f,
+         -1.0f,
+         0.7f,
+         0.1f,
+         0.2f,
+         -0.3f,
+         0.9f},
+        11,
+        GetStream()
     );
     ExpectFiniteDifferences(
         "ApplySpatialMatrix", {1.0f, -0.5f, 0.25f, 0.75f, 0.5f, -1.0f}, 1, GetStream()

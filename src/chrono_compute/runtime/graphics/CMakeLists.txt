@@ -9,12 +9,12 @@ target_sources(
         RenderPass.cpp
     PUBLIC
         FILE_SET HEADERS
-        FILES
-            AccelerationStructures.slang
-            BottomLevelAccelerationStructure.h
-            GraphicsPipeline.h
-            InstanceAccelerationStructure.h
-            RenderPass.h
+            FILES
+                AccelerationStructures.slang
+                BottomLevelAccelerationStructure.h
+                GraphicsPipeline.h
+                InstanceAccelerationStructure.h
+                RenderPass.h
 )
 chrono_compute_add_kernels(
     chrono_compute

@@ -399,9 +399,8 @@ Vector<T, 3> QuatToRpy(const Quaternion<T>& q)
 
     const T half_sum = std::atan2(q.x + q.z, q.w - q.y);
     const T half_difference = std::atan2(q.z - q.x, q.w + q.y);
-    const T tilt = T(2) * std::atan2(
-                              std::hypot(q.w + q.y, q.z - q.x), std::hypot(q.w - q.y, q.x + q.z)
-                          );
+    const T tilt =
+        T(2) * std::atan2(std::hypot(q.w + q.y, q.z - q.x), std::hypot(q.w - q.y, q.x + q.z));
     return {wrap(half_sum - half_difference), tilt - T(0.5) * pi, wrap(half_sum + half_difference)};
 }
 

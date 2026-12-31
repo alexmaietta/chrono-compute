@@ -62,8 +62,10 @@ class MATH_double_float : public DeviceTest {
         const auto count = static_cast<int32_t>(points.size());
         const Array<Vec4, 2> values = Zeros<Vec4, 2>({count, 2}, GetStream());
         Launch(
-            math_test::EvaluateDoubleFloats, {static_cast<uint32_t>(count), 1, 1},
-            {Array<Vec4>(pairs, GetStream()), values}, GetStream()
+            math_test::EvaluateDoubleFloats,
+            {static_cast<uint32_t>(count), 1, 1},
+            {Array<Vec4>(pairs, GetStream()), values},
+            GetStream()
         );
         const std::vector<Vec4> found = values.List(GetStream());
 
@@ -73,7 +75,9 @@ class MATH_double_float : public DeviceTest {
             const Vec4& first = found[2 * row];
             const Vec4& second = found[2 * row + 1];
             evaluations.push_back(
-                {Join(first.x, first.y), Join(first.z, first.w), Join(second.x, second.y),
+                {Join(first.x, first.y),
+                 Join(first.z, first.w),
+                 Join(second.x, second.y),
                  Join(second.z, second.w)}
             );
         }
@@ -84,11 +88,30 @@ class MATH_double_float : public DeviceTest {
 using HostFunction = double (*)(double);
 
 constexpr HostFunction exponential_functions[] = {
-    std::exp,  std::expm1, std::log,   std::log1p, std::sinh, std::cosh,
-    std::tanh, std::asinh, std::atanh, std::atan, std::tan,
+    std::exp,
+    std::expm1,
+    std::log,
+    std::log1p,
+    std::sinh,
+    std::cosh,
+    std::tanh,
+    std::asinh,
+    std::atanh,
+    std::atan,
+    std::tan,
 };
 constexpr const char* exponential_names[] = {
-    "exp", "expm1", "log", "log1p", "sinh", "cosh", "tanh", "asinh", "atanh", "atan", "tan",
+    "exp",
+    "expm1",
+    "log",
+    "log1p",
+    "sinh",
+    "cosh",
+    "tanh",
+    "asinh",
+    "atanh",
+    "atan",
+    "tan",
 };
 constexpr int32_t exponential_count = static_cast<int32_t>(std::size(exponential_functions));
 constexpr int32_t tan_column = exponential_count - 1;
@@ -102,8 +125,10 @@ std::vector<double> EvaluateExponentials(const std::vector<double>& inputs, cons
     const int32_t count = static_cast<int32_t>(inputs.size());
     const Array<DoubleFloat, 2> values = Zeros<DoubleFloat, 2>({count, exponential_count}, stream);
     Launch(
-        math_test::EvaluateDoubleFloatExponentials, {static_cast<uint32_t>(count), 1, 1},
-        {Array<DoubleFloat>(pairs, stream), values}, stream
+        math_test::EvaluateDoubleFloatExponentials,
+        {static_cast<uint32_t>(count), 1, 1},
+        {Array<DoubleFloat>(pairs, stream), values},
+        stream
     );
 
     std::vector<double> found;
@@ -198,8 +223,15 @@ TEST_F(MATH_double_float, arctangents_match_double_in_every_direction)
     constexpr double planet_radius = 6378137.0;
     constexpr int direction_count = 360;
     std::vector<Point> points = {
-        {0.0, 0.0},  {1.0, 0.0},   {0.0, 1.0},  {-1.0, 0.0},  {0.0, -1.0},
-        {1.0, 1e-8}, {1e-8, -1.0}, {3.0, 1e-3}, {-1.0, 1e-8},
+        {0.0, 0.0},
+        {1.0, 0.0},
+        {0.0, 1.0},
+        {-1.0, 0.0},
+        {0.0, -1.0},
+        {1.0, 1e-8},
+        {1e-8, -1.0},
+        {3.0, 1e-3},
+        {-1.0, 1e-8},
     };
     for (int i = 0; i < direction_count; ++i)
     {
@@ -218,9 +250,26 @@ TEST_F(MATH_double_float, arctangents_match_double_in_every_direction)
 
 TEST_F(MATH_double_float, exponentials_and_hyperbolics_match_double)
 {
-    constexpr double magnitudes[] = {1e-12, 3e-7,   1.7e-3, 0.043, 0.13,  0.2499,
-                                     0.31,  0.3999, 0.55,   0.7,   0.999, 1.0,
-                                     1.01,  2.3,    7.7,    19.99, 41.3,  60.2};
+    constexpr double magnitudes[] = {
+        1e-12,
+        3e-7,
+        1.7e-3,
+        0.043,
+        0.13,
+        0.2499,
+        0.31,
+        0.3999,
+        0.55,
+        0.7,
+        0.999,
+        1.0,
+        1.01,
+        2.3,
+        7.7,
+        19.99,
+        41.3,
+        60.2
+    };
     std::vector<double> inputs;
     for (const double magnitude : magnitudes)
     {

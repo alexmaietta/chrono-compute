@@ -97,7 +97,8 @@ void RequireStorageFormat(const VulkanContext& context, const TextureDesc& desc)
     vkGetPhysicalDeviceFormatProperties(context.GetPhysicalDevice(), format, &properties);
     if ((properties.optimalTilingFeatures & VK_FORMAT_FEATURE_STORAGE_IMAGE_BIT) == 0)
         throw UnsupportedError(
-            "{} can't write Vulkan format {} from kernels", context.GetDeviceName(),
+            "{} can't write Vulkan format {} from kernels",
+            context.GetDeviceName(),
             static_cast<int>(format)
         );
 }
@@ -106,8 +107,13 @@ void RequireSupported(const VulkanContext& context, const VkImageCreateInfo& ima
 {
     VkImageFormatProperties limits = {};
     const VkResult result = vkGetPhysicalDeviceImageFormatProperties(
-        context.GetPhysicalDevice(), image.format, image.imageType, image.tiling, image.usage,
-        image.flags, &limits
+        context.GetPhysicalDevice(),
+        image.format,
+        image.imageType,
+        image.tiling,
+        image.usage,
+        image.flags,
+        &limits
     );
     if (result != VK_ERROR_FORMAT_NOT_SUPPORTED)
         Check(result, "Querying texture support");
@@ -121,8 +127,14 @@ void RequireSupported(const VulkanContext& context, const VkImageCreateInfo& ima
         throw UnsupportedError(
             "{} can't make a {}x{}x{} texture of Vulkan format {} with {} layers, {} levels and "
             "usage {}",
-            context.GetDeviceName(), image.extent.width, image.extent.height, image.extent.depth,
-            static_cast<int>(image.format), image.arrayLayers, image.mipLevels, image.usage
+            context.GetDeviceName(),
+            image.extent.width,
+            image.extent.height,
+            image.extent.depth,
+            static_cast<int>(image.format),
+            image.arrayLayers,
+            image.mipLevels,
+            image.usage
         );
 }
 
@@ -176,12 +188,14 @@ VkBufferImageCopy DescribeRegionCopy(const TextureDesc& desc, const VulkanRegion
     region.bufferOffset = copy.offset;
     region.imageSubresource = {level.aspectMask, texels.level, first_layer, layer_count};
     region.imageOffset = {
-        static_cast<int32_t>(texels.offset[0]), static_cast<int32_t>(texels.offset[1]),
+        static_cast<int32_t>(texels.offset[0]),
+        static_cast<int32_t>(texels.offset[1]),
         static_cast<int32_t>(first_slice)
     };
     region.imageExtent = {
         std::min(texels.extent.width, limits.width - texels.offset[0]),
-        std::min(texels.extent.height, limits.height - texels.offset[1]), slice_count
+        std::min(texels.extent.height, limits.height - texels.offset[1]),
+        slice_count
     };
     return region;
 }
@@ -257,10 +271,14 @@ std::optional<VulkanHandle<VkImageView>> CreateSampledView(
     VkImageSubresourceRange levels = DescribeLevel(desc, 0);
     levels.levelCount = desc.mip_count;
     return std::optional<VulkanHandle<VkImageView>>(
-        std::in_place, device,
+        std::in_place,
+        device,
         CreateView(
-            device, image,
-            {DescribeViewType(desc), DescribeVulkanFormat(desc.format), levels,
+            device,
+            image,
+            {DescribeViewType(desc),
+             DescribeVulkanFormat(desc.format),
+             levels,
              VK_IMAGE_USAGE_SAMPLED_BIT}
         ),
         vkDestroyImageView
@@ -278,10 +296,14 @@ std::optional<VulkanHandle<VkImageView>> CreateTargetView(
         return std::nullopt;
 
     return std::optional<VulkanHandle<VkImageView>>(
-        std::in_place, device,
+        std::in_place,
+        device,
         CreateView(
-            device, image,
-            {DescribeViewType(desc), DescribeVulkanFormat(desc.format), DescribeLevel(desc, 0),
+            device,
+            image,
+            {DescribeViewType(desc),
+             DescribeVulkanFormat(desc.format),
+             DescribeLevel(desc, 0),
              VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT}
         ),
         vkDestroyImageView
@@ -306,7 +328,8 @@ std::deque<VulkanHandle<VkImageView>> CreateLevelViews(
         views.emplace_back(
             device,
             CreateView(
-                device, image,
+                device,
+                image,
                 {type, format, DescribeLevel(desc, level), VK_IMAGE_USAGE_STORAGE_BIT}
             ),
             vkDestroyImageView
@@ -425,7 +448,15 @@ void RecordTransition(VkCommandBuffer commands, const ImageTransition& transitio
     barrier.image = transition.image;
     barrier.subresourceRange = transition.range;
     vkCmdPipelineBarrier(
-        commands, transition.source_stage, transition.target_stage, 0, 0, nullptr, 0, nullptr, 1,
+        commands,
+        transition.source_stage,
+        transition.target_stage,
+        0,
+        0,
+        nullptr,
+        0,
+        nullptr,
+        1,
         &barrier
     );
 }
@@ -510,9 +541,15 @@ void VulkanTexture::RecordWrite(VkCommandBuffer commands, const VulkanRegionCopy
 
     const VkImageSubresourceRange level = DescribeLevel(m_desc, copy.region.level);
     RecordTransition(
-        commands, {m_image.Get(), level, m_layout, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
-                   VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, VK_ACCESS_MEMORY_WRITE_BIT,
-                   VK_PIPELINE_STAGE_TRANSFER_BIT, VK_ACCESS_TRANSFER_WRITE_BIT}
+        commands,
+        {m_image.Get(),
+         level,
+         m_layout,
+         VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+         VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,
+         VK_ACCESS_MEMORY_WRITE_BIT,
+         VK_PIPELINE_STAGE_TRANSFER_BIT,
+         VK_ACCESS_TRANSFER_WRITE_BIT}
     );
 
     const VkBufferImageCopy region = DescribeRegionCopy(m_desc, copy);
@@ -522,9 +559,14 @@ void VulkanTexture::RecordWrite(VkCommandBuffer commands, const VulkanRegionCopy
 
     RecordTransition(
         commands,
-        {m_image.Get(), level, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, m_layout,
-         VK_PIPELINE_STAGE_TRANSFER_BIT, VK_ACCESS_TRANSFER_WRITE_BIT,
-         VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT}
+        {m_image.Get(),
+         level,
+         VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+         m_layout,
+         VK_PIPELINE_STAGE_TRANSFER_BIT,
+         VK_ACCESS_TRANSFER_WRITE_BIT,
+         VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,
+         VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT}
     );
 }
 
@@ -533,9 +575,14 @@ void VulkanTexture::RecordRead(VkCommandBuffer commands, const VulkanRegionCopy&
     const VkImageSubresourceRange level = DescribeLevel(m_desc, copy.region.level);
     RecordTransition(
         commands,
-        {m_image.Get(), level, DescribeCurrentLayout(), VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
-         VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, VK_ACCESS_MEMORY_WRITE_BIT,
-         VK_PIPELINE_STAGE_TRANSFER_BIT, VK_ACCESS_TRANSFER_READ_BIT}
+        {m_image.Get(),
+         level,
+         DescribeCurrentLayout(),
+         VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+         VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,
+         VK_ACCESS_MEMORY_WRITE_BIT,
+         VK_PIPELINE_STAGE_TRANSFER_BIT,
+         VK_ACCESS_TRANSFER_READ_BIT}
     );
 
     const VkBufferImageCopy region = DescribeRegionCopy(m_desc, copy);
@@ -544,8 +591,15 @@ void VulkanTexture::RecordRead(VkCommandBuffer commands, const VulkanRegionCopy&
     );
 
     RecordTransition(
-        commands, {m_image.Get(), level, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, m_layout,
-                   VK_PIPELINE_STAGE_TRANSFER_BIT, 0, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, 0}
+        commands,
+        {m_image.Get(),
+         level,
+         VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+         m_layout,
+         VK_PIPELINE_STAGE_TRANSFER_BIT,
+         0,
+         VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,
+         0}
     );
 }
 
@@ -554,9 +608,14 @@ void VulkanTexture::RecordBlit(VkCommandBuffer commands, const VulkanBlitTarget&
     const VkImageSubresourceRange level = DescribeLevel(m_desc, 0);
     RecordTransition(
         commands,
-        {m_image.Get(), level, DescribeCurrentLayout(), VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
-         VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, VK_ACCESS_MEMORY_WRITE_BIT,
-         VK_PIPELINE_STAGE_TRANSFER_BIT, VK_ACCESS_TRANSFER_READ_BIT}
+        {m_image.Get(),
+         level,
+         DescribeCurrentLayout(),
+         VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+         VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,
+         VK_ACCESS_MEMORY_WRITE_BIT,
+         VK_PIPELINE_STAGE_TRANSFER_BIT,
+         VK_ACCESS_TRANSFER_READ_BIT}
     );
 
     const VkImageSubresourceLayers color = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1};
@@ -570,13 +629,26 @@ void VulkanTexture::RecordBlit(VkCommandBuffer commands, const VulkanBlitTarget&
         static_cast<int32_t>(target.extent.width), static_cast<int32_t>(target.extent.height), 1
     };
     vkCmdBlitImage(
-        commands, m_image.Get(), VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, target.image,
-        VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &blit, target.filter
+        commands,
+        m_image.Get(),
+        VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+        target.image,
+        VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+        1,
+        &blit,
+        target.filter
     );
 
     RecordTransition(
-        commands, {m_image.Get(), level, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, m_layout,
-                   VK_PIPELINE_STAGE_TRANSFER_BIT, 0, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, 0}
+        commands,
+        {m_image.Get(),
+         level,
+         VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+         m_layout,
+         VK_PIPELINE_STAGE_TRANSFER_BIT,
+         0,
+         VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,
+         0}
     );
 }
 
@@ -586,33 +658,59 @@ void VulkanTexture::RecordCopy(VkCommandBuffer commands, const VulkanTexture& so
     const VkImageSubresourceRange source_levels = source.DescribeAllLevels();
     RecordTransition(
         commands,
-        {source.GetHandle(), source_levels, source.DescribeCurrentLayout(),
-         VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,
-         VK_ACCESS_MEMORY_WRITE_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_ACCESS_TRANSFER_READ_BIT}
+        {source.GetHandle(),
+         source_levels,
+         source.DescribeCurrentLayout(),
+         VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+         VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,
+         VK_ACCESS_MEMORY_WRITE_BIT,
+         VK_PIPELINE_STAGE_TRANSFER_BIT,
+         VK_ACCESS_TRANSFER_READ_BIT}
     );
     RecordTransition(
         commands,
-        {m_image.Get(), target_levels, VK_IMAGE_LAYOUT_UNDEFINED,
-         VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,
-         VK_ACCESS_MEMORY_WRITE_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_ACCESS_TRANSFER_WRITE_BIT}
+        {m_image.Get(),
+         target_levels,
+         VK_IMAGE_LAYOUT_UNDEFINED,
+         VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+         VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,
+         VK_ACCESS_MEMORY_WRITE_BIT,
+         VK_PIPELINE_STAGE_TRANSFER_BIT,
+         VK_ACCESS_TRANSFER_WRITE_BIT}
     );
 
     const std::vector<VkImageCopy> copies = DescribeTextureCopies(m_desc);
     vkCmdCopyImage(
-        commands, source.GetHandle(), VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, m_image.Get(),
-        VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, static_cast<uint32_t>(copies.size()), copies.data()
+        commands,
+        source.GetHandle(),
+        VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+        m_image.Get(),
+        VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+        static_cast<uint32_t>(copies.size()),
+        copies.data()
     );
 
     RecordTransition(
         commands,
-        {source.GetHandle(), source_levels, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, source.m_layout,
-         VK_PIPELINE_STAGE_TRANSFER_BIT, 0, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, 0}
+        {source.GetHandle(),
+         source_levels,
+         VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+         source.m_layout,
+         VK_PIPELINE_STAGE_TRANSFER_BIT,
+         0,
+         VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,
+         0}
     );
     RecordTransition(
         commands,
-        {m_image.Get(), target_levels, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, m_layout,
-         VK_PIPELINE_STAGE_TRANSFER_BIT, VK_ACCESS_TRANSFER_WRITE_BIT,
-         VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT}
+        {m_image.Get(),
+         target_levels,
+         VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+         m_layout,
+         VK_PIPELINE_STAGE_TRANSFER_BIT,
+         VK_ACCESS_TRANSFER_WRITE_BIT,
+         VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,
+         VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT}
     );
     m_holds_texels = true;
 }
@@ -622,9 +720,14 @@ void VulkanTexture::RecordClear(VkCommandBuffer commands)
     const VkImageSubresourceRange levels = DescribeAllLevels();
     RecordTransition(
         commands,
-        {m_image.Get(), levels, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
-         VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, VK_ACCESS_MEMORY_WRITE_BIT,
-         VK_PIPELINE_STAGE_TRANSFER_BIT, VK_ACCESS_TRANSFER_WRITE_BIT}
+        {m_image.Get(),
+         levels,
+         VK_IMAGE_LAYOUT_UNDEFINED,
+         VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+         VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,
+         VK_ACCESS_MEMORY_WRITE_BIT,
+         VK_PIPELINE_STAGE_TRANSFER_BIT,
+         VK_ACCESS_TRANSFER_WRITE_BIT}
     );
 
     const VkClearColorValue zero = {};
@@ -634,9 +737,14 @@ void VulkanTexture::RecordClear(VkCommandBuffer commands)
 
     RecordTransition(
         commands,
-        {m_image.Get(), levels, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, m_layout,
-         VK_PIPELINE_STAGE_TRANSFER_BIT, VK_ACCESS_TRANSFER_WRITE_BIT,
-         VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT}
+        {m_image.Get(),
+         levels,
+         VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+         m_layout,
+         VK_PIPELINE_STAGE_TRANSFER_BIT,
+         VK_ACCESS_TRANSFER_WRITE_BIT,
+         VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,
+         VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT}
     );
     m_holds_texels = true;
 }
@@ -644,10 +752,15 @@ void VulkanTexture::RecordClear(VkCommandBuffer commands)
 void VulkanTexture::RecordTargetBegin(VkCommandBuffer commands)
 {
     RecordTransition(
-        commands, {m_image.Get(), DescribeLevel(m_desc, 0), DescribeCurrentLayout(),
-                   VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,
-                   VK_ACCESS_MEMORY_WRITE_BIT, VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,
-                   VK_ACCESS_COLOR_ATTACHMENT_READ_BIT | VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT}
+        commands,
+        {m_image.Get(),
+         DescribeLevel(m_desc, 0),
+         DescribeCurrentLayout(),
+         VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+         VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,
+         VK_ACCESS_MEMORY_WRITE_BIT,
+         VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,
+         VK_ACCESS_COLOR_ATTACHMENT_READ_BIT | VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT}
     );
     m_holds_texels = true;
 }
@@ -656,9 +769,13 @@ void VulkanTexture::RecordTargetEnd(VkCommandBuffer commands) const
 {
     RecordTransition(
         commands,
-        {m_image.Get(), DescribeLevel(m_desc, 0), VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
-         m_layout, VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,
-         VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,
+        {m_image.Get(),
+         DescribeLevel(m_desc, 0),
+         VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+         m_layout,
+         VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,
+         VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT,
+         VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,
          VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT}
     );
 }
@@ -669,9 +786,15 @@ void VulkanTexture::RecordFirstWrite(VkCommandBuffer commands)
         return;
 
     RecordTransition(
-        commands, {m_image.Get(), DescribeAllLevels(), VK_IMAGE_LAYOUT_UNDEFINED, m_layout,
-                   VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, 0, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,
-                   VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT}
+        commands,
+        {m_image.Get(),
+         DescribeAllLevels(),
+         VK_IMAGE_LAYOUT_UNDEFINED,
+         m_layout,
+         VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,
+         0,
+         VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,
+         VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT}
     );
     m_holds_texels = true;
 }

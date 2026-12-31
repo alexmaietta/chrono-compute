@@ -48,8 +48,10 @@ TEST_F(TYPES_quaternion, rotates_compose_and_invert_like_warp)
     const Array<Vec3> results = Zeros<Vec3>({4}, GetStream());
 
     Launch(
-        types_test::RotateVectors, {1, 1, 1},
-        {quarter_turn_about_z, rotations, {1.0f, 0.0f, 0.0f}, results}, GetStream()
+        types_test::RotateVectors,
+        {1, 1, 1},
+        {quarter_turn_about_z, rotations, {1.0f, 0.0f, 0.0f}, results},
+        GetStream()
     );
     const std::vector<Vec3> values = results.List(GetStream());
 
@@ -77,7 +79,9 @@ TEST_F(TYPES_quaternion, builds_rotations_from_an_axis_and_angle)
     const Array<Quat> result = Zeros<Quat>({1}, GetStream());
 
     Launch(
-        types_test::BuildRotation, {1, 1, 1}, {{0.0f, 0.0f, 1.0f}, quarter_turn, result},
+        types_test::BuildRotation,
+        {1, 1, 1},
+        {{0.0f, 0.0f, 1.0f}, quarter_turn, result},
         GetStream()
     );
     const Quat rotation = result.List(GetStream())[0];
@@ -104,15 +108,22 @@ TEST_F(TYPES_quaternion, converts_to_a_rotation_matrix)
 TEST_F(TYPES_quaternion, recovers_rotations_from_matrices_whichever_component_is_largest)
 {
     const std::vector<Quat> rotations = {
-        {0.0f, 0.0f, 0.0f, 1.0f},  {1.0f, 0.0f, 0.0f, 0.0f},  {0.0f, 1.0f, 0.0f, 0.0f},
-        {0.0f, 0.0f, 1.0f, 0.0f},  {0.5f, -0.5f, 0.5f, 0.5f}, {0.8f, 0.2f, 0.4f, -0.4f},
-        {0.2f, 0.8f, -0.4f, 0.4f}, {-0.4f, 0.2f, 0.8f, 0.4f},
+        {0.0f, 0.0f, 0.0f, 1.0f},
+        {1.0f, 0.0f, 0.0f, 0.0f},
+        {0.0f, 1.0f, 0.0f, 0.0f},
+        {0.0f, 0.0f, 1.0f, 0.0f},
+        {0.5f, -0.5f, 0.5f, 0.5f},
+        {0.8f, 0.2f, 0.4f, -0.4f},
+        {0.2f, 0.8f, -0.4f, 0.4f},
+        {-0.4f, 0.2f, 0.8f, 0.4f},
     };
     const Array<Quat> results = Zeros<Quat>({static_cast<int32_t>(rotations.size())}, GetStream());
 
     Launch(
-        types_test::ConvertFromMatrix, {static_cast<uint32_t>(rotations.size()), 1, 1},
-        {Array<Quat>(rotations, GetStream()), results}, GetStream()
+        types_test::ConvertFromMatrix,
+        {static_cast<uint32_t>(rotations.size()), 1, 1},
+        {Array<Quat>(rotations, GetStream()), results},
+        GetStream()
     );
 
     const std::vector<Quat> recovered = results.List(GetStream());
@@ -124,9 +135,14 @@ TEST_F(TYPES_quaternion, converts_roll_pitch_and_yaw_both_ways_even_in_gimbal_lo
 {
     const float quarter_turn = std::acos(0.0f);
     const std::vector<Vec3> angles = {
-        {0.0f, 0.0f, 0.0f},          {quarter_turn, 0.0f, 0.0f},  {0.0f, 0.0f, quarter_turn},
-        {0.3f, -0.7f, 2.9f},         {-3.0f, 1.2f, -2.5f},        {0.4f, quarter_turn, 0.0f},
-        {0.4f, quarter_turn, -1.1f}, {2.0f, -quarter_turn, 0.6f},
+        {0.0f, 0.0f, 0.0f},
+        {quarter_turn, 0.0f, 0.0f},
+        {0.0f, 0.0f, quarter_turn},
+        {0.3f, -0.7f, 2.9f},
+        {-3.0f, 1.2f, -2.5f},
+        {0.4f, quarter_turn, 0.0f},
+        {0.4f, quarter_turn, -1.1f},
+        {2.0f, -quarter_turn, 0.6f},
     };
     constexpr size_t regular_count = 5;
     const int32_t count = static_cast<int32_t>(angles.size());
@@ -135,8 +151,10 @@ TEST_F(TYPES_quaternion, converts_roll_pitch_and_yaw_both_ways_even_in_gimbal_lo
     const Array<Quat> rebuilt = Zeros<Quat>({count}, GetStream());
 
     Launch(
-        types_test::ConvertRollPitchYaw, {static_cast<uint32_t>(count), 1, 1},
-        {Array<Vec3>(angles, GetStream()), rotations, recovered, rebuilt}, GetStream()
+        types_test::ConvertRollPitchYaw,
+        {static_cast<uint32_t>(count), 1, 1},
+        {Array<Vec3>(angles, GetStream()), rotations, recovered, rebuilt},
+        GetStream()
     );
 
     const std::vector<Quat> expected = rotations.List(GetStream());
@@ -164,11 +182,15 @@ TEST_F(TYPES_quaternion, interpolates_at_a_constant_rate_along_the_shortest_arc)
     const Array<float> time_array(times, GetStream());
 
     Launch(
-        types_test::InterpolateRotations, {3, 1, 1},
-        {start, negated_quarter_turn, time_array, turning}, GetStream()
+        types_test::InterpolateRotations,
+        {3, 1, 1},
+        {start, negated_quarter_turn, time_array, turning},
+        GetStream()
     );
     Launch(
-        types_test::InterpolateRotations, {3, 1, 1}, {start, start, time_array, resting},
+        types_test::InterpolateRotations,
+        {3, 1, 1},
+        {start, start, time_array, resting},
         GetStream()
     );
 
@@ -206,9 +228,7 @@ TEST_F(TYPES_quaternion, match_between_the_host_and_kernels)
     const Array<Quat> rotations(std::vector<Quat>{turn}, GetStream());
     const Array<Vec3> results = Zeros<Vec3>({4}, GetStream());
 
-    Launch(
-        types_test::RotateVectors, {1, 1, 1}, {turn, rotations, point, results}, GetStream()
-    );
+    Launch(types_test::RotateVectors, {1, 1, 1}, {turn, rotations, point, results}, GetStream());
     const std::vector<Vec3> values = results.List(GetStream());
 
     ExpectNear(QuatRotate(turn, point), values[0]);
@@ -239,8 +259,10 @@ TEST_F(TYPES_quaternion, convert_and_blend_on_the_host_like_kernels)
     Launch(types_test::ConvertToMatrix, 1, {b, rows}, GetStream());
     Launch(types_test::ReadAxisAndAngle, 1, {b, turn}, GetStream());
     Launch(
-        types_test::InterpolateRotations, 1,
-        {a, b, Array<float>(std::vector<float>{time}, GetStream()), blended}, GetStream()
+        types_test::InterpolateRotations,
+        1,
+        {a, b, Array<float>(std::vector<float>{time}, GetStream()), blended},
+        GetStream()
     );
 
     const Mat33 matrix = QuatToMatrix(b);

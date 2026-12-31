@@ -23,12 +23,14 @@ LibrarySearch SearchHiprtc()
 
 std::vector<std::string> ListOptions(const std::string& arch)
 {
-    return {"-std=c++17",
-            "-w",
-            "-O3",
-            "-ffp-contract=off",
-            "-fno-slp-vectorize",
-            "--offload-arch=" + arch};
+    return {
+        "-std=c++17",
+        "-w",
+        "-O3",
+        "-ffp-contract=off",
+        "-fno-slp-vectorize",
+        "--offload-arch=" + arch
+    };
 }
 
 }  // namespace

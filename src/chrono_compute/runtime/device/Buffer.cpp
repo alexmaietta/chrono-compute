@@ -193,7 +193,8 @@ void Buffer::Fill(
         RequireRange(GetBackend(), offset, size);
         std::byte* const target = reinterpret_cast<std::byte*>(GetAddress() + offset);
         LaunchOnCpu(
-            FillComponents.code.name, [=](CpuPool& pool) { FillOnPool(pool, target, size, words); },
+            FillComponents.code.name,
+            [=](CpuPool& pool) { FillOnPool(pool, target, size, words); },
             stream
         );
         return;

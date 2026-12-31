@@ -45,7 +45,8 @@ void RequireLoss(const AnyArray& loss)
         dtype.kind == ElementKind::Scalar && dtype.IsDifferentiable() && loss.GetSize() == 1;
     if (!is_one_number)
         throw ArgumentError(
-            "A loss is one float32 or float64, not {} elements of {}", loss.GetSize(),
+            "A loss is one float32 or float64, not {} elements of {}",
+            loss.GetSize(),
             dtype.GetName()
         );
 

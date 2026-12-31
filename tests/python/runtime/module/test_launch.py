@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: BSD-3-Clause
-import chrono_compute as cc
 import numpy as np
 import pytest
+
+import chrono_compute as cc
 
 KERNELS = """
 #include "chrono_compute/runtime/types/ArrayView.h"
@@ -104,7 +105,10 @@ def test_specializes_generic_kernels_for_the_arrays_they_are_given(device: cc.De
 
     assert doubles.list() == [3.0, -4.0]
     assert integers.list() == [9, -12]
-    with pytest.raises(cc.ArgumentError, match="infer their type arguments from arrays, textures, numbers and structs"):
+    with pytest.raises(
+        cc.ArgumentError,
+        match="infer their type arguments from arrays, textures, numbers and structs",
+    ):
         cc.launch(scale, 2, inputs=[integers, "three"])
 
 
@@ -122,7 +126,9 @@ def test_launches_independent_kernels_together(module: cc.Module, device: cc.Dev
     first = cc.array([1.0, 2.0], dtype=cc.float32, device=device)
     second = cc.array([3.0], dtype=cc.float32, device=device)
 
-    cc.launch_together([cc.KernelLaunch(scale, 2, [first, 2]), cc.KernelLaunch(scale, 1, [second, 3])])
+    cc.launch_together(
+        [cc.KernelLaunch(scale, 2, [first, 2]), cc.KernelLaunch(scale, 1, [second, 3])]
+    )
 
     assert first.list() == [2.0, 4.0]
     assert second.list() == [9.0]

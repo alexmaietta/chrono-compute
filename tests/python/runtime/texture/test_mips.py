@@ -34,7 +34,15 @@ def test_builds_mip_levels_from_data_like_warp(device: cc.Device) -> None:
 
 
 def test_regenerates_levels_after_rewriting_the_base(device: cc.Device) -> None:
-    texture = cc.Texture3D(width=2, height=2, depth=2, num_channels=1, dtype=cc.float32, num_mip_levels=2, device=device)
+    texture = cc.Texture3D(
+        width=2,
+        height=2,
+        depth=2,
+        num_channels=1,
+        dtype=cc.float32,
+        num_mip_levels=2,
+        device=device,
+    )
     volume = np.arange(8, dtype=np.float32).reshape(2, 2, 2) * 0.25
     copied = cc.zeros((1, 1, 1), dtype=cc.float32, device=device)
 

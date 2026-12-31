@@ -99,7 +99,9 @@ struct SwingChain {
         const uint32_t count = static_cast<uint32_t>(states[0].GetSize());
         for (size_t index = 0; index + 1 < states.size(); ++index)
             Launch(
-                swing, {count, 1, 1}, {states[index], states[index + 1]},
+                swing,
+                {count, 1, 1},
+                {states[index], states[index + 1]},
                 BenchmarkDevice::GetStream()
             );
     }
@@ -132,7 +134,9 @@ void PlaySharedFactorBackward(benchmark::State& state)
     const uint32_t count = static_cast<uint32_t>(state.range(0));
     TimeBackward(state, state.range(0), step.next_angles, [&] {
         Launch(
-            GetKernel("Scale"), {count, 1, 1}, {step.angles, factor, step.next_angles},
+            GetKernel("Scale"),
+            {count, 1, 1},
+            {step.angles, factor, step.next_angles},
             BenchmarkDevice::GetStream()
         );
     });

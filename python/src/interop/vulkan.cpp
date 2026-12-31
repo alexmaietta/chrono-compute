@@ -67,14 +67,17 @@ void BindHandles(nb::module_& module)
     nb::class_<vulkan::DeviceHooks>(module, "DeviceHooks")
         .def(
             "__init__",
-            [](vulkan::DeviceHooks* hooks, const InstanceCreator& create_instance,
+            [](vulkan::DeviceHooks* hooks,
+               const InstanceCreator& create_instance,
                const PhysicalDeviceChooser& choose_physical_device,
                const DeviceCreator& create_device) {
                 new (hooks) vulkan::DeviceHooks(
                     DescribeHooks(create_instance, choose_physical_device, create_device)
                 );
             },
-            "create_instance"_a, "choose_physical_device"_a, "create_device"_a
+            "create_instance"_a,
+            "choose_physical_device"_a,
+            "create_device"_a
         );
 
     nb::class_<vulkan::DeviceHandles>(module, "DeviceHandles")
@@ -119,7 +122,9 @@ void BindQueueLock(nb::module_& module)
         .def(
             "__exit__",
             [](QueueLockScope& scope, nb::handle, nb::handle, nb::handle) { scope.lock.reset(); },
-            "exc_type"_a.none(), "exc_value"_a.none(), "traceback"_a.none()
+            "exc_type"_a.none(),
+            "exc_value"_a.none(),
+            "traceback"_a.none()
         );
 }
 
@@ -128,10 +133,12 @@ void BindFunctions(nb::module_& module)
     module.def("create_device", &vulkan::CreateDevice, "alias"_a, "hooks"_a);
     module.def(
         "get_device_handles",
-        [](const DeviceArgument& device) { return vulkan::GetDeviceHandles(device); }, "device"_a
+        [](const DeviceArgument& device) { return vulkan::GetDeviceHandles(device); },
+        "device"_a
     );
     module.def(
-        "get_queue_handle", [](const Stream& stream) { return vulkan::GetQueueHandle(stream); },
+        "get_queue_handle",
+        [](const Stream& stream) { return vulkan::GetQueueHandle(stream); },
         "stream"_a
     );
     module.def(
@@ -141,7 +148,10 @@ void BindFunctions(nb::module_& module)
                 device, ToHandle<VkImage>(image), desc, static_cast<VkImageLayout>(layout)
             );
         },
-        "device"_a, "image"_a, "desc"_a, "layout"_a
+        "device"_a,
+        "image"_a,
+        "desc"_a,
+        "layout"_a
     );
     module.def(
         "get_texture_handle",

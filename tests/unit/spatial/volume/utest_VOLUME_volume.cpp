@@ -73,9 +73,12 @@ class VOLUME_volume : public DeviceTest {
         );
         const Array<T> found = Empty<T>({static_cast<int32_t>(values.size())}, GetDevice());
         Launch(
-            kernel, {static_cast<uint32_t>(values.size()), 1, 1},
-            {volume.GetId(), Array<Vec3i>(stored_voxels, GetStream()),
-             Array<T>(values, GetStream()), found},
+            kernel,
+            {static_cast<uint32_t>(values.size()), 1, 1},
+            {volume.GetId(),
+             Array<Vec3i>(stored_voxels, GetStream()),
+             Array<T>(values, GetStream()),
+             found},
             GetStream()
         );
 
@@ -106,7 +109,8 @@ class VOLUME_volume : public DeviceTest {
         const Array<float> values = Empty<float>({count}, GetDevice());
         const Array<Vec3> gradients = Empty<Vec3>({count}, GetDevice());
         Launch(
-            volume_test::SampleFloats, {static_cast<uint32_t>(count), 1, 1},
+            volume_test::SampleFloats,
+            {static_cast<uint32_t>(count), 1, 1},
             {volume.GetId(), Array<Vec3>(points, GetStream()), sampling_mode, values, gradients},
             GetStream()
         );
@@ -122,8 +126,10 @@ class VOLUME_volume : public DeviceTest {
         const Array<int32_t> indices = Empty<int32_t>({count}, GetDevice());
         const Array<int32_t> voxel_count = Empty<int32_t>({1}, GetDevice());
         Launch(
-            volume_test::LookupIndices, {static_cast<uint32_t>(count), 1, 1},
-            {volume.GetId(), Array<Vec3i>(voxels, GetStream()), indices, voxel_count}, GetStream()
+            volume_test::LookupIndices,
+            {static_cast<uint32_t>(count), 1, 1},
+            {volume.GetId(), Array<Vec3i>(voxels, GetStream()), indices, voxel_count},
+            GetStream()
         );
         std::vector<int32_t> found = indices.List(GetStream());
         found.push_back(voxel_count.List(GetStream())[0]);
@@ -159,21 +165,26 @@ TEST_F(VOLUME_volume, stores_and_looks_up_every_value_type)
         volume_test::StoreAndLookupDoubles, 0.125, {1.0 / 3.0, -2.0, 3.0, 4.0}, dtype_for<double>
     );
     ExpectStoredValues<Vec3>(
-        volume_test::StoreAndLookupVec3, Vec3{-1.0f, -2.0f, -3.0f},
+        volume_test::StoreAndLookupVec3,
+        Vec3{-1.0f, -2.0f, -3.0f},
         {{1.0f, 2.0f, 3.0f}, {4.0f, 5.0f, 6.0f}, {7.0f, 8.0f, 9.0f}, {0.0f, 0.0f, 0.0f}},
         dtype_for<Vec3>
     );
     ExpectStoredValues<Vec3d>(
-        volume_test::StoreAndLookupVec3d, Vec3d{-1.0, -2.0, -3.0},
-        {{1.0, 2.0, 3.0}, {4.0, 5.0, 6.0}, {7.0, 8.0, 1.0 / 3.0}, {0.0, 0.0, 0.0}}, dtype_for<Vec3d>
+        volume_test::StoreAndLookupVec3d,
+        Vec3d{-1.0, -2.0, -3.0},
+        {{1.0, 2.0, 3.0}, {4.0, 5.0, 6.0}, {7.0, 8.0, 1.0 / 3.0}, {0.0, 0.0, 0.0}},
+        dtype_for<Vec3d>
     );
     ExpectStoredValues<Vec4>(
-        volume_test::StoreAndLookupVec4, Vec4{-1.0f, -2.0f, -3.0f, -4.0f},
+        volume_test::StoreAndLookupVec4,
+        Vec4{-1.0f, -2.0f, -3.0f, -4.0f},
         {{1.0f, 2.0f, 3.0f, 4.0f}, {5.0f, 6.0f, 7.0f, 8.0f}, {9.0f, 1.0f, 2.0f, 3.0f}, {}},
         dtype_for<Vec4>
     );
     ExpectStoredValues<Vec4d>(
-        volume_test::StoreAndLookupVec4d, Vec4d{-1.0, -2.0, -3.0, -4.0},
+        volume_test::StoreAndLookupVec4d,
+        Vec4d{-1.0, -2.0, -3.0, -4.0},
         {{1.0, 2.0, 3.0, 4.0}, {5.0, 6.0, 7.0, 8.0}, {9.0, 1.0, 2.0, 1.0 / 3.0}, {}},
         dtype_for<Vec4d>
     );
@@ -236,8 +247,10 @@ TEST_F(VOLUME_volume, samples_vector_grids_with_their_jacobian)
     const Array<Mat33> gradients = Empty<Mat33>({1}, GetDevice());
     const std::vector<Vec3> points = {{2.5f, 3.25f, 4.75f}};
     Launch(
-        volume_test::SampleVectors, {1, 1, 1},
-        {volume.GetId(), Array<Vec3>(points, GetStream()), values, gradients}, GetStream()
+        volume_test::SampleVectors,
+        {1, 1, 1},
+        {volume.GetId(), Array<Vec3>(points, GetStream()), values, gradients},
+        GetStream()
     );
 
     EXPECT_EQ(
@@ -261,8 +274,10 @@ TEST_F(VOLUME_volume, samples_integer_grids_at_the_closest_voxel)
     const std::vector<Vec3> points = {{1.5f, -0.4f, 2.2f}, {0.0f, -0.5f, 0.0f}};
     const Array<int32_t> values = Empty<int32_t>({2}, GetDevice());
     Launch(
-        volume_test::SampleIntsClosest, {2, 1, 1},
-        {volume.GetId(), Array<Vec3>(points, GetStream()), values}, GetStream()
+        volume_test::SampleIntsClosest,
+        {2, 1, 1},
+        {volume.GetId(), Array<Vec3>(points, GetStream()), values},
+        GetStream()
     );
 
     EXPECT_EQ(
@@ -309,9 +324,15 @@ TEST_F(VOLUME_volume, samples_external_data_through_index_grids)
         const Array<float> values = Empty<float>({count}, GetDevice());
         const Array<Vec3> gradients = Empty<Vec3>({count}, GetDevice());
         Launch(
-            volume_test::SampleIndexFloats, {static_cast<uint32_t>(count), 1, 1},
-            {volume.GetId(), Array<Vec3>(probes, GetStream()), sampling_mode, voxel_data,
-             background, values, gradients},
+            volume_test::SampleIndexFloats,
+            {static_cast<uint32_t>(count), 1, 1},
+            {volume.GetId(),
+             Array<Vec3>(probes, GetStream()),
+             sampling_mode,
+             voxel_data,
+             background,
+             values,
+             gradients},
             GetStream()
         );
         return std::make_pair(values.List(GetStream()), gradients.List(GetStream()));
@@ -354,9 +375,12 @@ TEST_F(VOLUME_volume, transforms_between_index_and_world_space)
     const Array<Vec3d, 2> widened = Empty<Vec3d, 2>({1, 4}, GetDevice());
 
     Launch(
-        volume_test::TransformPoints, {1, 1, 1},
-        {volume.GetId(), Array<Vec3>(std::vector<Vec3>{{1.0f, 2.0f, 3.0f}}, GetStream()),
-         transformed, widened},
+        volume_test::TransformPoints,
+        {1, 1, 1},
+        {volume.GetId(),
+         Array<Vec3>(std::vector<Vec3>{{1.0f, 2.0f, 3.0f}}, GetStream()),
+         transformed,
+         widened},
         GetStream()
     );
 

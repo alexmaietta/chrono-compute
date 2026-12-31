@@ -30,7 +30,12 @@ function(_chrono_compute_write_file)
 endfunction()
 
 function(_chrono_compute_write_header)
-    string(REPLACE "|" ";" files "${FILES}")
+    string(
+        REPLACE "|"
+        ";"
+        files
+        "${FILES}"
+    )
 
     if(FORMAT STREQUAL "sources")
         set(includes "#include \"chrono_compute/runtime/core/File.h\"\n")
@@ -95,10 +100,7 @@ function(chrono_compute_embed_file target)
         VERBATIM
     )
     add_custom_target(${target}_${ARG_VARIABLE} DEPENDS "${output}")
-    add_dependencies(
-        ${target}
-        ${target}_${ARG_VARIABLE}
-    )
+    add_dependencies(${target} ${target}_${ARG_VARIABLE})
     target_sources(${target} PRIVATE "${output}")
 endfunction()
 
@@ -106,7 +108,12 @@ function(_chrono_compute_embed_files target format)
     cmake_parse_arguments(PARSE_ARGV 2 ARG "" "HEADER;VARIABLE;BASE_DIR" "FILES")
     set(output "${CMAKE_CURRENT_BINARY_DIR}/${ARG_HEADER}")
     list(TRANSFORM ARG_FILES PREPEND "${ARG_BASE_DIR}/" OUTPUT_VARIABLE inputs)
-    string(REPLACE ";" "|" files "${ARG_FILES}")
+    string(
+        REPLACE ";"
+        "|"
+        files
+        "${ARG_FILES}"
+    )
 
     add_custom_command(
         OUTPUT
@@ -122,15 +129,8 @@ function(_chrono_compute_embed_files target format)
         VERBATIM
     )
     add_custom_target(${target}_${ARG_VARIABLE} DEPENDS "${output}")
-    add_dependencies(
-        ${target}
-        ${target}_${ARG_VARIABLE}
-    )
-    target_include_directories(
-        ${target}
-        PRIVATE
-            "${CMAKE_CURRENT_BINARY_DIR}"
-    )
+    add_dependencies(${target} ${target}_${ARG_VARIABLE})
+    target_include_directories(${target} PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 endfunction()
 
 function(chrono_compute_embed_sources target)

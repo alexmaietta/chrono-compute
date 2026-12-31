@@ -69,10 +69,10 @@ std::vector<AnyArray> RunCheckpointed(
     const std::optional<Stream>& stream
 )
 {
-    const auto call = [step](
-                          int32_t index, const std::vector<AnyArray>& current,
-                          const std::vector<AnyArray>& next
-                      ) { step(index, current, next); };
+    const auto call =
+        [step](
+            int32_t index, const std::vector<AnyArray>& current, const std::vector<AnyArray>& next
+        ) { step(index, current, next); };
     return autodiff::RunCheckpointed(
         call, states, step_count, ChooseStream(stream, states), {interval}
     );
@@ -88,8 +88,13 @@ void BindAutodiff(nb::module_& module)
     nb::exception<autodiff::GradientError>(autodiff, "GradientError", module.attr("Error").ptr());
 
     autodiff.def(
-        "gradcheck", &CheckGradients, "function"_a, "inputs"_a, "eps"_a = nb::none(),
-        "atol"_a = defaults.absolute_tolerance, "rtol"_a = defaults.relative_tolerance,
+        "gradcheck",
+        &CheckGradients,
+        "function"_a,
+        "inputs"_a,
+        "eps"_a = nb::none(),
+        "atol"_a = defaults.absolute_tolerance,
+        "rtol"_a = defaults.relative_tolerance,
         "stream"_a = nb::none(),
         nb::sig(
             "def gradcheck(function: collections.abc.Callable[..., "
@@ -107,18 +112,23 @@ void BindAutodiff(nb::module_& module)
             autodiff::GradCheckTape(recordable.tape, {eps, atol, rtol});
             return true;
         },
-        "tape"_a, "eps"_a = nb::none(), "atol"_a = defaults.absolute_tolerance,
+        "tape"_a,
+        "eps"_a = nb::none(),
+        "atol"_a = defaults.absolute_tolerance,
         "rtol"_a = defaults.relative_tolerance
     );
     autodiff.def(
         "jacobian",
-        [](const nb::callable& function, const std::vector<AnyArray>& inputs,
+        [](const nb::callable& function,
+           const std::vector<AnyArray>& inputs,
            const std::optional<Stream>& stream) {
             return ToDict(
                 autodiff::Jacobian(WrapFunction(function), inputs, ChooseStream(stream, inputs))
             );
         },
-        "function"_a, "inputs"_a, "stream"_a = nb::none(),
+        "function"_a,
+        "inputs"_a,
+        "stream"_a = nb::none(),
         nb::sig(
             "def jacobian(function: collections.abc.Callable[..., "
             "chrono_compute._chrono_compute.array | "
@@ -130,15 +140,20 @@ void BindAutodiff(nb::module_& module)
     );
     autodiff.def(
         "jacobian_fd",
-        [](const nb::callable& function, const std::vector<AnyArray>& inputs,
-           std::optional<double> eps, const std::optional<Stream>& stream) {
+        [](const nb::callable& function,
+           const std::vector<AnyArray>& inputs,
+           std::optional<double> eps,
+           const std::optional<Stream>& stream) {
             return ToDict(
                 autodiff::JacobianFd(
                     WrapFunction(function), inputs, ChooseStream(stream, inputs), eps
                 )
             );
         },
-        "function"_a, "inputs"_a, "eps"_a = nb::none(), "stream"_a = nb::none(),
+        "function"_a,
+        "inputs"_a,
+        "eps"_a = nb::none(),
+        "stream"_a = nb::none(),
         nb::sig(
             "def jacobian_fd(function: collections.abc.Callable[..., "
             "chrono_compute._chrono_compute.array | "
@@ -151,8 +166,13 @@ void BindAutodiff(nb::module_& module)
     );
 
     autodiff.def(
-        "run_checkpointed", &RunCheckpointed, "step"_a, "states"_a, "step_count"_a,
-        "interval"_a = nb::none(), "stream"_a = nb::none(),
+        "run_checkpointed",
+        &RunCheckpointed,
+        "step"_a,
+        "states"_a,
+        "step_count"_a,
+        "interval"_a = nb::none(),
+        "stream"_a = nb::none(),
         nb::sig(
             "def run_checkpointed(step: collections.abc.Callable[[int, "
             "list[chrono_compute._chrono_compute.array], "

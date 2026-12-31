@@ -59,7 +59,9 @@ class DerivativeChecker {
         if (m_mismatch_count != 0)
             throw GradientError(
                 "{} of {} derivatives differ from finite differences, the first is {}",
-                m_mismatch_count, m_derivative_count, m_first_mismatch
+                m_mismatch_count,
+                m_derivative_count,
+                m_first_mismatch
             );
     }
 
@@ -84,7 +86,8 @@ class DerivativeChecker {
             {
                 for (size_t index = 0; index < expected[output].size(); ++index)
                     Compare(
-                        {input, scalar, output, index}, m_gradients[row++][input][scalar],
+                        {input, scalar, output, index},
+                        m_gradients[row++][input][scalar],
                         expected[output][index]
                     );
             }
@@ -102,8 +105,12 @@ class DerivativeChecker {
 
         if (m_mismatch_count++ == 0)
             m_first_mismatch = FormatText(
-                "{} instead of {} for scalar {} of output {} by scalar {} of input {}", gradient,
-                expected, derivative.output_scalar, derivative.output, derivative.input_scalar,
+                "{} instead of {} for scalar {} of output {} by scalar {} of input {}",
+                gradient,
+                expected,
+                derivative.output_scalar,
+                derivative.output,
+                derivative.input_scalar,
                 derivative.input
             );
     }
@@ -136,8 +143,9 @@ DistinctArrays FindDistinct(const std::vector<AnyArray>& arrays)
     for (const AnyArray& array : arrays)
     {
         const auto found = std::find_if(
-            distinct.arrays.begin(), distinct.arrays.end(),
-            [&](const AnyArray& known) { return IsSameView(known, array); }
+            distinct.arrays.begin(), distinct.arrays.end(), [&](const AnyArray& known) {
+                return IsSameView(known, array);
+            }
         );
         distinct.slots.push_back(static_cast<size_t>(found - distinct.arrays.begin()));
         if (found == distinct.arrays.end())

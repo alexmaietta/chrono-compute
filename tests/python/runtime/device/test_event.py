@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
-import chrono_compute as cc
 import pytest
+
+import chrono_compute as cc
 
 
 def test_is_complete_before_it_is_recorded(device: cc.Device) -> None:

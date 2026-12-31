@@ -69,8 +69,10 @@ typealias Transformd = Transformation<double>;
 {
     matrix<T, 3, 3> rotation = QuatToMatrix(t.q);
     return matrix<T, 4, 4>(
-        vector<T, 4>(rotation[0], t.p.x), vector<T, 4>(rotation[1], t.p.y),
-        vector<T, 4>(rotation[2], t.p.z), vector<T, 4>(T(0.0), T(0.0), T(0.0), T(1.0))
+        vector<T, 4>(rotation[0], t.p.x),
+        vector<T, 4>(rotation[1], t.p.y),
+        vector<T, 4>(rotation[2], t.p.z),
+        vector<T, 4>(T(0.0), T(0.0), T(0.0), T(1.0))
     );
 }
 

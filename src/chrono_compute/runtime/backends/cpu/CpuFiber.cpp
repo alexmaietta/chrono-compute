@@ -235,8 +235,12 @@ void CpuFiber::Create(size_t index)
     constexpr int no_file = -1;
     const size_t guard_size = static_cast<size_t>(sysconf(_SC_PAGESIZE));
     void* mapping = mmap(
-        nullptr, guard_size + m_stack_size, PROT_READ | PROT_WRITE,
-        MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, no_file, 0
+        nullptr,
+        guard_size + m_stack_size,
+        PROT_READ | PROT_WRITE,
+        MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE,
+        no_file,
+        0
     );
     if (mapping == MAP_FAILED)
         throw OutOfMemoryError("The stack of a block thread could not be created");

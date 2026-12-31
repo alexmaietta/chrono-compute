@@ -18,7 +18,8 @@ using chrono_compute::utils::NodeColoringAlgorithm;
 namespace {
 
 constexpr NodeColoringAlgorithm algorithms[] = {
-    NodeColoringAlgorithm::Mcs, NodeColoringAlgorithm::Greedy
+    NodeColoringAlgorithm::Mcs,
+    NodeColoringAlgorithm::Greedy
 };
 
 class UTILS_node_coloring : public DeviceTest {

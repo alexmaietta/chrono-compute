@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: BSD-3-Clause
 import numpy as np
-import pytest
 
 import chrono_compute as cc
 
@@ -18,7 +17,9 @@ void sample_center(uniform Texture2DView texture, uniform GradArrayView<float> s
 """
 
 
-def test_texels_collect_gradients_through_mip_levels(device: cc.Device, mode: cc.TextureMode) -> None:
+def test_texels_collect_gradients_through_mip_levels(
+    device: cc.Device, mode: cc.TextureMode
+) -> None:
     kernel = cc.Module(SOURCE).get_kernel("sample_center")
     image = cc.array(np.ones((2, 2), dtype=np.float32), device=device, requires_grad=True)
     samples = cc.zeros(1, dtype=cc.float32, device=device, requires_grad=True)
@@ -36,7 +37,9 @@ def test_texels_collect_gradients_through_mip_levels(device: cc.Device, mode: cc
 
 def test_byte_texels_collect_float_gradients(device: cc.Device) -> None:
     kernel = cc.Module(SOURCE).get_kernel("sample_center")
-    texture = cc.Texture2D(np.zeros((2, 2), dtype=np.uint8), num_mip_levels=0, requires_grad=True, device=device)
+    texture = cc.Texture2D(
+        np.zeros((2, 2), dtype=np.uint8), num_mip_levels=0, requires_grad=True, device=device
+    )
     samples = cc.zeros(1, dtype=cc.float32, device=device, requires_grad=True)
     tape = cc.Tape()
 
@@ -126,7 +129,9 @@ def test_a_tape_follows_textures_listed_with_a_struct_array(device: cc.Device) -
 
 
 def test_a_texture_tracks_gradients_when_asked(device: cc.Device) -> None:
-    tracked = cc.Texture2D(np.ones((2, 2), dtype=np.float32), num_mip_levels=0, requires_grad=True, device=device)
+    tracked = cc.Texture2D(
+        np.ones((2, 2), dtype=np.float32), num_mip_levels=0, requires_grad=True, device=device
+    )
     plain = cc.Texture2D(np.ones((2, 2), dtype=np.float32), device=device)
 
     base = tracked.get_grad()

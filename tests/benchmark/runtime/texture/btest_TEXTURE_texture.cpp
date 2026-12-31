@@ -62,7 +62,8 @@ Texture2D MakeTexture(const benchmark::State& state, const SampledTexture& sampl
 {
     const Stream stream = BenchmarkDevice::GetStream();
     return Texture2D(
-        MakeTexels(MeasureSide(state), stream), stream,
+        MakeTexels(MeasureSide(state), stream),
+        stream,
         {sampled.num_mip_levels, sampled.surface_access},
         DescribeSampling(sampled.mode, sampled.filter_mode)
     );
@@ -76,7 +77,9 @@ void SampleGrid(benchmark::State& state, SampledTexture sampled)
 
     TimeWork(state, pixel_count, [&] {
         Launch(
-            texture_benchmark::SampleGrid, CoverItems(pixel_count), {texture, screen_width, sums},
+            texture_benchmark::SampleGrid,
+            CoverItems(pixel_count),
+            {texture, screen_width, sums},
             stream
         );
     });
@@ -103,8 +106,10 @@ void SampleExactGrid(benchmark::State& state, SampledTexture sampled)
 
     TimeWork(state, pixel_count, [&] {
         Launch(
-            texture_benchmark::SampleExactGrid, CoverItems(pixel_count),
-            {texture, screen_width, sums}, stream
+            texture_benchmark::SampleExactGrid,
+            CoverItems(pixel_count),
+            {texture, screen_width, sums},
+            stream
         );
     });
 }
@@ -117,8 +122,10 @@ void SampleFootprintGrid(benchmark::State& state, SampledTexture sampled)
 
     TimeWork(state, pixel_count, [&] {
         Launch(
-            texture_benchmark::SampleFootprintGrid, CoverItems(pixel_count),
-            {texture, screen_width, sums}, stream
+            texture_benchmark::SampleFootprintGrid,
+            CoverItems(pixel_count),
+            {texture, screen_width, sums},
+            stream
         );
     });
 }
@@ -142,8 +149,12 @@ void StoreGrid(benchmark::State& state, TextureMode mode)
     const TextureAllocation writable = {1, true};
     const Texture2D texture(
         stream,
-        {static_cast<uint32_t>(side), static_cast<uint32_t>(side), 1, texel_channels,
-         ScalarType::UInt8, writable},
+        {static_cast<uint32_t>(side),
+         static_cast<uint32_t>(side),
+         1,
+         texel_channels,
+         ScalarType::UInt8,
+         writable},
         DescribeSampling(mode, TextureFilterMode::Closest)
     );
 
@@ -180,9 +191,8 @@ constexpr SampledTexture hardware_linear = {TextureMode::Hardware, TextureFilter
 constexpr SampledTexture software_linear = {TextureMode::Software, TextureFilterMode::Linear, 1};
 constexpr SampledTexture hardware_mipmapped = {TextureMode::Hardware, TextureFilterMode::Linear, 0};
 constexpr SampledTexture software_mipmapped = {TextureMode::Software, TextureFilterMode::Linear, 0};
-constexpr SampledTexture hardware_writable_mipmapped = {
-    TextureMode::Hardware, TextureFilterMode::Linear, 0, true
-};
+constexpr SampledTexture hardware_writable_mipmapped =
+    {TextureMode::Hardware, TextureFilterMode::Linear, 0, true};
 
 }  // namespace
 

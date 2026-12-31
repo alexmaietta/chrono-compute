@@ -30,9 +30,17 @@ std::array<double, 9> Invert(const std::array<double, 9>& m)
         throw ArgumentError("A volume transform must be invertible");
 
     const double scale = 1.0 / determinant;
-    return {c0 * scale, (m[2] * m[7] - m[1] * m[8]) * scale, (m[1] * m[5] - m[2] * m[4]) * scale,
-            c1 * scale, (m[0] * m[8] - m[2] * m[6]) * scale, (m[2] * m[3] - m[0] * m[5]) * scale,
-            c2 * scale, (m[1] * m[6] - m[0] * m[7]) * scale, (m[0] * m[4] - m[1] * m[3]) * scale};
+    return {
+        c0 * scale,
+        (m[2] * m[7] - m[1] * m[8]) * scale,
+        (m[1] * m[5] - m[2] * m[4]) * scale,
+        c1 * scale,
+        (m[0] * m[8] - m[2] * m[6]) * scale,
+        (m[2] * m[3] - m[0] * m[5]) * scale,
+        c2 * scale,
+        (m[1] * m[6] - m[0] * m[7]) * scale,
+        (m[0] * m[4] - m[1] * m[3]) * scale
+    };
 }
 
 std::array<double, 9> WidenMatrix(const Mat33& matrix)
@@ -89,9 +97,11 @@ std::vector<uint32_t> WriteGridHeader(
     pnanovdb_grid_set_magic(buf, grid, PNANOVDB_MAGIC_GRID);
     pnanovdb_grid_set_checksum(buf, grid, ~uint64_t{0});
     pnanovdb_grid_set_version(
-        buf, grid,
+        buf,
+        grid,
         pnanovdb_make_version(
-            PNANOVDB_MAJOR_VERSION_NUMBER, PNANOVDB_MINOR_VERSION_NUMBER,
+            PNANOVDB_MAJOR_VERSION_NUMBER,
+            PNANOVDB_MINOR_VERSION_NUMBER,
             PNANOVDB_PATCH_VERSION_NUMBER
         )
     );
@@ -141,7 +151,10 @@ GridLayout PlanGridLayout(uint32_t grid_type, const VolumeCapacity& capacity)
         throw ArgumentError(
             "A volume of {} leaves, {} lower and {} upper nodes needs {} bytes, more than an array "
             "holds",
-            capacity.leaves, capacity.lowers, capacity.uppers, layout.size
+            capacity.leaves,
+            capacity.lowers,
+            capacity.uppers,
+            layout.size
         );
     return layout;
 }

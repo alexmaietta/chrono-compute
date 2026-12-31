@@ -4,11 +4,7 @@ include(third_party/google_test)
 function(chrono_compute_add_test name)
     cmake_parse_arguments(PARSE_ARGV 1 ARG "RUNS_ON_CPU" "" "LIBRARIES;SOURCES")
     add_executable(${name} ${ARG_SOURCES})
-    target_include_directories(
-        ${name}
-        PRIVATE
-            "${PROJECT_SOURCE_DIR}/tests"
-    )
+    target_include_directories(${name} PRIVATE "${PROJECT_SOURCE_DIR}/tests")
     target_link_libraries(
         ${name}
         PRIVATE
@@ -25,25 +21,22 @@ function(chrono_compute_add_test name)
         "VK_INSTANCE_LAYERS=VK_LAYER_KHRONOS_validation"
         "CHRONO_COMPUTE_CACHE_PATH=${PROJECT_BINARY_DIR}/cache"
     )
-    add_test(
-        NAME ${name}
-        COMMAND ${name}
-    )
+    add_test(NAME ${name} COMMAND ${name})
     set_tests_properties(
         ${name}
         PROPERTIES
-            ENVIRONMENT "${environment}"
-            FAIL_REGULAR_EXPRESSION "VUID-"
+            ENVIRONMENT
+                "${environment}"
+            FAIL_REGULAR_EXPRESSION
+                "VUID-"
     )
     if(ARG_RUNS_ON_CPU)
-        add_test(
-            NAME ${name}_cpu
-            COMMAND ${name}
-        )
+        add_test(NAME ${name}_cpu COMMAND ${name})
         set_tests_properties(
             ${name}_cpu
             PROPERTIES
-                ENVIRONMENT "${environment};CHRONO_COMPUTE_TEST_DEVICE=cpu"
+                ENVIRONMENT
+                    "${environment};CHRONO_COMPUTE_TEST_DEVICE=cpu"
         )
     endif()
 endfunction()

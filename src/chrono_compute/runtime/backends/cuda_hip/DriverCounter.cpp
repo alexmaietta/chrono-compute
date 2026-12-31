@@ -61,7 +61,9 @@ void DriverCounter::Clear()
 void DriverCounter::Follow(const FenceMark& mark)
 {
     Update update = {
-        mark.value, mark.fence, m_device.CreateBuffer({sizeof(mark.value), MemoryType::Upload}),
+        mark.value,
+        mark.fence,
+        m_device.CreateBuffer({sizeof(mark.value), MemoryType::Upload}),
         m_device.CreateCommandList(QueueKind::Compute, CommandListUsage::Once)
     };
     update.upload->Write(0, &mark.value, sizeof(mark.value));
@@ -87,7 +89,11 @@ void DriverCounter::WaitForValue(void* stream, uint64_t value) const
         m_context->Call(*wait, stream, address, value, until_at_least);
     else
         m_context->Call(
-            std::get<DriverMaskedWaitValue>(wait_value), stream, address, value, until_at_least,
+            std::get<DriverMaskedWaitValue>(wait_value),
+            stream,
+            address,
+            value,
+            until_at_least,
             every_bit
         );
 }

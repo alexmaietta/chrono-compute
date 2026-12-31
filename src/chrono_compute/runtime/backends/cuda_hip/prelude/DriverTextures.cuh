@@ -114,7 +114,11 @@ SLANG_FORCE_INLINE SLANG_CUDA_CALL T SampleVolumeGradient(
 {
     return TEXTURE_RESULT(
         tex3DGrad<typename NativeTexel<T>::type>(
-            texture, x, y, z, make_float4(across.x, across.y, across.z, across.w),
+            texture,
+            x,
+            y,
+            z,
+            make_float4(across.x, across.y, across.z, across.w),
             make_float4(down.x, down.y, down.z, down.w)
         )
     );
@@ -132,7 +136,11 @@ SLANG_FORCE_INLINE SLANG_CUDA_CALL T SampleCubeGradient(
 {
     return TEXTURE_RESULT(
         texCubemapGrad<typename NativeTexel<T>::type>(
-            texture, x, y, z, make_float4(across.x, across.y, across.z, across.w),
+            texture,
+            x,
+            y,
+            z,
+            make_float4(across.x, across.y, across.z, across.w),
             make_float4(down.x, down.y, down.z, down.w)
         )
     );

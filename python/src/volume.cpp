@@ -252,8 +252,12 @@ Volume AllocateByTiles(
 
     const Placement placement = PlacePoints(tile_points, device, stream);
     return Volume::AllocateByTiles(
-        placement.points, ToTransform(voxel_size, translation, transform), ToBackground(bg_value),
-        placement.stream, capacity, ToPointOptions(status, point_mask)
+        placement.points,
+        ToTransform(voxel_size, translation, transform),
+        ToBackground(bg_value),
+        placement.stream,
+        capacity,
+        ToPointOptions(status, point_mask)
     );
 }
 
@@ -283,8 +287,11 @@ Volume AllocateByVoxels(
 
     const Placement placement = PlacePoints(voxel_points, device, stream);
     return Volume::AllocateByVoxels(
-        placement.points, ToTransform(voxel_size, translation, transform), placement.stream,
-        capacity, ToPointOptions(status, point_mask)
+        placement.points,
+        ToTransform(voxel_size, translation, transform),
+        placement.stream,
+        capacity,
+        ToPointOptions(status, point_mask)
     );
 }
 
@@ -467,31 +474,66 @@ void BindVolume(nb::module_& module)
 
     volume.def("__init__", &ConstructVolume, "data"_a, "copy"_a = true, "stream"_a = nb::none());
     volume.def_static(
-        "allocate", &Allocate, "min"_a, "max"_a, "voxel_size"_a, "bg_value"_a.none() = 0.0f,
-        "translation"_a = origin, "points_in_world_space"_a = false, "device"_a = nb::none(),
+        "allocate",
+        &Allocate,
+        "min"_a,
+        "max"_a,
+        "voxel_size"_a,
+        "bg_value"_a.none() = 0.0f,
+        "translation"_a = origin,
+        "points_in_world_space"_a = false,
+        "device"_a = nb::none(),
         "stream"_a = nb::none()
     );
     volume.def_static(
-        "allocate_by_tiles", &AllocateByTiles, "tile_points"_a, "voxel_size"_a = nb::none(),
-        "bg_value"_a.none() = 0.0f, "translation"_a = origin, "device"_a = nb::none(),
-        "transform"_a = nb::none(), "rebuildable"_a = false, "max_tiles"_a = nb::none(),
-        "max_lower_nodes"_a = nb::none(), "max_upper_nodes"_a = nb::none(), "status"_a = nb::none(),
-        "point_mask"_a = nb::none(), "stream"_a = nb::none()
-    );
-    volume.def_static(
-        "allocate_by_voxels", &AllocateByVoxels, "voxel_points"_a, "voxel_size"_a = nb::none(),
-        "translation"_a = origin, "device"_a = nb::none(), "transform"_a = nb::none(),
-        "rebuildable"_a = false, "max_active_voxels"_a = nb::none(),
-        "max_leaf_nodes"_a = nb::none(), "max_lower_nodes"_a = nb::none(),
-        "max_upper_nodes"_a = nb::none(), "status"_a = nb::none(), "point_mask"_a = nb::none(),
+        "allocate_by_tiles",
+        &AllocateByTiles,
+        "tile_points"_a,
+        "voxel_size"_a = nb::none(),
+        "bg_value"_a.none() = 0.0f,
+        "translation"_a = origin,
+        "device"_a = nb::none(),
+        "transform"_a = nb::none(),
+        "rebuildable"_a = false,
+        "max_tiles"_a = nb::none(),
+        "max_lower_nodes"_a = nb::none(),
+        "max_upper_nodes"_a = nb::none(),
+        "status"_a = nb::none(),
+        "point_mask"_a = nb::none(),
         "stream"_a = nb::none()
     );
     volume.def_static(
-        "load_from_numpy", &LoadFromNumpy, "ndarray"_a, "min_world"_a = origin,
-        "voxel_size"_a = 1.0f, "bg_value"_a = 0.0f, "device"_a = nb::none(), "stream"_a = nb::none()
+        "allocate_by_voxels",
+        &AllocateByVoxels,
+        "voxel_points"_a,
+        "voxel_size"_a = nb::none(),
+        "translation"_a = origin,
+        "device"_a = nb::none(),
+        "transform"_a = nb::none(),
+        "rebuildable"_a = false,
+        "max_active_voxels"_a = nb::none(),
+        "max_leaf_nodes"_a = nb::none(),
+        "max_lower_nodes"_a = nb::none(),
+        "max_upper_nodes"_a = nb::none(),
+        "status"_a = nb::none(),
+        "point_mask"_a = nb::none(),
+        "stream"_a = nb::none()
     );
     volume.def_static(
-        "load_from_nvdb", &LoadFromNvdb, "file_or_buffer"_a, "device"_a = nb::none(),
+        "load_from_numpy",
+        &LoadFromNumpy,
+        "ndarray"_a,
+        "min_world"_a = origin,
+        "voxel_size"_a = 1.0f,
+        "bg_value"_a = 0.0f,
+        "device"_a = nb::none(),
+        "stream"_a = nb::none()
+    );
+    volume.def_static(
+        "load_from_nvdb",
+        &LoadFromNvdb,
+        "file_or_buffer"_a,
+        "device"_a = nb::none(),
         "stream"_a = nb::none(),
         nb::sig(
             "def load_from_nvdb(file_or_buffer: str | os.PathLike[str] | typing.BinaryIO | "
@@ -501,7 +543,11 @@ void BindVolume(nb::module_& module)
     );
 
     volume.def(
-        "save_to_nvdb", &SaveToNvdb, "path"_a, "codec"_a = "none", "stream"_a = nb::none(),
+        "save_to_nvdb",
+        &SaveToNvdb,
+        "path"_a,
+        "codec"_a = "none",
+        "stream"_a = nb::none(),
         nb::sig(
             "def save_to_nvdb(self, path: str | os.PathLike[str], codec: VolumeCodec | "
             "typing.Literal['none', 'zip', 'blosc'] = 'none', stream: Stream | None = None) -> "
@@ -510,7 +556,11 @@ void BindVolume(nb::module_& module)
     );
     volume.def("load_next_grid", &LoadNextGrid, "stream"_a = nb::none());
     volume.def(
-        "rebuild", &Rebuild, "points"_a, "status"_a = nb::none(), "point_mask"_a = nb::none(),
+        "rebuild",
+        &Rebuild,
+        "points"_a,
+        "status"_a = nb::none(),
+        "point_mask"_a = nb::none(),
         "stream"_a = nb::none()
     );
 

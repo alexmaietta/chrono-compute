@@ -148,7 +148,9 @@ void Texture::CopyLevelFrom(const Texture& source, uint32_t level, const Stream&
     {
         const LevelBytes from = LocateLevel(*software_source, m_desc, level);
         stream.m_state->CopyBufferToTexture(
-            {from.buffer, from.offset, *std::get<HardwareTexels>(m_texels).texture,
+            {from.buffer,
+             from.offset,
+             *std::get<HardwareTexels>(m_texels).texture,
              DescribeLevelRegion(m_desc, level)}
         );
         return;
@@ -156,8 +158,10 @@ void Texture::CopyLevelFrom(const Texture& source, uint32_t level, const Stream&
 
     const LevelBytes to = LocateLevel(*software_target, m_desc, level);
     stream.m_state->CopyTextureToBuffer(
-        {*std::get<HardwareTexels>(source.m_texels).texture, DescribeLevelRegion(m_desc, level),
-         to.buffer, to.offset}
+        {*std::get<HardwareTexels>(source.m_texels).texture,
+         DescribeLevelRegion(m_desc, level),
+         to.buffer,
+         to.offset}
     );
     UpdateDecodedBlocks(*software_target, m_desc, DescribeLevelRegion(m_desc, level), stream);
 }
@@ -175,7 +179,8 @@ TextureRegion Texture::LocateRegion(
         throw ArgumentError("Texels must be contiguous");
     if (texels.GetDtype().scalar_type != DescribeTexels(GetFormat()).dtype)
         throw ArgumentError(
-            "The texture holds {} texels, not {}", GetDtype().GetName(),
+            "The texture holds {} texels, not {}",
+            GetDtype().GetName(),
             DataType{texels.GetDtype().scalar_type}.GetName()
         );
 
@@ -183,7 +188,8 @@ TextureRegion Texture::LocateRegion(
     const TextureRegion region = {level, offset, MeasureTexelExtent(m_desc, given)};
     if (ListRegionShape(m_desc, region.extent) != given)
         throw ArgumentError(
-            "Level {} holds texels shaped like {}, not {}", level,
+            "Level {} holds texels shaped like {}, not {}",
+            level,
             FormatShape(ListRegionShape(m_desc, DescribeLevelRegion(m_desc, level).extent)),
             FormatShape(given)
         );

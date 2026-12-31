@@ -50,7 +50,8 @@ std::unique_ptr<const SpecializedKernel> CompileSpecialization(
     if (HashSignature(kernel) != signature)
         throw ArgumentError(
             "Specializing {}.{} changes the parameters it was built with",
-            specialization.module.name, specialization.kernel
+            specialization.module.name,
+            specialization.kernel
         );
 
     auto specialized =

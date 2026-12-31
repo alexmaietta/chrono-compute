@@ -30,7 +30,9 @@ void SortPairs(benchmark::State& state)
     const Array<int32_t> values = Zeros<int32_t>({2 * count}, stream);
 
     TimeWorkAfterSetup(
-        state, count, [&]() { Copy(sorted_keys, source_keys, stream, 0, 0, count); },
+        state,
+        count,
+        [&]() { Copy(sorted_keys, source_keys, stream, 0, 0, count); },
         [&]() { utils::RadixSortPairs(sorted_keys, values, count, stream); }
     );
 }

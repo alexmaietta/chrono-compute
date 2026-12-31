@@ -26,8 +26,10 @@ void RequireInput(const BufferRange& input, size_t size, size_t alignment, const
         input.offset <= input.buffer.GetSize() ? input.buffer.GetSize() - input.offset : 0;
     if (available < size)
         throw ArgumentError(
-            "Building an acceleration structure needs {} bytes of {} but the buffer has {}", size,
-            name, available
+            "Building an acceleration structure needs {} bytes of {} but the buffer has {}",
+            size,
+            name,
+            available
         );
 }
 
@@ -40,16 +42,20 @@ void RequireValidGeometry(const TriangleGeometryDesc& desc)
         desc.vertex_stride >= vertex_size && desc.vertex_stride % vertex_alignment == 0;
     if (!has_valid_stride)
         throw ArgumentError(
-            "Vertices need a stride of at least {} bytes in multiples of {}, not {}", vertex_size,
-            vertex_alignment, desc.vertex_stride
+            "Vertices need a stride of at least {} bytes in multiples of {}, not {}",
+            vertex_size,
+            vertex_alignment,
+            desc.vertex_stride
         );
 
     const bool is_unindexed = desc.index_format == TriangleIndexFormat::None;
     const bool has_enough_vertices = desc.vertex_count >= corner_count * desc.triangle_count;
     if (is_unindexed && !has_enough_vertices)
         throw ArgumentError(
-            "{} unindexed triangles need {} vertices, not {}", desc.triangle_count,
-            corner_count * desc.triangle_count, desc.vertex_count
+            "{} unindexed triangles need {} vertices, not {}",
+            desc.triangle_count,
+            corner_count * desc.triangle_count,
+            desc.vertex_count
         );
 }
 
@@ -118,7 +124,8 @@ const std::vector<Geometry>& AccelerationStructureShape::RequireGeometries(size_
         );
     if (geometries->size() != input_count)
         throw ArgumentError(
-            "An acceleration structure of {} geometries was built from {}", geometries->size(),
+            "An acceleration structure of {} geometries was built from {}",
+            geometries->size(),
             input_count
         );
     return *geometries;
@@ -141,7 +148,8 @@ const std::vector<TriangleGeometryDesc>& AccelerationStructureShape::RequireMatc
         const bool is_indexed = geometry.index_format != TriangleIndexFormat::None;
         if (is_indexed != input.indices.has_value())
             throw ArgumentError(
-                "Geometry {} was created {} indices and must be built the same way", index,
+                "Geometry {} was created {} indices and must be built the same way",
+                index,
                 is_indexed ? "with" : "without"
             );
         if (!is_indexed)

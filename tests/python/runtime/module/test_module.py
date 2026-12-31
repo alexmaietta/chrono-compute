@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: BSD-3-Clause
 from collections.abc import Iterator
 
-import chrono_compute as cc
 import pytest
+
+import chrono_compute as cc
 
 EVERY_PARAMETER_KIND = """
 #include "chrono_compute/runtime/types/ArrayView.h"
@@ -108,7 +109,9 @@ def test_infers_type_arguments_like_warp_overloads() -> None:
     floats = cc.ParameterType(cc.ParameterKind.VALUE, cc.float32)
 
     assert scale.infer_type_arguments([halves, floats]) == ["half"]
-    assert scale.infer_type_arguments([cc.ParameterType(cc.ParameterKind.ARRAY, cc.int32, 1), floats]) == ["int"]
+    assert scale.infer_type_arguments(
+        [cc.ParameterType(cc.ParameterKind.ARRAY, cc.int32, 1), floats]
+    ) == ["int"]
 
 
 def test_compiles_with_an_added_header() -> None:

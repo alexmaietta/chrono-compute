@@ -237,7 +237,9 @@ void CheckSamples(
         const int32_t count = inputs[1].GetShape()[0];
         const AnyArray samples = Zeros<float, 2>({count, texel_channels}, stream).WithGrad(stream);
         Launch(
-            GetKernel(kernel), {static_cast<uint32_t>(count), 1, 1}, {texture, inputs[1], samples},
+            GetKernel(kernel),
+            {static_cast<uint32_t>(count), 1, 1},
+            {texture, inputs[1], samples},
             stream
         );
         return std::vector<AnyArray>{samples};
@@ -250,8 +252,8 @@ AnyArray TrackQueries(const std::vector<float>& queries, int32_t columns, const 
     return UploadRows(queries, columns, stream).WithGrad(stream);
 }
 
-const std::vector<float> cube_queries = {0.3f,  -0.2f, 1.0f,  0.4f, 0.8f, 0.1f,
-                                         -1.0f, 0.3f,  0.93f, 1.0f, 0.9f, 0.2f};
+const std::vector<float> cube_queries =
+    {0.3f, -0.2f, 1.0f, 0.4f, 0.8f, 0.1f, -1.0f, 0.3f, 0.93f, 1.0f, 0.9f, 0.2f};
 
 std::vector<float> DifferentiateCube(TextureMode mode, const Stream& stream)
 {
@@ -266,7 +268,9 @@ std::vector<float> DifferentiateCube(TextureMode mode, const Stream& stream)
         const ScopedTape recording(tape);
         const TextureCube cube(texels, stream, full_chain, DescribeSampling(mode));
         Launch(
-            GetKernel("SampleCube"), {static_cast<uint32_t>(count), 1, 1}, {cube, queries, samples},
+            GetKernel("SampleCube"),
+            {static_cast<uint32_t>(count), 1, 1},
+            {cube, queries, samples},
             stream
         );
     }
@@ -345,8 +349,11 @@ TEST_P(TEXTURE_texel_gradients, follow_mipmapped_samples_of_images)
     wrapped.address_modes.fill(TextureAddressMode::Wrap);
 
     CheckSamples<Texture2D>(
-        "SampleImage", TrackTexels({3, 4, 2}, stream),
-        TrackQueries({0.4f, 0.58f, 0.3f, 1.05f, -0.1f, 1.4f}, 3, stream), wrapped, stream
+        "SampleImage",
+        TrackTexels({3, 4, 2}, stream),
+        TrackQueries({0.4f, 0.58f, 0.3f, 1.05f, -0.1f, 1.4f}, 3, stream),
+        wrapped,
+        stream
     );
 }
 
@@ -357,8 +364,11 @@ TEST_P(TEXTURE_texel_gradients, leave_border_texels_out)
     bordered.address_modes.fill(TextureAddressMode::Border);
 
     CheckSamples<Texture2D>(
-        "SampleImage", TrackTexels({2, 2}, stream), TrackQueries({0.07f, 0.9f, 0.3f}, 3, stream),
-        bordered, stream
+        "SampleImage",
+        TrackTexels({2, 2}, stream),
+        TrackQueries({0.07f, 0.9f, 0.3f}, 3, stream),
+        bordered,
+        stream
     );
 }
 
@@ -370,8 +380,11 @@ TEST_P(TEXTURE_texel_gradients, reach_the_closest_texel)
     closest.mip_filter_mode = TextureFilterMode::Closest;
 
     CheckSamples<Texture2D>(
-        "SampleImage", TrackTexels({2, 2}, stream), TrackQueries({0.7f, 0.2f, 0.3f}, 3, stream),
-        closest, stream
+        "SampleImage",
+        TrackTexels({2, 2}, stream),
+        TrackQueries({0.7f, 0.2f, 0.3f}, 3, stream),
+        closest,
+        stream
     );
 }
 
@@ -380,12 +393,18 @@ TEST_P(TEXTURE_texel_gradients, follow_samples_of_lines_and_volumes)
     const Stream stream = GetStream();
 
     CheckSamples<Texture1D>(
-        "SampleLine", TrackTexels({4}, stream), TrackQueries({0.33f, 0.7f}, 2, stream),
-        DescribeMode(), stream
+        "SampleLine",
+        TrackTexels({4}, stream),
+        TrackQueries({0.33f, 0.7f}, 2, stream),
+        DescribeMode(),
+        stream
     );
     CheckSamples<Texture3D>(
-        "SampleVolume", TrackTexels({2, 2, 2}, stream),
-        TrackQueries({0.4f, 0.58f, 0.3f, 0.6f}, 4, stream), DescribeMode(), stream
+        "SampleVolume",
+        TrackTexels({2, 2, 2}, stream),
+        TrackQueries({0.4f, 0.58f, 0.3f, 0.6f}, 4, stream),
+        DescribeMode(),
+        stream
     );
 }
 
@@ -394,8 +413,11 @@ TEST_F(TEXTURE_texel_gradients_checks, follow_samples_of_cube_faces_edges_and_co
     const Stream stream = GetStream();
 
     CheckSamples<TextureCube>(
-        "SampleCube", TrackTexels({6, 2, 2}, stream), TrackQueries(cube_queries, 4, stream),
-        DescribeSampling(TextureMode::Software), stream
+        "SampleCube",
+        TrackTexels({6, 2, 2}, stream),
+        TrackQueries(cube_queries, 4, stream),
+        DescribeSampling(TextureMode::Software),
+        stream
     );
 }
 
@@ -415,12 +437,17 @@ TEST_F(TEXTURE_texel_gradients_checks, follow_footprints_to_the_level_they_pick)
     const TextureSampling software = DescribeSampling(TextureMode::Software);
 
     CheckSamples<Texture2D>(
-        "SampleImageFootprint", TrackTexels({4, 4}, stream),
-        TrackQueries({0.4f, 0.58f, 0.35f, 0.1f, 0.05f, 0.2f}, 6, stream), software, stream
+        "SampleImageFootprint",
+        TrackTexels({4, 4}, stream),
+        TrackQueries({0.4f, 0.58f, 0.35f, 0.1f, 0.05f, 0.2f}, 6, stream),
+        software,
+        stream
     );
     CheckSamples<TextureCube>(
-        "SampleCubeFootprint", TrackTexels({6, 4, 4}, stream),
-        TrackQueries({0.3f, -0.2f, 1.0f, 0.1f, 0.0f, 0.1f, 0.2f, 0.7f, 0.1f}, 9, stream), software,
+        "SampleCubeFootprint",
+        TrackTexels({6, 4, 4}, stream),
+        TrackQueries({0.3f, -0.2f, 1.0f, 0.1f, 0.0f, 0.1f, 0.2f, 0.7f, 0.1f}, 9, stream),
+        software,
         stream
     );
 }
@@ -644,8 +671,10 @@ TEST_P(TEXTURE_texel_gradients, reach_textures_of_structs_given_to_header_kernel
     {
         const ScopedTape recording(tape);
         Launch(
-            texture_gradient_test::ShadeDecals, {1, 1, 1},
-            {{*ground, 3.0f}, {layers, {*layer}}, shades}, stream
+            texture_gradient_test::ShadeDecals,
+            {1, 1, 1},
+            {{*ground, 3.0f}, {layers, {*layer}}, shades},
+            stream
         );
     }
     ground.reset();

@@ -25,7 +25,9 @@ inline const GraphicsPipelineDesc& RequireMatchingShaders(const GraphicsPipeline
     if (desc.vertex.parameter_size != desc.fragment.parameter_size)
         throw ArgumentError(
             "{} and {} draw together, so both take the same parameters, not {} and {} bytes",
-            desc.vertex.name, desc.fragment.name, desc.vertex.parameter_size,
+            desc.vertex.name,
+            desc.fragment.name,
+            desc.vertex.parameter_size,
             desc.fragment.parameter_size
         );
     if (desc.target_format == TextureFormat::D32Float || IsCompressed(desc.target_format))

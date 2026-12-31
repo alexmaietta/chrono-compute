@@ -158,8 +158,10 @@ void TimeWorldOverlaps(benchmark::State& state, const Bvh& bvh)
 
     TimeWork(state, body_count, [&] {
         Launch(
-            bvh_benchmark::CountWorldOverlaps, {static_cast<uint32_t>(body_count), 1, 1},
-            {bvh.GetId(), *bvh.GetGroupRoots(), *bvh.GetGroups(), counts}, stream
+            bvh_benchmark::CountWorldOverlaps,
+            {static_cast<uint32_t>(body_count), 1, 1},
+            {bvh.GetId(), *bvh.GetGroupRoots(), *bvh.GetGroups(), counts},
+            stream
         );
     });
     state.counters["growth"] = growth;

@@ -114,8 +114,11 @@ void ScanOnPool(
         );
     else
         ScanItems<T>(
-            pool, StridedItems<T>(source_address, source.strides[0]),
-            StridedItems<T>(target_address, target.strides[0]), item_count, kind
+            pool,
+            StridedItems<T>(source_address, source.strides[0]),
+            StridedItems<T>(target_address, target.strides[0]),
+            item_count,
+            kind
         );
 }
 

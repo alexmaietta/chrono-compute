@@ -56,8 +56,10 @@ TriangleGeometryDesc DescribeTriangles(const TriangleGeometry& geometry)
         );
 
     return {
-        static_cast<uint32_t>(points.GetSize()), static_cast<size_t>(stride),
-        FindIndexFormat(geometry.indices), static_cast<uint32_t>(corners / corner_count),
+        static_cast<uint32_t>(points.GetSize()),
+        static_cast<size_t>(stride),
+        FindIndexFormat(geometry.indices),
+        static_cast<uint32_t>(corners / corner_count),
         geometry.is_opaque
     };
 }
@@ -68,7 +70,8 @@ BoxGeometryDesc DescribeBoxes(const BoxGeometry& geometry)
     if (box_count == 0 || geometry.uppers.GetSize() != box_count)
         throw ArgumentError(
             "Box geometry needs as many uppers as lowers and at least one box, not {} and {}",
-            box_count, geometry.uppers.GetSize()
+            box_count,
+            geometry.uppers.GetSize()
         );
 
     return {static_cast<uint32_t>(box_count), geometry.is_opaque};
@@ -98,7 +101,10 @@ template <typename GeometryDesc>
 bool IsSameShape(const std::vector<GeometryDesc>& built, const std::vector<GeometryDesc>& refitted)
 {
     return std::equal(
-        built.begin(), built.end(), refitted.begin(), refitted.end(),
+        built.begin(),
+        built.end(),
+        refitted.begin(),
+        refitted.end(),
         [](const GeometryDesc& first, const GeometryDesc& second) {
             return IsSameShape(first, second);
         }

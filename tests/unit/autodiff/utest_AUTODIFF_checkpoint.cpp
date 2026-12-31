@@ -72,7 +72,8 @@ autodiff::StepFunction DescribeStep(const AnyArray& stiffness, const Stream& str
                int32_t, const std::vector<AnyArray>& current, const std::vector<AnyArray>& next
            ) {
         Launch(
-            kernel, {2, 1, 1},
+            kernel,
+            {2, 1, 1},
             {current[0], current[1], current[2], stiffness, time_step, next[0], next[1], next[2]},
             stream
         );
@@ -88,8 +89,11 @@ std::vector<AnyArray> Swing(
 {
     const AnyArray ticks = Zeros<int32_t, 1>({2}, stream);
     return autodiff::RunCheckpointed(
-        DescribeStep(pendulums.stiffness, stream), {pendulums.angles, pendulums.speeds, ticks},
-        step_count, stream, {interval}
+        DescribeStep(pendulums.stiffness, stream),
+        {pendulums.angles, pendulums.speeds, ticks},
+        step_count,
+        stream,
+        {interval}
     );
 }
 
@@ -107,7 +111,8 @@ AnyArray SwingWithoutCheckpoints(
     {
         const std::vector<AnyArray> next = {
             Zeros<float, 1>({2}, stream).WithGrad(stream),
-            Zeros<float, 1>({2}, stream).WithGrad(stream), Zeros<int32_t, 1>({2}, stream)
+            Zeros<float, 1>({2}, stream).WithGrad(stream),
+            Zeros<int32_t, 1>({2}, stream)
         };
         step(index, current, next);
         current = next;

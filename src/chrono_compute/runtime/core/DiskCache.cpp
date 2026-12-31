@@ -209,8 +209,9 @@ void DiskCache::Trim(const std::string& kept_folder) const
 {
     std::vector<StoredEntry> entries = ListStoredEntries(m_directory);
     std::sort(
-        entries.begin(), entries.end(),
-        [](const StoredEntry& left, const StoredEntry& right) { return left.used < right.used; }
+        entries.begin(), entries.end(), [](const StoredEntry& left, const StoredEntry& right) {
+            return left.used < right.used;
+        }
     );
 
     uint64_t total = 0;

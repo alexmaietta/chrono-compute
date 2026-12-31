@@ -96,7 +96,8 @@ struct TextureExtent {
 inline TextureExtent DescribeLevelExtent(const TextureDesc& desc, uint32_t level)
 {
     return {
-        std::max(desc.width >> level, 1u), std::max(desc.height >> level, 1u),
+        std::max(desc.width >> level, 1u),
+        std::max(desc.height >> level, 1u),
         std::max(desc.depth >> level, 1u)
     };
 }
@@ -255,8 +256,16 @@ inline void RequireRegionInLevel(const TextureDesc& desc, const TextureRegion& r
         if (!fits)
             throw ArgumentError(
                 "Level {} spans {}x{}x{} texels and can't hold {}x{}x{} texels at ({}, {}, {})",
-                region.level, level.width, level.height, level.depth, sizes[0], sizes[1], sizes[2],
-                region.offset[0], region.offset[1], region.offset[2]
+                region.level,
+                level.width,
+                level.height,
+                level.depth,
+                sizes[0],
+                sizes[1],
+                sizes[2],
+                region.offset[0],
+                region.offset[1],
+                region.offset[2]
             );
 
         const bool is_whole_blocks =
@@ -264,8 +273,14 @@ inline void RequireRegionInLevel(const TextureDesc& desc, const TextureRegion& r
         if (!is_whole_blocks)
             throw ArgumentError(
                 "Compressed textures copy whole {}x{} blocks, not {}x{}x{} texels at ({}, {}, {})",
-                block.width, block.height, sizes[0], sizes[1], sizes[2], region.offset[0],
-                region.offset[1], region.offset[2]
+                block.width,
+                block.height,
+                sizes[0],
+                sizes[1],
+                sizes[2],
+                region.offset[0],
+                region.offset[1],
+                region.offset[2]
             );
     }
 }
@@ -310,15 +325,23 @@ inline const TextureDesc& RequireValidDesc(const TextureDesc& desc)
         throw ArgumentError(
             "A texture needs at least one texel, layer and level, not {}x{}x{} with {} layers and "
             "{} levels",
-            desc.width, desc.height, desc.depth, desc.layer_count, desc.mip_count
+            desc.width,
+            desc.height,
+            desc.depth,
+            desc.layer_count,
+            desc.mip_count
         );
     RequireDimensionShape(desc);
 
     const uint32_t full_chain = CountFullMipChain(desc);
     if (desc.mip_count > full_chain)
         throw ArgumentError(
-            "A {}x{}x{} texture has at most {} levels, not {}", desc.width, desc.height, desc.depth,
-            full_chain, desc.mip_count
+            "A {}x{}x{} texture has at most {} levels, not {}",
+            desc.width,
+            desc.height,
+            desc.depth,
+            full_chain,
+            desc.mip_count
         );
     if (desc.usage == TextureUsage::None)
         throw ArgumentError("A texture needs at least one usage");

@@ -81,7 +81,8 @@ std::string ReadPredefinedMacros(const std::string& command)
         throw UnsupportedError(
             "Kernels compiled at run time need a C++ compiler on the CPU, {} doesn't run, set "
             "CHRONO_COMPUTE_CXX to GCC or Clang\n{}",
-            command, macros.output
+            command,
+            macros.output
         );
     return macros.output;
 }

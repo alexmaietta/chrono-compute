@@ -14,8 +14,9 @@ namespace {
 
 bool IsDeviceLost(int code)
 {
-    constexpr std::array<int, 11> lost_codes = {214, 700, 702, 709, 710, 714,
-                                                715, 716, 717, 718, 719};
+    constexpr std::array<int, 11> lost_codes = {
+        214, 700, 702, 709, 710, 714, 715, 716, 717, 718, 719
+    };
     return std::find(lost_codes.begin(), lost_codes.end(), code) != lost_codes.end();
 }
 

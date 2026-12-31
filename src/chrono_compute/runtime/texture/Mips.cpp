@@ -23,7 +23,8 @@ MipExtent DescribeMipExtent(const TextureDesc& desc, uint32_t level)
 {
     const TextureExtent extent = DescribeLevelExtent(desc, level);
     return {
-        static_cast<int32_t>(extent.width), static_cast<int32_t>(extent.height),
+        static_cast<int32_t>(extent.width),
+        static_cast<int32_t>(extent.height),
         static_cast<int32_t>(extent.depth)
     };
 }
@@ -171,11 +172,14 @@ void Texture::DownsampleThroughScratch(const AnyArray& base, const Stream& strea
     for (uint32_t level = 1; level < m_desc.mip_count; ++level)
         Upload(
             AnyArray(
-                later_levels, GetDtype(),
-                ListRegionShape(m_desc, DescribeLevelRegion(m_desc, level).extent), {},
+                later_levels,
+                GetDtype(),
+                ListRegionShape(m_desc, DescribeLevelRegion(m_desc, level).extent),
+                {},
                 offsets[level]
             ),
-            DescribeLevelRegion(m_desc, level), stream
+            DescribeLevelRegion(m_desc, level),
+            stream
         );
 }
 
@@ -190,7 +194,9 @@ void Texture::RecordMips(const Stream& stream) const
         for (uint32_t level = desc.mip_count - 1; level > 0; --level)
         {
             const MipLevels levels = DescribeMipLevels(
-                desc, level, texels + MeasureEarlierLevels(desc, level - 1),
+                desc,
+                level,
+                texels + MeasureEarlierLevels(desc, level - 1),
                 texels + MeasureEarlierLevels(desc, level)
             );
             Launch(SpreadLevelGrads, CoverSourceTexels(levels), {levels}, backward_stream);

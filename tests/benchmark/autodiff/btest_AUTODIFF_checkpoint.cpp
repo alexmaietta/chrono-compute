@@ -63,8 +63,10 @@ struct FallingBodies {
         static const Module module(source);
         const uint32_t body_count = static_cast<uint32_t>(current[0].GetSize());
         Launch(
-            module.GetKernel("Fall"), {body_count, 1, 1},
-            {current[0], current[1], drag[0], next[0], next[1]}, BenchmarkDevice::GetStream()
+            module.GetKernel("Fall"),
+            {body_count, 1, 1},
+            {current[0], current[1], drag[0], next[0], next[1]},
+            BenchmarkDevice::GetStream()
         );
     }
 
@@ -101,7 +103,8 @@ void DifferentiateCheckpoints(benchmark::State& state, std::optional<int32_t> in
 {
     const Stream stream = BenchmarkDevice::GetStream();
     const FallingBodies bodies(static_cast<int32_t>(state.range(0)));
-    const auto step = [&](int32_t, const std::vector<AnyArray>& current,
+    const auto step = [&](int32_t,
+                          const std::vector<AnyArray>& current,
                           const std::vector<AnyArray>& next) { bodies.Step(current, next); };
 
     TimeWork(state, state.range(0) * step_count, [&] {

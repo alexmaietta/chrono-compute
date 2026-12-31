@@ -19,7 +19,11 @@ def test_mixes_vectors_and_constants(device: cc.Device) -> None:
     points = cc.array([[1, 2, 3], [4, 5, 6]], dtype=cc.vec3, device=device)
 
     moved = cc.map(
-        "Move", points, cc.vec3(1, 0, 0), 2.0, source="Vec3 Move(Vec3 p, Vec3 d, float s) { return p + s * d; }"
+        "Move",
+        points,
+        cc.vec3(1, 0, 0),
+        2.0,
+        source="Vec3 Move(Vec3 p, Vec3 d, float s) { return p + s * d; }",
     )
 
     assert moved.dtype == cc.vec3
@@ -60,7 +64,9 @@ def test_infers_again_after_an_include_changes(device: cc.Device, tmp_path: path
     def scale(result_type: str, mode: cc.KernelMode) -> cc.array:
         header.write_text(f"{result_type} Scale(float x) {{ return {result_type}(x * 3); }}")
         cc.set_kernel_mode(mode)
-        return cc.map("Scale", values, source='#include "Scale.slang"', include_directories=[tmp_path])
+        return cc.map(
+            "Scale", values, source='#include "Scale.slang"', include_directories=[tmp_path]
+        )
 
     try:
         assert scale("float", cc.KernelMode.RELEASE).dtype == cc.float32

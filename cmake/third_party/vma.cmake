@@ -12,25 +12,11 @@ FetchContent_MakeAvailable(vma)
 file(
     CONFIGURE
     OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/vma.cpp"
-    CONTENT
-        "#define VMA_IMPLEMENTATION\n#include <volk.h>\n#include <vk_mem_alloc.h>\n"
+    CONTENT "#define VMA_IMPLEMENTATION\n#include <volk.h>\n#include <vk_mem_alloc.h>\n"
 )
-add_library(
-    chrono_compute_vma
-    STATIC
-    "${CMAKE_CURRENT_BINARY_DIR}/vma.cpp"
-)
-target_include_directories(
-    chrono_compute_vma
-    SYSTEM
-    PUBLIC
-        "${vma_SOURCE_DIR}/include"
-)
-target_link_libraries(
-    chrono_compute_vma
-    PUBLIC
-        chrono_compute_volk
-)
+add_library(chrono_compute_vma STATIC "${CMAKE_CURRENT_BINARY_DIR}/vma.cpp")
+target_include_directories(chrono_compute_vma SYSTEM PUBLIC "${vma_SOURCE_DIR}/include")
+target_link_libraries(chrono_compute_vma PUBLIC chrono_compute_volk)
 target_compile_definitions(
     chrono_compute_vma
     PUBLIC
@@ -40,13 +26,10 @@ target_compile_definitions(
 set_target_properties(
     chrono_compute_vma
     PROPERTIES
-        POSITION_INDEPENDENT_CODE ON
+        POSITION_INDEPENDENT_CODE
+            ON
 )
-target_compile_options(
-    chrono_compute_vma
-    PRIVATE
-        "$<IF:$<CXX_COMPILER_ID:MSVC>,/w,-w>"
-)
+target_compile_options(chrono_compute_vma PRIVATE "$<IF:$<CXX_COMPILER_ID:MSVC>,/w,-w>")
 
 install(
     FILES

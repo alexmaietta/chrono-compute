@@ -107,8 +107,10 @@ class GEOMETRY_intersect : public DeviceTest {
         const Array<int32_t> singles = Zeros<int32_t>({count}, GetStream());
         const Array<int32_t> doubles = Zeros<int32_t>({count}, GetStream());
         Launch(
-            geometry_test::IntersectTrianglePairs, {static_cast<uint32_t>(count), 1, 1},
-            {corner_array, singles, doubles}, GetStream()
+            geometry_test::IntersectTrianglePairs,
+            {static_cast<uint32_t>(count), 1, 1},
+            {corner_array, singles, doubles},
+            GetStream()
         );
 
         EXPECT_EQ(singles.List(GetStream()), expected);
@@ -157,8 +159,10 @@ TEST_F(GEOMETRY_intersect, handles_coplanar_triangles)
 {
     const GridTriangle base = {{{0, 0, 0}, {4, 0, 0}, {0, 4, 0}}};
     const std::vector<TrianglePair> pairs = {
-        {base, {{{1, 1, 0}, {2, 1, 0}, {1, 2, 0}}}}, {base, {{{1, 1, 0}, {5, 5, 0}, {5, 1, 0}}}},
-        {base, {{{4, 0, 0}, {6, 0, 0}, {6, 2, 0}}}}, {base, {{{3, 3, 0}, {3, 5, 0}, {5, 3, 0}}}},
+        {base, {{{1, 1, 0}, {2, 1, 0}, {1, 2, 0}}}},
+        {base, {{{1, 1, 0}, {5, 5, 0}, {5, 1, 0}}}},
+        {base, {{{4, 0, 0}, {6, 0, 0}, {6, 2, 0}}}},
+        {base, {{{3, 3, 0}, {3, 5, 0}, {5, 3, 0}}}},
         {base, {{{0, 0, 1}, {0, 4, 1}, {4, 0, 1}}}},
     };
 

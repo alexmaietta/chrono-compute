@@ -60,7 +60,8 @@ void RequireValidCondition(const CaptureCondition& condition, const Device& devi
     if (!fits_in_buffer || condition.offset % sizeof(int32_t) != 0)
         throw ArgumentError(
             "A condition is an aligned int32 inside its buffer, not at byte {} of {}",
-            condition.offset, size
+            condition.offset,
+            size
         );
 }
 
@@ -77,7 +78,8 @@ class ConditionalRecorder {
         : m_state(state),
           m_device(device),
           m_copies{
-              device.LoadKernel(CopyElementWords.code), device.LoadKernel(CopyElementBytes.code)
+              device.LoadKernel(CopyElementWords.code),
+              device.LoadKernel(CopyElementBytes.code)
           }
     {
     }
@@ -92,7 +94,8 @@ class ConditionalRecorder {
     void WritePredicatePair(const CaptureCondition& condition, uint64_t predicates) const
     {
         const ConditionalPredicates parameters = {
-            condition.buffer.GetAddress() + condition.offset, m_state.FindEnclosingPredicate(),
+            condition.buffer.GetAddress() + condition.offset,
+            m_state.FindEnclosingPredicate(),
             predicates
         };
         const IKernel& kernel = m_device.LoadKernel(WritePredicates.code);

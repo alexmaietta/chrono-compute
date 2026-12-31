@@ -8,15 +8,22 @@ install(
         chrono_compute_kernel_compiler
         chrono_compute_vulkan_headers
     EXPORT chrono_compute_targets
-    RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
-    LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}"
-    ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
-    FILE_SET HEADERS DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
+    RUNTIME
+        DESTINATION "${CMAKE_INSTALL_BINDIR}"
+    LIBRARY
+        DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+    ARCHIVE
+        DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+    FILE_SET HEADERS
+        DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
 )
 install(
-    IMPORTED_RUNTIME_ARTIFACTS slang::slang
-    RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
-    LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+    IMPORTED_RUNTIME_ARTIFACTS
+        slang::slang
+    RUNTIME
+        DESTINATION "${CMAKE_INSTALL_BINDIR}"
+    LIBRARY
+        DESTINATION "${CMAKE_INSTALL_LIBDIR}"
 )
 install(
     DIRECTORY
@@ -35,7 +42,8 @@ configure_package_config_file(
     cmake/chrono_compute-config.cmake.in
     "${PROJECT_BINARY_DIR}/chrono_compute-config.cmake"
     INSTALL_DESTINATION "${chrono_compute_package_dir}"
-    PATH_VARS chrono_compute_nanobind_dir
+    PATH_VARS
+        chrono_compute_nanobind_dir
 )
 write_basic_package_version_file(
     "${PROJECT_BINARY_DIR}/chrono_compute-config-version.cmake"
@@ -50,6 +58,15 @@ install(
     DESTINATION "${chrono_compute_package_dir}"
 )
 
-file(RELATIVE_PATH pkgconfig_to_prefix "/${CMAKE_INSTALL_LIBDIR}/pkgconfig" "/")
+file(
+    RELATIVE_PATH
+    pkgconfig_to_prefix
+    "/${CMAKE_INSTALL_LIBDIR}/pkgconfig"
+    "/"
+)
 configure_file(cmake/chrono_compute.pc.in "${PROJECT_BINARY_DIR}/chrono_compute.pc" @ONLY)
-install(FILES "${PROJECT_BINARY_DIR}/chrono_compute.pc" DESTINATION "${CMAKE_INSTALL_LIBDIR}/pkgconfig")
+install(
+    FILES
+        "${PROJECT_BINARY_DIR}/chrono_compute.pc"
+    DESTINATION "${CMAKE_INSTALL_LIBDIR}/pkgconfig"
+)

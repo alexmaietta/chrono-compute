@@ -60,7 +60,8 @@ class COLLECTIONS_split_keys : public DeviceTest {
         const Array<uint64_t> keys(m_keys, GetStream());
         const Array<int32_t> claimed = Zeros<int32_t>({CountItems()}, GetStream());
         Launch(
-            collections_test::ClaimSplitKeys, {CountThreads(keys), 1, 1},
+            collections_test::ClaimSplitKeys,
+            {CountThreads(keys), 1, 1},
             {m_map.GetPtr().address, keys, Array<int32_t>(m_expected, GetStream()), claimed},
             GetStream()
         );
@@ -72,8 +73,10 @@ class COLLECTIONS_split_keys : public DeviceTest {
         const Array<uint64_t> keys(m_keys, GetStream());
         const Array<int32_t> erased = Zeros<int32_t>({CountItems()}, GetStream());
         Launch(
-            collections_test::EraseSplitKeys, {CountThreads(keys), 1, 1},
-            {m_map.GetPtr().address, keys, erased}, GetStream()
+            collections_test::EraseSplitKeys,
+            {CountThreads(keys), 1, 1},
+            {m_map.GetPtr().address, keys, erased},
+            GetStream()
         );
         return Sum(erased.List(GetStream()));
     }
@@ -105,8 +108,10 @@ TEST_F(COLLECTIONS_split_keys, fills_a_whole_table_with_one_entry_per_contended_
     const Array<int32_t> found = Full<int32_t>({CountItems()}, -1, GetStream());
     const Array<uint64_t> stored = Zeros<uint64_t>({CountItems()}, GetStream());
     Launch(
-        collections_test::FindSplitKeys, {CountThreads(keys), 1, 1},
-        {m_map.GetPtr().address, keys, found, stored}, GetStream()
+        collections_test::FindSplitKeys,
+        {CountThreads(keys), 1, 1},
+        {m_map.GetPtr().address, keys, found, stored},
+        GetStream()
     );
 
     EXPECT_EQ(found.List(GetStream()), m_expected);

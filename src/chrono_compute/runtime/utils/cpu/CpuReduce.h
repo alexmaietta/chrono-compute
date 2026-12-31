@@ -131,7 +131,9 @@ void MultiplyOnPool(CpuPool& pool, const LaneLayout& a, const LaneLayout& b, uin
             else
                 total += MultiplyItems<T>(
                     StridedItems<T>(a_items, a.item_stride),
-                    StridedItems<T>(b_items, b.item_stride), begin, end
+                    StridedItems<T>(b_items, b.item_stride),
+                    begin,
+                    end
                 );
         }
         *sum = total;

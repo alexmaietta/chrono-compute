@@ -1,13 +1,13 @@
 # SPDX-License-Identifier: BSD-3-Clause
 import pytest
-
-import chrono_compute as cc
 from chrono_compute.utils import (
     NodeColoringAlgorithm,
     balance_node_colors,
     color_nodes,
     group_nodes_by_color,
 )
+
+import chrono_compute as cc
 
 EDGES = [[0, 1], [1, 2], [2, 3], [3, 0], [0, 2]]
 

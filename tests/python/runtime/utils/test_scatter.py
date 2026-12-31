@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
-import chrono_compute as cc
 from chrono_compute.utils import scatter_add
+
+import chrono_compute as cc
 
 
 def test_adds_values_at_their_indices(device: cc.Device) -> None:

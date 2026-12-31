@@ -11,17 +11,22 @@ struct DoubleFloat {
     float high;
     float low;
 
-    __init(float high, float low) {
+    __init(float high, float low)
+    {
         this.high = high;
         this.low = low;
     }
 
-    __init(float value) {
+    __init(float value)
+    {
         this.high = value;
         this.low = 0.0;
     }
 
-    float Round() { return high + low; }
+    float Round()
+    {
+        return high + low;
+    }
 };
 #else
 struct DoubleFloat {

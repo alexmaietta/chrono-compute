@@ -20,7 +20,8 @@ struct LaunchVariants {
 
 constexpr LaunchVariants forward_variants = {KernelVariant::Normal, KernelVariant::Deterministic};
 constexpr LaunchVariants backward_variants = {
-    KernelVariant::Backward, KernelVariant::DeterministicBackward
+    KernelVariant::Backward,
+    KernelVariant::DeterministicBackward
 };
 
 std::vector<LaunchInput> ListInputs(const VariantLaunch& launch)
@@ -101,8 +102,11 @@ std::optional<PlannedLaunch> PlanBackward(const VariantLaunch& launch, const Str
             Launch(replacement, again);
         };
     return PlanBackwardLaunch(
-        {launch.code.find(KernelVariant::Normal)->name, launch.code.is_differentiable,
-         ListInputs(launch), prepare_backward, relaunch},
+        {launch.code.find(KernelVariant::Normal)->name,
+         launch.code.is_differentiable,
+         ListInputs(launch),
+         prepare_backward,
+         relaunch},
         stream
     );
 }
@@ -117,8 +121,8 @@ VariantCode SpecializeVariants(
 {
     const KernelCode normal = SpecializeKernel(variants.normal, type_arguments);
     const auto shared_arguments = std::make_shared<const std::vector<std::string>>(type_arguments);
-    const auto find = [normal, variants,
-                       shared_arguments](KernelVariant variant) -> std::optional<KernelCode> {
+    const auto find =
+        [normal, variants, shared_arguments](KernelVariant variant) -> std::optional<KernelCode> {
         if (variant == KernelVariant::Normal)
             return normal;
         const std::optional<GenericKernelCode> code = variants.Find(variant);

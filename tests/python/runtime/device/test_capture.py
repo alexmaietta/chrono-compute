@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: BSD-3-Clause
-import chrono_compute as cc
 import numpy as np
 import pytest
+
+import chrono_compute as cc
 
 
 def test_replays_the_same_results_as_running_eagerly(device: cc.Device) -> None:

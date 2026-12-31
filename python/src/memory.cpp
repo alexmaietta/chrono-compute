@@ -53,17 +53,23 @@ void BindBuffer(nb::module_& module)
         .def_prop_ro("address", &Buffer::GetAddress)
         .def(
             "write",
-            [](const Buffer& buffer, size_t offset, nb::bytes data,
+            [](const Buffer& buffer,
+               size_t offset,
+               nb::bytes data,
                const std::optional<Stream>& stream) {
                 buffer.Write(
                     offset, data.c_str(), data.size(), ChooseStream(stream, buffer.GetDevice())
                 );
             },
-            "offset"_a, "data"_a, "stream"_a = nb::none()
+            "offset"_a,
+            "data"_a,
+            "stream"_a = nb::none()
         )
         .def(
             "read",
-            [](const Buffer& buffer, size_t offset, size_t size,
+            [](const Buffer& buffer,
+               size_t offset,
+               size_t size,
                const std::optional<Stream>& stream) {
                 std::string data(size, '\0');
                 const Stream chosen = ChooseStream(stream, buffer.GetDevice());
@@ -73,36 +79,59 @@ void BindBuffer(nb::module_& module)
                 }
                 return nb::bytes(data.data(), size);
             },
-            "offset"_a, "size"_a, "stream"_a = nb::none()
+            "offset"_a,
+            "size"_a,
+            "stream"_a = nb::none()
         )
         .def(
             "read_async",
-            [](const Buffer& buffer, size_t offset, size_t size,
+            [](const Buffer& buffer,
+               size_t offset,
+               size_t size,
                const std::optional<Stream>& stream) {
                 return buffer.ReadAsync(offset, size, ChooseStream(stream, buffer.GetDevice()));
             },
-            "offset"_a, "size"_a, "stream"_a = nb::none()
+            "offset"_a,
+            "size"_a,
+            "stream"_a = nb::none()
         )
         .def(
             "fill",
-            [](const Buffer& buffer, size_t offset, size_t size, nb::bytes value,
+            [](const Buffer& buffer,
+               size_t offset,
+               size_t size,
+               nb::bytes value,
                const std::optional<Stream>& stream) {
                 buffer.Fill(
-                    offset, size, value.c_str(), value.size(),
+                    offset,
+                    size,
+                    value.c_str(),
+                    value.size(),
                     ChooseStream(stream, buffer.GetDevice())
                 );
             },
-            "offset"_a, "size"_a, "value"_a, "stream"_a = nb::none()
+            "offset"_a,
+            "size"_a,
+            "value"_a,
+            "stream"_a = nb::none()
         )
         .def(
             "copy_from",
-            [](const Buffer& buffer, const Buffer& source, size_t source_offset, size_t offset,
-               size_t size, const std::optional<Stream>& stream) {
+            [](const Buffer& buffer,
+               const Buffer& source,
+               size_t source_offset,
+               size_t offset,
+               size_t size,
+               const std::optional<Stream>& stream) {
                 buffer.CopyFrom(
                     source, source_offset, offset, size, ChooseStream(stream, buffer.GetDevice())
                 );
             },
-            "source"_a, "source_offset"_a, "offset"_a, "size"_a, "stream"_a = nb::none()
+            "source"_a,
+            "source_offset"_a,
+            "offset"_a,
+            "size"_a,
+            "stream"_a = nb::none()
         );
 }
 
@@ -158,7 +187,9 @@ void BindMemoryReports(nb::module_& module)
             [](MemoryLabelScope& scope, nb::handle, nb::handle, nb::handle) {
                 scope.scope.reset();
             },
-            "exc_type"_a.none(), "exc_value"_a.none(), "traceback"_a.none()
+            "exc_type"_a.none(),
+            "exc_value"_a.none(),
+            "traceback"_a.none()
         );
 }
 

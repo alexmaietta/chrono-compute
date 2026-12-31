@@ -67,17 +67,23 @@ void BindTape(nb::module_& module)
             [](RecordableTape& recordable, nb::handle, nb::handle, nb::handle) {
                 recordable.scope.reset();
             },
-            "exc_type"_a.none(), "exc_value"_a.none(), "traceback"_a.none()
+            "exc_type"_a.none(),
+            "exc_value"_a.none(),
+            "traceback"_a.none()
         )
         .def("backward", &PlayBackward, "loss"_a = nb::none(), "grads"_a = nb::none())
         .def(
             "record_func",
-            [](RecordableTape& recordable, std::function<void()> backward,
-               std::vector<AnyArray> arrays, const std::optional<Stream>& stream) {
+            [](RecordableTape& recordable,
+               std::function<void()> backward,
+               std::vector<AnyArray> arrays,
+               const std::optional<Stream>& stream) {
                 const Stream chosen = ChooseStream(stream, arrays);
                 recordable.tape.RecordFunc(std::move(backward), std::move(arrays), chosen);
             },
-            "backward"_a, "arrays"_a, "stream"_a = nb::none()
+            "backward"_a,
+            "arrays"_a,
+            "stream"_a = nb::none()
         )
         .def("zero", [](const RecordableTape& recordable) { recordable.tape.Zero(); })
         .def("reset", [](RecordableTape& recordable) { recordable.tape.Reset(); });

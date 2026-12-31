@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
-import chrono_compute as cc
 import numpy as np
+
+import chrono_compute as cc
 
 CLAIM = """
 #include "chrono_compute/collections/FreeList.slang"

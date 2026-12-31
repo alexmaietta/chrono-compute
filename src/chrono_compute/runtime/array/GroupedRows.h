@@ -56,7 +56,8 @@ class GroupedRows {
         const GroupGrid grid = ArrangeGroups(m_group_count);
         const std::array<uint32_t, 3> threads = {
             static_cast<uint32_t>(grid.groups_per_line * m_group_size),
-            static_cast<uint32_t>(grid.line_count), 1
+            static_cast<uint32_t>(grid.line_count),
+            1
         };
         const Array<Row> rows(m_rows, stream);
         const Array<int32_t> first_groups(m_first_groups, stream);

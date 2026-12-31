@@ -105,7 +105,8 @@ TEST_F(COLLECTIONS_hash_map, grows_after_overflowing_without_losing_keys)
 
     EXPECT_TRUE(map.Grow(GetStream()));
     map.Insert(
-        Array<uint64_t>(keys, GetStream()), Array<int32_t>(CountUp(key_count), GetStream()),
+        Array<uint64_t>(keys, GetStream()),
+        Array<int32_t>(CountUp(key_count), GetStream()),
         GetStream()
     );
 
@@ -120,8 +121,10 @@ TEST_F(COLLECTIONS_hash_map, takes_a_key_count_from_the_device)
     HashMap map(key_count, GetStream());
 
     map.Insert(
-        Array<uint64_t>(keys, GetStream()), Array<int32_t>(CountUp(key_count), GetStream()),
-        GetStream(), Array<int32_t>({3}, GetStream())
+        Array<uint64_t>(keys, GetStream()),
+        Array<int32_t>(CountUp(key_count), GetStream()),
+        GetStream(),
+        Array<int32_t>({3}, GetStream())
     );
 
     EXPECT_EQ(map.GetCount(GetStream()), 3);
@@ -157,8 +160,10 @@ TEST_F(COLLECTIONS_hash_map, gives_each_new_key_one_slot_of_a_pool)
     const Array<int32_t> claimed = Zeros<int32_t>({static_cast<int32_t>(keys.size())}, GetStream());
 
     Launch(
-        collections_test::ClaimTiles, {static_cast<uint32_t>(keys.size()), 1, 1},
-        {map.GetId(), pool.GetId(), Array<uint64_t>(keys, GetStream()), claimed}, GetStream()
+        collections_test::ClaimTiles,
+        {static_cast<uint32_t>(keys.size()), 1, 1},
+        {map.GetId(), pool.GetId(), Array<uint64_t>(keys, GetStream()), claimed},
+        GetStream()
     );
 
     std::vector<int32_t> slots = FindValues(map, SpreadKeys(distinct_count));
@@ -188,7 +193,8 @@ TEST_F(COLLECTIONS_hash_map, grows_together_with_its_copies)
     EXPECT_EQ(copy.GetCapacity(), map.GetCapacity());
     copy.Clear(GetStream());
     map.Insert(
-        Array<uint64_t>(keys, GetStream()), Array<int32_t>(CountUp(key_count), GetStream()),
+        Array<uint64_t>(keys, GetStream()),
+        Array<int32_t>(CountUp(key_count), GetStream()),
         GetStream()
     );
 

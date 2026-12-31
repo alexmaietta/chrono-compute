@@ -126,11 +126,12 @@ TEST(TYPES_data_type, lays_out_defined_structs_like_slang)
     const DataType inner =
         DefineStruct("Inner", {{"weight", dtype_for<double>}, {"scale", dtype_for<float>}});
     const DataType particle = DefineStruct(
-        "Particle", {{"position", dtype_for<Vec3>},
-                     {"charge", dtype_for<Half>},
-                     {"mass", dtype_for<double>},
-                     {"inner", inner},
-                     {"flag", dtype_for<uint8_t>}}
+        "Particle",
+        {{"position", dtype_for<Vec3>},
+         {"charge", dtype_for<Half>},
+         {"mass", dtype_for<double>},
+         {"inner", inner},
+         {"flag", dtype_for<uint8_t>}}
     );
 
     EXPECT_EQ(inner.GetSize(), 16u);

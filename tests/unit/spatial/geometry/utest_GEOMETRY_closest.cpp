@@ -57,8 +57,10 @@ class GEOMETRY_closest : public DeviceTest {
         );
         const Array<Vec3> results = Zeros<Vec3>({count}, GetStream());
         Launch(
-            geometry_test::FindClosestEdgePoints, {static_cast<uint32_t>(count), 1, 1},
-            {corner_array, results}, GetStream()
+            geometry_test::FindClosestEdgePoints,
+            {static_cast<uint32_t>(count), 1, 1},
+            {corner_array, results},
+            GetStream()
         );
         return results.List(GetStream());
     }
@@ -106,8 +108,10 @@ TEST_F(GEOMETRY_closest, finds_crossing_parallel_and_collapsed_edges)
     });
 
     const std::vector<Vec3> expected = {
-        {0.25f, 0.25f, 1.0f}, {1.0f, 0.0f, std::sqrt(2.0f)},
-        {0.0f, 0.25f, 2.0f},  {0.75f, 0.0f, 3.0f},
+        {0.25f, 0.25f, 1.0f},
+        {1.0f, 0.0f, std::sqrt(2.0f)},
+        {0.0f, 0.25f, 2.0f},
+        {0.75f, 0.0f, 3.0f},
         {0.0f, 0.0f, 2.0f},
     };
     for (size_t row = 0; row < expected.size(); ++row)

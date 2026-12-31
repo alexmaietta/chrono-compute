@@ -27,12 +27,18 @@ struct NumpyScalar {
 };
 
 constexpr NumpyScalar numpy_scalars[] = {
-    {ScalarType::Bool, "bool"},       {ScalarType::Int8, "int8"},
-    {ScalarType::UInt8, "uint8"},     {ScalarType::Int16, "int16"},
-    {ScalarType::UInt16, "uint16"},   {ScalarType::Int32, "int32"},
-    {ScalarType::UInt32, "uint32"},   {ScalarType::Int64, "int64"},
-    {ScalarType::UInt64, "uint64"},   {ScalarType::Float16, "float16"},
-    {ScalarType::Float32, "float32"}, {ScalarType::Float64, "float64"},
+    {ScalarType::Bool, "bool"},
+    {ScalarType::Int8, "int8"},
+    {ScalarType::UInt8, "uint8"},
+    {ScalarType::Int16, "int16"},
+    {ScalarType::UInt16, "uint16"},
+    {ScalarType::Int32, "int32"},
+    {ScalarType::UInt32, "uint32"},
+    {ScalarType::Int64, "int64"},
+    {ScalarType::UInt64, "uint64"},
+    {ScalarType::Float16, "float16"},
+    {ScalarType::Float32, "float32"},
+    {ScalarType::Float64, "float64"},
 };
 
 const char* NameNumpyScalar(ScalarType type)

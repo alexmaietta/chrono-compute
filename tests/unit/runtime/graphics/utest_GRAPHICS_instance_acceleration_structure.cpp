@@ -51,7 +51,8 @@ TEST_F(GRAPHICS_instance_acceleration_structure, places_instances_at_their_poses
     const InstanceAccelerationStructure instances({BuildTriangle(0.0f)}, {1, 3}, {}, GetStream());
 
     instances.Rebuild(
-        {MakeRows<Transform>({{identity, shifted, turned}}), MakeRows<int32_t>({{0, 0, 0}}),
+        {MakeRows<Transform>({{identity, shifted, turned}}),
+         MakeRows<int32_t>({{0, 0, 0}}),
          MakeRows<uint8_t>({{visible, visible, visible}})},
         GetStream()
     );
@@ -78,7 +79,8 @@ TEST_F(GRAPHICS_instance_acceleration_structure, keeps_each_structure_to_its_own
 
     instances.Rebuild(
         {MakeRows<Transform>({{identity}, {raised}, {identity}}),
-         MakeRows<int32_t>({{0}, {0}, {1}}), MakeRows<uint8_t>({{visible}, {visible}, {visible}})},
+         MakeRows<int32_t>({{0}, {0}, {1}}),
+         MakeRows<uint8_t>({{visible}, {visible}, {visible}})},
         GetStream()
     );
 
@@ -94,7 +96,8 @@ TEST_F(GRAPHICS_instance_acceleration_structure, hides_masked_instances_and_unkn
     const InstanceAccelerationStructure instances({BuildTriangle(0.0f)}, {2, 1}, {}, GetStream());
 
     instances.Rebuild(
-        {MakeRows<Transform>({{identity}, {identity}}), MakeRows<int32_t>({{0}, {unknown}}),
+        {MakeRows<Transform>({{identity}, {identity}}),
+         MakeRows<int32_t>({{0}, {unknown}}),
          MakeRows<uint8_t>({{hidden}, {visible}})},
         GetStream()
     );
@@ -147,7 +150,8 @@ TEST_F(GRAPHICS_instance_acceleration_structure, follows_poses_when_refitted)
         {BuildTriangle(0.0f)}, {1, 1}, updatable, GetStream()
     );
     instances.Rebuild(
-        {MakeRows<Transform>({{identity}}), MakeRows<int32_t>({{0}}),
+        {MakeRows<Transform>({{identity}}),
+         MakeRows<int32_t>({{0}}),
          MakeRows<uint8_t>({{visible}})},
         GetStream()
     );
@@ -196,7 +200,8 @@ TEST_F(GRAPHICS_instance_acceleration_structure, refits_masks_and_bottom_levels_
     );
     const auto refit = [&](const Transform& pose, int32_t bottom_level, uint8_t mask) {
         instances.Refit(
-            {MakeRows<Transform>({{pose}}), MakeRows<int32_t>({{bottom_level}}),
+            {MakeRows<Transform>({{pose}}),
+             MakeRows<int32_t>({{bottom_level}}),
              MakeRows<uint8_t>({{mask}})},
             GetStream()
         );
@@ -340,7 +345,8 @@ TEST_F(GRAPHICS_instance_acceleration_structure, reports_the_low_bits_of_custom_
     const InstanceAccelerationStructure instances({BuildTriangle(0.0f)}, {2, 1}, {}, GetStream());
 
     instances.Rebuild(
-        {MakeRows<Transform>({{identity}, {identity}}), MakeRows<int32_t>({{0}, {0}}),
+        {MakeRows<Transform>({{identity}, {identity}}),
+         MakeRows<int32_t>({{0}, {0}}),
          MakeRows<uint8_t>({{visible}, {visible}}),
          MakeRows<int32_t>({{7}, {past_custom_index_bits}})},
         GetStream()
@@ -359,8 +365,10 @@ TEST_F(GRAPHICS_instance_acceleration_structure, overrides_opacity_per_instance)
     );
 
     instances.Rebuild(
-        {MakeRows<Transform>({{identity}, {identity}}), MakeRows<int32_t>({{0}, {1}}),
-         MakeRows<uint8_t>({{visible}, {visible}}), std::nullopt,
+        {MakeRows<Transform>({{identity}, {identity}}),
+         MakeRows<int32_t>({{0}, {1}}),
+         MakeRows<uint8_t>({{visible}, {visible}}),
+         std::nullopt,
          MakeRows<uint8_t>(
              {{static_cast<uint8_t>(InstanceFlags::ForceNonOpaque)},
               {static_cast<uint8_t>(InstanceFlags::ForceOpaque)}}
@@ -379,7 +387,8 @@ TEST_F(GRAPHICS_instance_acceleration_structure, culls_by_facing_unless_told_not
 
     instances.Rebuild(
         {MakeRows<Transform>({{identity}, {identity}, {identity}}),
-         MakeRows<int32_t>({{0}, {0}, {0}}), MakeRows<uint8_t>({{visible}, {visible}, {visible}}),
+         MakeRows<int32_t>({{0}, {0}, {0}}),
+         MakeRows<uint8_t>({{visible}, {visible}, {visible}}),
          std::nullopt,
          MakeRows<uint8_t>(
              {{static_cast<uint8_t>(InstanceFlags::None)},
@@ -404,7 +413,8 @@ TEST_F(GRAPHICS_instance_acceleration_structure, rejects_inputs_of_another_shape
 
     EXPECT_THROW(
         instances.Rebuild(
-            {MakeRows<Transform>({{identity}}), MakeRows<int32_t>({{0, 0}}),
+            {MakeRows<Transform>({{identity}}),
+             MakeRows<int32_t>({{0, 0}}),
              MakeRows<uint8_t>({{visible, visible}})},
             GetStream()
         ),

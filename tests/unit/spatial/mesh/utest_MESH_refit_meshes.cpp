@@ -37,8 +37,10 @@ std::vector<MeshCase> ListCases()
     Triangles spheres = MakeSphere();
     spheres.AddSphere({0.8f, 0.0f, 0.0f});
     return {
-        {MakeSphere(), ChooseOptions(false, 4)}, {spheres, ChooseOptions(true, 4)},
-        {triangle, ChooseOptions(false, 1)},     {{}, ChooseOptions(false, 4)},
+        {MakeSphere(), ChooseOptions(false, 4)},
+        {spheres, ChooseOptions(true, 4)},
+        {triangle, ChooseOptions(false, 1)},
+        {{}, ChooseOptions(false, 4)},
         {MakeSphere(), ChooseOptions(true, 1)},
     };
 }

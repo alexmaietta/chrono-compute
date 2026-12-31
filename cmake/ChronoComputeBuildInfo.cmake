@@ -40,8 +40,7 @@ if(CMAKE_SCRIPT_MODE_FILE)
     endif()
 
     string(
-        REGEX MATCH
-        "^([0-9]+)\\.([0-9]+)\\.([0-9]+)"
+        REGEX MATCH "^([0-9]+)\\.([0-9]+)\\.([0-9]+)"
         release
         "${VERSION}"
     )
@@ -87,13 +86,6 @@ function(chrono_compute_add_build_info target)
             "${output}"
         VERBATIM
     )
-    add_dependencies(
-        ${target}
-        ${target}_build_info
-    )
-    target_include_directories(
-        ${target}
-        PRIVATE
-            "${CMAKE_CURRENT_BINARY_DIR}"
-    )
+    add_dependencies(${target} ${target}_build_info)
+    target_include_directories(${target} PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 endfunction()

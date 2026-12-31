@@ -42,7 +42,9 @@ SLANG_FORCE_INLINE SLANG_CUDA_CALL T _slang_vector_get_element(const Vector<T, 3
 }
 
 SLANG_FORCE_INLINE SLANG_CUDA_CALL float _slang_vector_get_element(
-    const Vector<float, 3>& v, int index)
+    const Vector<float, 3>& v,
+    int index
+)
 {
     constexpr int bits_per_component = 32;
     const uint64_t first_two =
@@ -61,13 +63,16 @@ SLANG_FORCE_INLINE SLANG_CUDA_CALL T _slang_vector_get_element(const Vector<T, 4
 
 template <typename T, int N>
 SLANG_FORCE_INLINE SLANG_CUDA_CALL T* _slang_vector_get_element_ptr(
-    const Vector<T, N>* v, int index)
+    const Vector<T, N>* v,
+    int index
+)
 {
     return const_cast<T*>(&v->x) + index;
 }
 
 SLANG_FORCE_INLINE SLANG_CUDA_CALL Vector<float, 4> LoadAlignedVector(
-    const Vector<float, 4>* source)
+    const Vector<float, 4>* source
+)
 {
     const float4 value = *reinterpret_cast<const float4*>(source);
     return {value.x, value.y, value.z, value.w};
@@ -76,25 +81,29 @@ SLANG_FORCE_INLINE SLANG_CUDA_CALL Vector<float, 4> LoadAlignedVector(
 #define VECTOR_BINARY(R, OP)                                                                       \
     template <typename T>                                                                          \
     SLANG_FORCE_INLINE SLANG_CUDA_CALL Vector<R, 1> operator OP(                                   \
-        const Vector<T, 1>& a, const Vector<T, 1>& b)                                              \
+        const Vector<T, 1>& a, const Vector<T, 1>& b                                               \
+    )                                                                                              \
     {                                                                                              \
         return {R(a.x OP b.x)};                                                                    \
     }                                                                                              \
     template <typename T>                                                                          \
     SLANG_FORCE_INLINE SLANG_CUDA_CALL Vector<R, 2> operator OP(                                   \
-        const Vector<T, 2>& a, const Vector<T, 2>& b)                                              \
+        const Vector<T, 2>& a, const Vector<T, 2>& b                                               \
+    )                                                                                              \
     {                                                                                              \
         return {R(a.x OP b.x), R(a.y OP b.y)};                                                     \
     }                                                                                              \
     template <typename T>                                                                          \
     SLANG_FORCE_INLINE SLANG_CUDA_CALL Vector<R, 3> operator OP(                                   \
-        const Vector<T, 3>& a, const Vector<T, 3>& b)                                              \
+        const Vector<T, 3>& a, const Vector<T, 3>& b                                               \
+    )                                                                                              \
     {                                                                                              \
         return {R(a.x OP b.x), R(a.y OP b.y), R(a.z OP b.z)};                                      \
     }                                                                                              \
     template <typename T>                                                                          \
     SLANG_FORCE_INLINE SLANG_CUDA_CALL Vector<R, 4> operator OP(                                   \
-        const Vector<T, 4>& a, const Vector<T, 4>& b)                                              \
+        const Vector<T, 4>& a, const Vector<T, 4>& b                                               \
+    )                                                                                              \
     {                                                                                              \
         return {R(a.x OP b.x), R(a.y OP b.y), R(a.z OP b.z), R(a.w OP b.w)};                       \
     }
@@ -102,7 +111,8 @@ SLANG_FORCE_INLINE SLANG_CUDA_CALL Vector<float, 4> LoadAlignedVector(
 #define VECTOR_SHIFT(OP)                                                                           \
     template <typename T, typename S, int N>                                                       \
     SLANG_FORCE_INLINE SLANG_CUDA_CALL Vector<T, N> operator OP(                                   \
-        Vector<T, N> a, const Vector<S, N>& b)                                                     \
+        Vector<T, N> a, const Vector<S, N>& b                                                      \
+    )                                                                                              \
     {                                                                                              \
         for (int i = 0; i < N; ++i)                                                                \
             (&a.x)[i] = T((&a.x)[i] OP(&b.x)[i]);                                                  \
@@ -188,7 +198,10 @@ SLANG_FORCE_INLINE SLANG_CUDA_CALL T _slang_select(bool condition, T a, T b)
 
 template <typename T, int N>
 SLANG_FORCE_INLINE SLANG_CUDA_CALL Vector<T, N> _slang_select(
-    const Vector<bool, N>& condition, Vector<T, N> a, const Vector<T, N>& b)
+    const Vector<bool, N>& condition,
+    Vector<T, N> a,
+    const Vector<T, N>& b
+)
 {
     for (int i = 0; i < N; ++i)
         (&a.x)[i] = (&condition.x)[i] ? (&a.x)[i] : (&b.x)[i];

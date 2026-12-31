@@ -99,9 +99,14 @@ class HASH_GRID_hash_grid : public DeviceTest {
         const int32_t column_count = static_cast<int32_t>(points.GetSize());
         const Array<int32_t, 2> hits = Zeros<int32_t, 2>({center_count, column_count}, GetStream());
         Launch(
-            hash_grid_test::CountNeighbors, {static_cast<uint32_t>(center_count), 1, 1},
-            {grid.GetId(), points, Array<Vec3>(queries.centers, GetStream()),
-             Array<int32_t>(queries.groups, GetStream()), queries.radius, hits},
+            hash_grid_test::CountNeighbors,
+            {static_cast<uint32_t>(center_count), 1, 1},
+            {grid.GetId(),
+             points,
+             Array<Vec3>(queries.centers, GetStream()),
+             Array<int32_t>(queries.groups, GetStream()),
+             queries.radius,
+             hits},
             GetStream()
         );
         return hits.List(GetStream());
@@ -111,7 +116,9 @@ class HASH_GRID_hash_grid : public DeviceTest {
     {
         const Array<int32_t> ids = Zeros<int32_t>({count}, GetStream());
         Launch(
-            hash_grid_test::ListPointIds, {static_cast<uint32_t>(count), 1, 1}, {grid.GetId(), ids},
+            hash_grid_test::ListPointIds,
+            {static_cast<uint32_t>(count), 1, 1},
+            {grid.GetId(), ids},
             GetStream()
         );
         return ids.List(GetStream());
@@ -146,7 +153,10 @@ TEST_F(HASH_GRID_hash_grid, builds_from_a_point_count_on_the_device)
     HashGrid grid(dims, GetStream());
 
     grid.Build(
-        point_array, cell_width, GetStream(), std::nullopt,
+        point_array,
+        cell_width,
+        GetStream(),
+        std::nullopt,
         Array<int32_t>({live_count}, GetStream())
     );
 

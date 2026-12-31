@@ -3,8 +3,8 @@ target_sources(
     chrono_compute
     PUBLIC
         FILE_SET HEADERS
-        FILES
-            GradientNoise.slang
-            PixelSampler.slang
-            Sequences.slang
+            FILES
+                GradientNoise.slang
+                PixelSampler.slang
+                Sequences.slang
 )

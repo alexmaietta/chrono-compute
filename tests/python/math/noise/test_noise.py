@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
-import chrono_compute as cc
 import pytest
+
+import chrono_compute as cc
 
 SAMPLE_PIXELS = """
 #include "chrono_compute/math/noise/PixelSampler.slang"
@@ -48,7 +49,9 @@ def test_samples_pixels_from_a_runtime_kernel(sample_pixels: cc.Kernel, device: 
     assert len({pixel[3] for pixel in pixels}) == 1
 
 
-def test_repeats_a_sample_and_changes_with_another(sample_pixels: cc.Kernel, device: cc.Device) -> None:
+def test_repeats_a_sample_and_changes_with_another(
+    sample_pixels: cc.Kernel, device: cc.Device
+) -> None:
     first = sample(sample_pixels, 0, device)
 
     assert sample(sample_pixels, 0, device) == first

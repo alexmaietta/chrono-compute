@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
-import chrono_compute as cc
 import pytest
+
+import chrono_compute as cc
 
 DRAW = """
 #include "chrono_compute/math/random/Distributions.slang"

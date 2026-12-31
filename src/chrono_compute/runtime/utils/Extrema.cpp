@@ -94,8 +94,10 @@ void FindExtremeValues(const ExtremeSearch& search, const AnyArray& out, const S
     const int32_t thread_count = LimitThreadCount(WriteExtremeValues.code, lane_count);
     const StagedOutput output(out);
     Launch(
-        WriteExtremeValues, thread_count,
-        {{candidates.GetPtr()}, output.GetTarget(), format, lane_count, thread_count}, stream
+        WriteExtremeValues,
+        thread_count,
+        {{candidates.GetPtr()}, output.GetTarget(), format, lane_count, thread_count},
+        stream
     );
     output.Finish(stream);
 }
@@ -115,8 +117,10 @@ void FindExtremeItems(const ExtremeSearch& search, const AnyArray& out, const St
     const int32_t thread_count = LimitThreadCount(WriteExtremeItems.code, lane_count);
     const StagedOutput output(out);
     Launch(
-        WriteExtremeItems, thread_count,
-        {{candidates.GetPtr()}, {output.GetTarget()}, lane_count, thread_count}, stream
+        WriteExtremeItems,
+        thread_count,
+        {{candidates.GetPtr()}, {output.GetTarget()}, lane_count, thread_count},
+        stream
     );
     output.Finish(stream);
 }

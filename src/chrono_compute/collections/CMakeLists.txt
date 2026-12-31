@@ -6,14 +6,14 @@ target_sources(
         HashMap.cpp
     PUBLIC
         FILE_SET HEADERS
-        FILES
-            FreeList.h
-            FreeList.slang
-            FreeListData.h
-            HashMap.h
-            HashMap.slang
-            HashMapData.h
-            HashMapSlots.slang
+            FILES
+                FreeList.h
+                FreeList.slang
+                FreeListData.h
+                HashMap.h
+                HashMap.slang
+                HashMapData.h
+                HashMapSlots.slang
 )
 chrono_compute_add_kernels(
     chrono_compute

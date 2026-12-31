@@ -122,8 +122,11 @@ VkAccelerationStructureBuildSizesInfoKHR MeasureBuild(
     VkAccelerationStructureBuildSizesInfoKHR sizes = {};
     sizes.sType = VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_BUILD_SIZES_INFO_KHR;
     context.GetRayTracingFunctions().get_build_sizes(
-        context.GetDevice(), VK_ACCELERATION_STRUCTURE_BUILD_TYPE_DEVICE_KHR, &build,
-        shape.primitive_counts.data(), &sizes
+        context.GetDevice(),
+        VK_ACCELERATION_STRUCTURE_BUILD_TYPE_DEVICE_KHR,
+        &build,
+        shape.primitive_counts.data(),
+        &sizes
     );
     return sizes;
 }
@@ -312,8 +315,14 @@ size_t VulkanAccelerationStructure::GetCompactedSize() const
     VkDeviceSize compacted_size = 0;
     const VkQueryResultFlags flags = VK_QUERY_RESULT_64_BIT | VK_QUERY_RESULT_WAIT_BIT;
     const VkResult result = vkGetQueryPoolResults(
-        m_context->GetDevice(), GetCompactedSizeQuery(), 0, 1, sizeof(compacted_size),
-        &compacted_size, sizeof(compacted_size), flags
+        m_context->GetDevice(),
+        GetCompactedSizeQuery(),
+        0,
+        1,
+        sizeof(compacted_size),
+        &compacted_size,
+        sizeof(compacted_size),
+        flags
     );
     Check(result, "Reading the compacted size of an acceleration structure");
     return compacted_size;

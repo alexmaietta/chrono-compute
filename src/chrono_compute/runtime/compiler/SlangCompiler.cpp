@@ -76,7 +76,8 @@ void AppendMissingStructs(std::vector<StructLayout>& structs, const std::vector<
 bool IncludesAtomics(const CompiledModule& module)
 {
     return std::any_of(
-        module.dependencies.begin(), module.dependencies.end(),
+        module.dependencies.begin(),
+        module.dependencies.end(),
         [](const std::filesystem::path& dependency) {
             return dependency.filename() == "AtomicOperations.slang" ||
                    dependency.filename() == "AppendArrayView.h";
@@ -192,7 +193,9 @@ std::vector<CompiledKernel> ListDifferentiable(
     std::vector<CompiledKernel> kernels;
     for (const std::vector<CompiledKernel>* group : {&module.kernels, &generic.kernels})
         std::copy_if(
-            group->begin(), group->end(), std::back_inserter(kernels),
+            group->begin(),
+            group->end(),
+            std::back_inserter(kernels),
             [](const CompiledKernel& kernel) { return kernel.is_differentiable; }
         );
     return kernels;
@@ -207,7 +210,9 @@ std::vector<CompiledKernel> ListVarying(
     std::vector<CompiledKernel> kernels;
     for (const CompiledModule& module : modules)
         std::copy_if(
-            module.kernels.begin(), module.kernels.end(), std::back_inserter(kernels),
+            module.kernels.begin(),
+            module.kernels.end(),
+            std::back_inserter(kernels),
             DependsOnThreadOrder
         );
     if (includes_atomics)
@@ -221,8 +226,9 @@ std::optional<CompiledModule> FindPlainVariant(
 )
 {
     const auto found = std::find_if(
-        derived.modules.begin(), derived.modules.end(),
-        [&](const CompiledModule& module) { return module.kernels.front().name == name; }
+        derived.modules.begin(), derived.modules.end(), [&](const CompiledModule& module) {
+            return module.kernels.front().name == name;
+        }
     );
     return found == derived.modules.end() ? std::nullopt : std::optional<CompiledModule>(*found);
 }
@@ -266,13 +272,15 @@ SpecializableModule AssembleVariants(
         );
 
     specializable.variant_ir = {
-        derived.backward.generic.ir, derived.deterministic.generic.ir,
+        derived.backward.generic.ir,
+        derived.deterministic.generic.ir,
         derived.deterministic_backward.generic.ir
     };
     for (const DerivedModules* modules :
          {&derived.backward, &derived.deterministic, &derived.deterministic_backward})
         specializable.variant_dependencies.insert(
-            specializable.variant_dependencies.end(), modules->dependencies.begin(),
+            specializable.variant_dependencies.end(),
+            modules->dependencies.begin(),
             modules->dependencies.end()
         );
 
@@ -335,8 +343,12 @@ CompiledModule SlangCompiler::CompileKernel(
 SlangCallResult SlangCompiler::DescribeCall(const SlangSource& source, const SlangCall& call) const
 {
     const SlangSession session(
-        *m_global, SlangTarget::Spirv, source.path.u8string(), source.include_directories,
-        source.macros, m_files
+        *m_global,
+        SlangTarget::Spirv,
+        source.path.u8string(),
+        source.include_directories,
+        source.macros,
+        m_files
     );
     slang::IModule& module =
         session.LoadSource(source.path.stem().u8string(), source.path, source.text);
@@ -346,7 +358,8 @@ SlangCallResult SlangCompiler::DescribeCall(const SlangSource& source, const Sla
     Slang::ComPtr<ISlangBlob> name;
     type->getFullName(name.writeRef());
     return {
-        ReadBlob(name), DescribeMathElement(*module.getLayout()->getTypeLayout(type)),
+        ReadBlob(name),
+        DescribeMathElement(*module.getLayout()->getTypeLayout(type)),
         function.findModifier(slang::Modifier::Differentiable) != nullptr,
         session.ListDependencies()
     };
@@ -365,7 +378,8 @@ SpecializableModule SlangCompiler::CompileSpecializable(
     );
     module.ir = generic.ir;
 
-    const auto compile = [&](const SlangSource& derived, const std::vector<CompiledKernel>& kernels,
+    const auto compile = [&](const SlangSource& derived,
+                             const std::vector<CompiledKernel>& kernels,
                              const char* suffix) {
         return kernels.empty()
                    ? DerivedModules{}
@@ -414,8 +428,15 @@ CompiledModule SlangCompiler::Specialize(const SlangSpecialization& specializati
 
 ProgramSource SlangCompiler::DescribeProgram(const SlangSource& source) const
 {
-    return {*m_global, source.path.u8string(), source.include_directories, source.macros, m_files,
-            {},        m_metal_output};
+    return {
+        *m_global,
+        source.path.u8string(),
+        source.include_directories,
+        source.macros,
+        m_files,
+        {},
+        m_metal_output
+    };
 }
 
 }  // namespace chrono_compute

@@ -146,7 +146,8 @@ void RequireSegmentIndices(const AnyArray& indices, const Stream& stream)
         throw ArgumentError(
             "Segment indices are a contiguous one dimensional int32 array, not {} with {} "
             "dimensions",
-            indices.GetDtype().GetName(), indices.GetShape().size()
+            indices.GetDtype().GetName(),
+            indices.GetShape().size()
         );
 }
 
@@ -174,7 +175,8 @@ SegmentRanges LocateSegments(
     RequireSegmentIndices(*ends, stream);
     if (ends->GetSize() != starts.GetSize())
         throw ArgumentError(
-            "Segments need as many end indices as their {} start indices, not {}", starts.GetSize(),
+            "Segments need as many end indices as their {} start indices, not {}",
+            starts.GetSize(),
             ends->GetSize()
         );
     return {{starts.GetPtr()}, {ends->GetPtr()}, start_count};
@@ -196,8 +198,10 @@ Array<int32_t> FindOwners(
 {
     const Array<int32_t> boundaries = Zeros<int32_t>({items.capacity + 1}, stream);
     Launch(
-        MarkSegments, segments.count,
-        {segments.starts, segments.ends, segments.count, items, boundaries}, stream
+        MarkSegments,
+        segments.count,
+        {segments.starts, segments.ends, segments.count, items, boundaries},
+        stream
     );
     ArrayScan(boundaries, boundaries, stream);
     return boundaries;
@@ -263,7 +267,8 @@ void LaunchSegmentedSortOnCpu(
     const auto sort = [=](CpuPool& pool) {
         const SegmentBounds bounds = {
             reinterpret_cast<const int32_t*>(segments.starts.address),
-            reinterpret_cast<const int32_t*>(segments.ends.address), segments.count,
+            reinterpret_cast<const int32_t*>(segments.ends.address),
+            segments.count,
             ReadItemCount(items)
         };
         VisitSortColumns(pairs, key_size, value_size, [&](const auto& columns) {

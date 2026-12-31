@@ -104,7 +104,9 @@ std::optional<DataType> DescribeReflectedStruct(
     const DataType dtype = DefineStruct(layout.name, members);
     const bool matches_size = static_cast<size_t>(dtype.GetSize()) == layout.stride;
     const bool matches_offsets = std::equal(
-        dtype.fields.begin(), dtype.fields.end(), layout.fields.begin(),
+        dtype.fields.begin(),
+        dtype.fields.end(),
+        layout.fields.begin(),
         [](const StructField& defined, const CompiledField& reflected) {
             return static_cast<size_t>(defined.offset) == reflected.offset;
         }
@@ -305,7 +307,9 @@ std::vector<std::string> Kernel::InferTypeArguments(
     const GenericKernelSignature& signature = RequireGeneric();
     if (argument_types.size() != signature.parameters.size())
         throw ArgumentError(
-            "{} takes {} arguments but was given {}", signature.name, signature.parameters.size(),
+            "{} takes {} arguments but was given {}",
+            signature.name,
+            signature.parameters.size(),
             argument_types.size()
         );
 
@@ -326,8 +330,12 @@ std::vector<std::string> Kernel::InferTypeArguments(
                 found_here.emplace(parameter.type_parameter, InferredType{type, parameter.name});
             if (!is_new && found->second.type != type)
                 throw ArgumentError(
-                    "{} infers {} as {} from {} but as {} from {}", signature.name,
-                    parameter.type_parameter, found->second.type, found->second.parameter, type,
+                    "{} infers {} as {} from {} but as {} from {}",
+                    signature.name,
+                    parameter.type_parameter,
+                    found->second.type,
+                    found->second.parameter,
+                    type,
                     parameter.name
                 );
         }
@@ -342,7 +350,8 @@ std::vector<std::string> Kernel::InferTypeArguments(
             throw ArgumentError(
                 "{} cannot infer {} from its arguments, specialize it with explicit type "
                 "arguments",
-                signature.name, type_parameter
+                signature.name,
+                type_parameter
             );
         type_arguments.push_back(found->second.type);
     }
@@ -365,7 +374,8 @@ Kernel Kernel::Specialize(const std::vector<std::string>& type_arguments) const
     CompiledModule compiled =
         CompileOrLoadSpecialization({ir, signature.name, type_arguments}, key);
     const auto state = std::make_shared<const ModuleState>(
-        m_module->name + "." + signature.name, key,
+        m_module->name + "." + signature.name,
+        key,
         ModuleSource{m_module->source.slang, WriteTypeArguments(type_arguments)},
         std::move(compiled)
     );
@@ -389,7 +399,8 @@ Kernel Kernel::GetBackward() const
 
     const CompiledKernel kernel = FixTypeArguments(*m_module, m_index);
     const std::shared_ptr<const ModuleState> state = CompileDerivedKernel(
-        m_module->name, MakeBackwardSource(m_module->source.slang, {kernel}),
+        m_module->name,
+        MakeBackwardSource(m_module->source.slang, {kernel}),
         kernel.name + backward_suffix
     );
     m_module->backward_kernels.emplace(m_index, state);
@@ -404,7 +415,8 @@ std::optional<Kernel> Kernel::FindDeterministicKernel() const
     {
         const CompiledKernel original = FixTypeArguments(*m_module, m_index);
         derived = CompileDerivedKernel(
-            m_module->name, MakeDeterministicSource(m_module->source.slang, {original}),
+            m_module->name,
+            MakeDeterministicSource(m_module->source.slang, {original}),
             original.name + deterministic_suffix
         );
     }
@@ -434,7 +446,9 @@ Module::Module(
 )
     : m_state(CompileModuleState(
           name,
-          {"module.slang", DeclareStructs(structs) + source, std::move(include_directories),
+          {"module.slang",
+           DeclareStructs(structs) + source,
+           std::move(include_directories),
            ListModeMacros()}
       ))
 {

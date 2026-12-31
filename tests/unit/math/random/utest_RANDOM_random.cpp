@@ -67,9 +67,16 @@ class RANDOM_random : public DeviceTest {
     {
         const auto words = Zeros<uint32_t, 2>({stream_count, draw_count}, GetStream());
         Launch(
-            random_test::DrawStreams, {static_cast<uint32_t>(stream_count), 1, 1},
-            {key_low, key_high, first_stream, static_cast<int32_t>(request.kind), request.parameter,
-             request.float_bounds, request.int_bounds, words},
+            random_test::DrawStreams,
+            {static_cast<uint32_t>(stream_count), 1, 1},
+            {key_low,
+             key_high,
+             first_stream,
+             static_cast<int32_t>(request.kind),
+             request.parameter,
+             request.float_bounds,
+             request.int_bounds,
+             words},
             GetStream()
         );
         return words.List(GetStream());
@@ -114,17 +121,43 @@ TEST_F(RANDOM_random, philox_matches_the_random123_known_answers)
 {
     auto inputs = Zeros<uint32_t, 2>({3, 6}, GetStream());
     inputs.Assign(
-        {0x00000000u, 0x00000000u, 0x00000000u, 0x00000000u, 0x00000000u, 0x00000000u, 0xFFFFFFFFu,
-         0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0x243F6A88u, 0x85A308D3u,
-         0x13198A2Eu, 0x03707344u, 0xA4093822u, 0x299F31D0u},
+        {0x00000000u,
+         0x00000000u,
+         0x00000000u,
+         0x00000000u,
+         0x00000000u,
+         0x00000000u,
+         0xFFFFFFFFu,
+         0xFFFFFFFFu,
+         0xFFFFFFFFu,
+         0xFFFFFFFFu,
+         0xFFFFFFFFu,
+         0xFFFFFFFFu,
+         0x243F6A88u,
+         0x85A308D3u,
+         0x13198A2Eu,
+         0x03707344u,
+         0xA4093822u,
+         0x299F31D0u},
         GetStream()
     );
     const auto blocks = Zeros<uint32_t, 2>({3, 4}, GetStream());
     Launch(random_test::ApplyPhilox, {3, 1, 1}, {inputs, blocks}, GetStream());
 
-    const std::vector<uint32_t> expected = {0x6627E8D5u, 0xE169C58Du, 0xBC57AC4Cu, 0x9B00DBD8u,
-                                            0x408F276Du, 0x41C83B0Eu, 0xA20BC7C6u, 0x6D5451FDu,
-                                            0xD16CFE09u, 0x94FDCCEBu, 0x5001E420u, 0x24126EA1u};
+    const std::vector<uint32_t> expected = {
+        0x6627E8D5u,
+        0xE169C58Du,
+        0xBC57AC4Cu,
+        0x9B00DBD8u,
+        0x408F276Du,
+        0x41C83B0Eu,
+        0xA20BC7C6u,
+        0x6D5451FDu,
+        0xD16CFE09u,
+        0x94FDCCEBu,
+        0x5001E420u,
+        0x24126EA1u
+    };
     EXPECT_EQ(blocks.List(GetStream()), expected);
 }
 
@@ -145,7 +178,8 @@ TEST_F(RANDOM_random, seeds_and_offsets_name_a_key_and_stream)
 
     const auto words = Zeros<uint32_t, 2>({offset_count, draw_count}, GetStream());
     Launch(
-        random_test::DrawStreams, {offset_count, 1, 1},
+        random_test::DrawStreams,
+        {offset_count, 1, 1},
         {key_low, 0u, 0u, static_cast<int32_t>(DrawKind::Bits), 0.0f, Vec2{}, Vec2i{}, words},
         GetStream()
     );
@@ -285,9 +319,17 @@ TEST_F(RANDOM_random, hashes_keep_their_values)
     const Array<uint32_t> words = Zeros<uint32_t>({9}, GetStream());
     Launch(random_test::HashKnownValues, {1, 1, 1}, {words}, GetStream());
 
-    const std::vector<uint32_t> expected = {0xA8BEEA3Cu, 0x7DEDA5D8u, 0xFA9F79A6u,
-                                            0x48F2F44Cu, 0x596F5AB1u, 0x3622CD16u,
-                                            0xF11471D8u, 0xE1109B3Fu, 0x02B94C2Fu};
+    const std::vector<uint32_t> expected = {
+        0xA8BEEA3Cu,
+        0x7DEDA5D8u,
+        0xFA9F79A6u,
+        0x48F2F44Cu,
+        0x596F5AB1u,
+        0x3622CD16u,
+        0xF11471D8u,
+        0xE1109B3Fu,
+        0x02B94C2Fu
+    };
     EXPECT_EQ(words.List(GetStream()), expected);
 }
 
@@ -297,8 +339,10 @@ TEST_F(RANDOM_random, cdf_samples_skip_empty_bins_and_stay_in_range)
     const int32_t count = static_cast<int32_t>(levels.size());
     const Array<int32_t> samples = Zeros<int32_t>({count}, GetStream());
     Launch(
-        random_test::InvertCdf, {static_cast<uint32_t>(count), 1, 1},
-        {Array<float>({0.1f, 0.1f, 0.6f, 1.0f}, GetStream()), Array<float>(levels, GetStream()),
+        random_test::InvertCdf,
+        {static_cast<uint32_t>(count), 1, 1},
+        {Array<float>({0.1f, 0.1f, 0.6f, 1.0f}, GetStream()),
+         Array<float>(levels, GetStream()),
          samples},
         GetStream()
     );
@@ -310,9 +354,11 @@ TEST_F(RANDOM_random, cdf_samples_skip_empty_bins_behind_a_total_below_one)
 {
     const Array<int32_t> samples = Zeros<int32_t>({2}, GetStream());
     Launch(
-        random_test::InvertCdf, {2, 1, 1},
+        random_test::InvertCdf,
+        {2, 1, 1},
         {Array<float>({0.5f, 0.9999999f, 0.9999999f}, GetStream()),
-         Array<float>({0.75f, 0.99999994f}, GetStream()), samples},
+         Array<float>({0.75f, 0.99999994f}, GetStream()),
+         samples},
         GetStream()
     );
 
@@ -368,8 +414,9 @@ TEST_F(RANDOM_random, points_outside_a_shape_or_not_numbers_have_no_density)
     Launch(random_test::EvaluatePdfs, {1, 1, 1}, {pdfs}, GetStream());
     const std::vector<float> found = pdfs.List(GetStream());
 
-    const char* const shapes[] = {"disk",   "sphere", "ring inside", "ring outside",
-                                  "square", "cube y", "cube z"};
+    const char* const shapes[] = {
+        "disk", "sphere", "ring inside", "ring outside", "square", "cube y", "cube z"
+    };
     for (size_t i = 0; i < std::size(shapes); ++i)
         EXPECT_EQ(found[i], 0.0f) << shapes[i];
     EXPECT_FLOAT_EQ(found[7], 0.5f) << "triangle";

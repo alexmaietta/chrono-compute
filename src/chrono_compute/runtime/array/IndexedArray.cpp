@@ -28,7 +28,8 @@ void RequireIndexArray(const AnyArray& indices, const AnyArray& data)
         throw ArgumentError(
             "Index arrays are contiguous one dimensional int32 arrays, not {} arrays of {} "
             "dimensions",
-            indices.GetDtype().GetName(), indices.GetShape().size()
+            indices.GetDtype().GetName(),
+            indices.GetShape().size()
         );
 
     RequireSameDevice(data.GetDevice(), indices.GetDevice());
@@ -42,8 +43,10 @@ std::vector<std::optional<AnyArray>> PadIndices(
     const size_t dimension_count = data.GetShape().size();
     if (indices.size() > dimension_count)
         throw ArgumentError(
-            "An array of {} dimensions takes at most {} index arrays, not {}", dimension_count,
-            dimension_count, indices.size()
+            "An array of {} dimensions takes at most {} index arrays, not {}",
+            dimension_count,
+            dimension_count,
+            indices.size()
         );
 
     for (const std::optional<AnyArray>& axis_indices : indices)
@@ -215,7 +218,8 @@ void IndexedArray::Assign(const AnyArray& values, const Stream& stream) const
     RequireSameDevice(GetDevice(), stream.GetDevice());
     if (values.GetDtype() != GetDtype())
         throw ArgumentError(
-            "Assigning {} values to an indexed array of {}", values.GetDtype().GetName(),
+            "Assigning {} values to an indexed array of {}",
+            values.GetDtype().GetName(),
             GetDtype().GetName()
         );
     if (values.GetShape() != m_shape)

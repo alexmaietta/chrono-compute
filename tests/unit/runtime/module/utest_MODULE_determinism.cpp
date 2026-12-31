@@ -123,7 +123,9 @@ std::vector<T> Accumulate(const std::vector<T>& values, const Stream& stream)
 {
     const Array<T> sums = Zeros<T>({sum_count}, stream);
     Launch(
-        GetModule().GetKernel("Accumulate"), {value_count, 1, 1}, {Array<T>(values, stream), sums},
+        GetModule().GetKernel("Accumulate"),
+        {value_count, 1, 1},
+        {Array<T>(values, stream), sums},
         stream
     );
     return sums.List(stream);
@@ -152,7 +154,9 @@ std::vector<float> DifferentiateScale(const Stream& stream)
     const Array<float> results =
         Zeros<float>({value_count}, stream).WithGrad(Ones<float>({value_count}, stream));
     Launch(
-        GetModule().GetKernel("Scale").GetBackward(), {value_count, 1, 1}, {table, values, results},
+        GetModule().GetKernel("Scale").GetBackward(),
+        {value_count, 1, 1},
+        {table, values, results},
         stream
     );
     return table.GetGrad()->List(stream);

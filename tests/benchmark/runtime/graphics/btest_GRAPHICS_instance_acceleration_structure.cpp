@@ -58,7 +58,8 @@ WorldScene MakeWorlds(int32_t world_count)
     const AccelerationStructureOptions updatable = {BuildPreference::FastTrace, true};
     return {
         bottom_level,
-        {PlaceOnGrid(world_count, stream), Zeros<int32_t, 2>(shape, stream),
+        {PlaceOnGrid(world_count, stream),
+         Zeros<int32_t, 2>(shape, stream),
          Full<uint8_t, 2>(shape, 0xFF, stream)},
         InstanceAccelerationStructure({bottom_level}, shape, updatable, stream),
     };

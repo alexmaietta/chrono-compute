@@ -21,7 +21,8 @@ DriverContext::~DriverContext()
     CallOrWarn(GetApi().synchronize);
     m_transfers.reset();
     GetApi().Warn(
-        GetApi().release_context.call(m_target.device), GetApi().release_context.name,
+        GetApi().release_context.call(m_target.device),
+        GetApi().release_context.name,
         m_target.alias
     );
 }

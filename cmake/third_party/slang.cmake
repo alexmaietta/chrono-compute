@@ -58,7 +58,8 @@ find_package(
     CONFIG
     REQUIRED
     GLOBAL
-    PATHS "${slang_SOURCE_DIR}/lib/cmake/slang"
+    PATHS
+        "${slang_SOURCE_DIR}/lib/cmake/slang"
     NO_DEFAULT_PATH
     NO_CMAKE_FIND_ROOT_PATH
 )
@@ -69,8 +70,4 @@ install(
         "${slang_SOURCE_DIR}/third-party-notices"
     DESTINATION "${chrono_compute_license_dir}/slang"
 )
-install(
-    FILES
-        "${slang_SOURCE_DIR}/LICENSE"
-    DESTINATION "${chrono_compute_license_dir}/slang"
-)
+install(FILES "${slang_SOURCE_DIR}/LICENSE" DESTINATION "${chrono_compute_license_dir}/slang")

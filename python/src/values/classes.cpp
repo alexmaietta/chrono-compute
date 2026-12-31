@@ -89,7 +89,8 @@ nb::object MakeComponentProperty(
             const nb::slice span(range.offset, range.offset + range.length, 1);
             return FindDtypeClass(*range.dtype)(components[span]);
         },
-        nb::is_method(), nb::sig(getter_signature.c_str())
+        nb::is_method(),
+        nb::sig(getter_signature.c_str())
     );
 
     const nb::object setter = nb::cpp_function(
@@ -101,7 +102,8 @@ nb::object MakeComponentProperty(
                 nb::cast<Value&>(self), self, span, FlattenComponents(nb::make_tuple(source))
             );
         },
-        nb::is_method(), nb::sig(setter_signature.c_str())
+        nb::is_method(),
+        nb::sig(setter_signature.c_str())
     );
 
     return nb::module_::import_("builtins").attr("property")(getter, setter);

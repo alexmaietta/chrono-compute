@@ -110,8 +110,8 @@ void AddStructArguments(std::ostringstream& text, const StructLayout& layout)
         assignments += "        AssignField(view." + field.name + ", " + field.name + ");\n";
     }
     text << "\n    auto Tie() const { return std::tie(" << names << "); }\n\n    operator "
-         << layout.cpp_name << "() const\n    {\n        " << layout.cpp_name
-         << " view = {};\n" << assignments << "        return view;\n    }\n};\n\n"
+         << layout.cpp_name << "() const\n    {\n        " << layout.cpp_name << " view = {};\n"
+         << assignments << "        return view;\n    }\n};\n\n"
          << "template <>\nstruct LaunchArgumentType<" << layout.cpp_name
          << "> {\n    using Type = StructArguments<" << layout.cpp_name
          << ">;\n};\n\n}  // namespace chrono_compute\n#endif\n";
@@ -132,7 +132,9 @@ void AddParameters(std::ostringstream& text, const CompiledKernel& kernel)
     {
         const std::string& name = parameter.signature.name;
         AddLayoutCheck(
-            text, "offsetof(" + parameters + ", " + name + ")", parameter.signature.offset,
+            text,
+            "offsetof(" + parameters + ", " + name + ")",
+            parameter.signature.offset,
             parameters + "::" + name
         );
     }

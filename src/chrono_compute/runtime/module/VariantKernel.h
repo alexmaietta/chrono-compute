@@ -298,9 +298,8 @@ std::optional<KernelArgument> FindOwner(const T& argument)
         return argument.GetOwner();
     else if constexpr (is_struct_arguments<T>)
         return DescribeStruct(argument);
-    else if constexpr (
-        std::is_convertible_v<const T&, const AnyArray&> || std::is_base_of_v<Texture, T>
-    )
+    else if constexpr (std::is_convertible_v<const T&, const AnyArray&> ||
+                       std::is_base_of_v<Texture, T>)
         return KernelArgument(argument);
     else
         return std::nullopt;

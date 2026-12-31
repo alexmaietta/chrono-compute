@@ -87,7 +87,8 @@ VolumeBuildPoints PreparePoints(
         if (!covers_points)
             throw ArgumentError(
                 "A volume point mask is a contiguous array of at least {} int32, not {}",
-                coords.GetSize(), mask.GetSize()
+                coords.GetSize(),
+                mask.GetSize()
             );
     }
 
@@ -123,7 +124,9 @@ void RequireVoxelSize(const Vec3& voxel_size)
     const auto is_valid = [](float size) { return std::isfinite(size) && size > 0.0f; };
     if (!is_valid(voxel_size.x) || !is_valid(voxel_size.y) || !is_valid(voxel_size.z))
         throw ArgumentError(
-            "Voxel sizes must be finite and positive, not ({}, {}, {})", voxel_size.x, voxel_size.y,
+            "Voxel sizes must be finite and positive, not ({}, {}, {})",
+            voxel_size.x,
+            voxel_size.y,
             voxel_size.z
         );
 }
@@ -281,7 +284,8 @@ Volume Volume::FromDense(
     Volume volume = Allocate(Vec3i{0, 0, 0}, last, voxel_size, background, min_world, stream);
 
     const std::array<uint32_t, 3> threads = {
-        static_cast<uint32_t>(shape[0]), static_cast<uint32_t>(shape[1]),
+        static_cast<uint32_t>(shape[0]),
+        static_cast<uint32_t>(shape[1]),
         static_cast<uint32_t>(shape[2])
     };
     const AnyArray staged = dense.To(stream);

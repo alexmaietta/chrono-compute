@@ -24,7 +24,8 @@ void RequireValidOptions(const AdamOptions& options)
                                   options.square_decay >= 0.0 && options.square_decay < 1.0;
     if (!has_valid_decays)
         throw ArgumentError(
-            "Adam needs decays from 0 up to but not including 1, not {} and {}", options.mean_decay,
+            "Adam needs decays from 0 up to but not including 1, not {} and {}",
+            options.mean_decay,
             options.square_decay
         );
 

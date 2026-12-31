@@ -12,15 +12,15 @@ target_sources(
         VolumeLayout.cpp
     PUBLIC
         FILE_SET HEADERS
-        FILES
-            NanoVdb.slang
-            Volume.h
-            Volume.slang
-            VolumeData.h
-            VolumeGradients.slang
-            VolumeMap.slang
-            VolumeSampling.slang
-            VolumeValues.slang
+            FILES
+                NanoVdb.slang
+                Volume.h
+                Volume.slang
+                VolumeData.h
+                VolumeGradients.slang
+                VolumeMap.slang
+                VolumeSampling.slang
+                VolumeValues.slang
 )
 chrono_compute_add_kernels(
     chrono_compute
@@ -36,10 +36,10 @@ target_sources(
     chrono_compute
     PUBLIC
         FILE_SET HEADERS
-        BASE_DIRS
-            "${chrono_compute_pnanovdb_include_dir}"
-        FILES
-            "${chrono_compute_pnanovdb_include_dir}/nanovdb/PNanoVDB.h"
+            BASE_DIRS
+                "${chrono_compute_pnanovdb_include_dir}"
+            FILES
+                "${chrono_compute_pnanovdb_include_dir}/nanovdb/PNanoVDB.h"
 )
 target_include_directories(
     chrono_compute
@@ -47,13 +47,5 @@ target_include_directories(
     PUBLIC
         "$<BUILD_INTERFACE:${chrono_compute_pnanovdb_include_dir}>"
 )
-target_compile_definitions(
-    chrono_compute
-    PUBLIC
-        PNANOVDB_C
-)
-target_link_libraries(
-    chrono_compute
-    PRIVATE
-        chrono_compute_miniz
-)
+target_compile_definitions(chrono_compute PUBLIC PNANOVDB_C)
+target_link_libraries(chrono_compute PRIVATE chrono_compute_miniz)

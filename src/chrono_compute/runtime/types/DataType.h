@@ -209,9 +209,8 @@ struct StructMember {
 DataType DefineStruct(const std::string& name, const std::vector<StructMember>& members);
 
 template <typename T>
-inline constexpr DataType dtype_for = {
-    ScalarType::UInt8, ElementKind::Struct, static_cast<int32_t>(sizeof(T))
-};
+inline constexpr DataType dtype_for =
+    {ScalarType::UInt8, ElementKind::Struct, static_cast<int32_t>(sizeof(T))};
 
 template <>
 inline constexpr DataType dtype_for<bool> = {ScalarType::Bool};
@@ -244,24 +243,20 @@ template <>
 inline constexpr DataType dtype_for<double> = {ScalarType::Float64};
 
 template <typename T, int N>
-inline constexpr DataType dtype_for<Vector<T, N>> = {
-    dtype_for<T>.scalar_type, ElementKind::Vector, N
-};
+inline constexpr DataType dtype_for<Vector<T, N>> =
+    {dtype_for<T>.scalar_type, ElementKind::Vector, N};
 
 template <typename T, int R, int C>
-inline constexpr DataType dtype_for<Matrix<T, R, C>> = {
-    dtype_for<T>.scalar_type, ElementKind::Matrix, R, C
-};
+inline constexpr DataType dtype_for<Matrix<T, R, C>> =
+    {dtype_for<T>.scalar_type, ElementKind::Matrix, R, C};
 
 template <typename T>
-inline constexpr DataType dtype_for<Quaternion<T>> = {
-    dtype_for<T>.scalar_type, ElementKind::Quaternion, 4
-};
+inline constexpr DataType dtype_for<Quaternion<T>> =
+    {dtype_for<T>.scalar_type, ElementKind::Quaternion, 4};
 
 template <typename T>
-inline constexpr DataType dtype_for<Transformation<T>> = {
-    dtype_for<T>.scalar_type, ElementKind::Transform, 7
-};
+inline constexpr DataType dtype_for<Transformation<T>> =
+    {dtype_for<T>.scalar_type, ElementKind::Transform, 7};
 
 struct NamedDataType {
     const char* name;

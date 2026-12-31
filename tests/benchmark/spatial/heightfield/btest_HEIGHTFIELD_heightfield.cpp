@@ -150,7 +150,9 @@ void FindClosestHits(benchmark::State& state, const Vec3& slant)
 
     TimeWork(state, pixel_count, [&] {
         Launch(
-            kernel, {pixel_count, 1, 1}, {ground.geometry.GetId(), image_width, slant, depths},
+            kernel,
+            {pixel_count, 1, 1},
+            {ground.geometry.GetId(), image_width, slant, depths},
             stream
         );
     });
@@ -166,7 +168,9 @@ void FindAnyHits(benchmark::State& state)
 
     TimeWork(state, pixel_count, [&] {
         Launch(
-            kernel, {pixel_count, 1, 1}, {ground.geometry.GetId(), image_width, slanted, blocked},
+            kernel,
+            {pixel_count, 1, 1},
+            {ground.geometry.GetId(), image_width, slanted, blocked},
             stream
         );
     });
@@ -198,7 +202,9 @@ void CountFacesInBoxes(benchmark::State& state)
 
     TimeWork(state, probe_count, [&] {
         Launch(
-            kernel, {probe_count, 1, 1}, {ground.geometry.GetId(), probes, half_size, counts},
+            kernel,
+            {probe_count, 1, 1},
+            {ground.geometry.GetId(), probes, half_size, counts},
             stream
         );
     });
@@ -213,8 +219,10 @@ void EvaluateHeights(benchmark::State& state)
 
     TimeWork(state, probe_count, [&] {
         Launch(
-            heightfield_benchmark::EvaluateHeights, {probe_count, 1, 1},
-            {ground.geometry.GetId(), probes, heights}, stream
+            heightfield_benchmark::EvaluateHeights,
+            {probe_count, 1, 1},
+            {ground.geometry.GetId(), probes, heights},
+            stream
         );
     });
 }

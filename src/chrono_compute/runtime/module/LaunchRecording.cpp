@@ -94,7 +94,8 @@ void RequireRecordable(const RecordableLaunch& launch, const LaunchInput& input)
         throw ArgumentError(
             "A tape cannot record {}, mark it [Differentiable] or give {} an argument without a "
             "gradient",
-            launch.kernel, input.parameter
+            launch.kernel,
+            input.parameter
         );
 
     const auto array = input.argument.FindArray();
@@ -108,7 +109,9 @@ void RequireRecordable(const RecordableLaunch& launch, const LaunchInput& input)
     throw ArgumentError(
         "Parameter {} of {} takes {} and would lose the gradient of its array, declare it "
         "GradArrayView or detach the array",
-        input.parameter, launch.kernel, type.GetName()
+        input.parameter,
+        launch.kernel,
+        type.GetName()
     );
 }
 
@@ -134,7 +137,8 @@ std::vector<RecordedStructure> RecordStructures(const RecordableLaunch& launch)
     {
         for (const SpatialStructure& structure : ListStructures(input.argument))
             structures.push_back(
-                {FormatText("{} of {}", input.parameter, launch.kernel), structure,
+                {FormatText("{} of {}", input.parameter, launch.kernel),
+                 structure,
                  GetVersion(structure)}
             );
     }
@@ -244,7 +248,8 @@ std::optional<PlannedLaunch> PlanBackwardLaunch(
 
     std::vector<RecordedStructure> structures = RecordStructures(launch);
     BackwardLaunch launch_backward = launch.prepare_backward(watch.parameters);
-    auto play_backward = [structures = std::move(structures), held_checks = watch.held_checks,
+    auto play_backward = [structures = std::move(structures),
+                          held_checks = watch.held_checks,
                           launch_backward =
                               std::move(launch_backward)](const Stream& backward_stream) {
         RequireUnchangedStructures(structures);
@@ -253,7 +258,10 @@ std::optional<PlannedLaunch> PlanBackwardLaunch(
         launch_backward(backward_stream);
     };
     return PlannedLaunch{
-        {stream, std::move(grads), std::move(play_backward), std::move(checks),
+        {stream,
+         std::move(grads),
+         std::move(play_backward),
+         std::move(checks),
          DescribeRecordedLaunch(launch)},
         std::move(watch.held_checks)
     };

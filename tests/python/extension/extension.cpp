@@ -65,11 +65,13 @@ NB_MODULE(chrono_compute_test_extension, module)
            const std::optional<Stream>& stream) {
             return python::ChooseStream(stream, python::ChooseDevice(device, stream));
         },
-        "device"_a = nb::none(), "stream"_a = nb::none()
+        "device"_a = nb::none(),
+        "stream"_a = nb::none()
     );
     module.def(
         "find_dtype_class",
-        [](const python::DtypeArgument& dtype) { return python::FindDtypeClass(dtype); }, "dtype"_a
+        [](const python::DtypeArgument& dtype) { return python::FindDtypeClass(dtype); },
+        "dtype"_a
     );
 
     module.def(

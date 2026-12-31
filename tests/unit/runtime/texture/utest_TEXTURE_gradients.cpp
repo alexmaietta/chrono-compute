@@ -94,7 +94,8 @@ void ExpectFiniteDifferences(
             const float finite_difference =
                 (after.Read(row, inputs) - before.Read(row, inputs)) / (2 * step);
             EXPECT_NEAR(
-                gradients.Read(row, input), finite_difference,
+                gradients.Read(row, input),
+                finite_difference,
                 tolerance * std::max(1.0f, std::abs(finite_difference))
             ) << "query "
               << row << " input " << input;
@@ -127,12 +128,20 @@ TEST_P(TEXTURE_gradients, match_finite_differences_in_images)
     const Texture2D wrapped(texels, stream, full_chain, DescribeWrappedTexelSpace(GetParam()));
 
     ExpectFiniteDifferences(
-        texture_gradient_test::DifferentiateImage, normalized,
-        {0.4f, 0.58f, 0.6f, 0.13f, 0.87f, 1.3f, 0.71f, 0.29f, 2.5f}, 3, normalized_step, stream
+        texture_gradient_test::DifferentiateImage,
+        normalized,
+        {0.4f, 0.58f, 0.6f, 0.13f, 0.87f, 1.3f, 0.71f, 0.29f, 2.5f},
+        3,
+        normalized_step,
+        stream
     );
     ExpectFiniteDifferences(
-        texture_gradient_test::DifferentiateImage, wrapped, {5.3f, -0.7f, 0.4f, 2.2f, 1.6f, 1.4f},
-        3, texel_step, stream
+        texture_gradient_test::DifferentiateImage,
+        wrapped,
+        {5.3f, -0.7f, 0.4f, 2.2f, 1.6f, 1.4f},
+        3,
+        texel_step,
+        stream
     );
 }
 
@@ -144,8 +153,10 @@ TEST_P(TEXTURE_gradients, match_finite_differences_in_lines_and_volumes)
     const Stream stream = GetStream();
     const TextureAllocation full_chain = {0};
     const Texture1D line(
-        UploadRows(ListSmoothTexels(line_width * texel_channels), texel_channels, stream), stream,
-        full_chain, DescribeMode()
+        UploadRows(ListSmoothTexels(line_width * texel_channels), texel_channels, stream),
+        stream,
+        full_chain,
+        DescribeMode()
     );
     Array<float, 4> volume_texels = Zeros<float, 4>({side, side, side, texel_channels}, stream);
     volume_texels.Assign(ListSmoothTexels(side * side * side * texel_channels), stream);
@@ -155,8 +166,12 @@ TEST_P(TEXTURE_gradients, match_finite_differences_in_lines_and_volumes)
         texture_gradient_test::DifferentiateLine, line, {0.33f, 0.7f, 0.81f, 1.6f}, 2, step, stream
     );
     ExpectFiniteDifferences(
-        texture_gradient_test::DifferentiateVolume, volume,
-        {0.4f, 0.58f, 0.3f, 0.6f, 0.7f, 0.2f, 0.65f, 1.2f}, 4, step, stream
+        texture_gradient_test::DifferentiateVolume,
+        volume,
+        {0.4f, 0.58f, 0.3f, 0.6f, 0.7f, 0.2f, 0.65f, 1.2f},
+        4,
+        step,
+        stream
     );
 }
 
@@ -168,7 +183,9 @@ TEST_P(TEXTURE_gradients, match_exact_gradients_when_sampling_through_the_filter
         UploadVolume(
             ListSmoothTexels(side * side * texel_channels), {side, side, texel_channels}, stream
         ),
-        stream, {0}, DescribeMode()
+        stream,
+        {0},
+        DescribeMode()
     );
     const std::vector<float> queries = {0.4f, 0.58f, 0.6f, 0.71f, 0.29f, 1.7f};
 
@@ -195,12 +212,17 @@ TEST_P(TEXTURE_gradients, stop_at_closest_filters)
         UploadVolume(
             ListSmoothTexels(side * side * texel_channels), {side, side, texel_channels}, stream
         ),
-        stream, {0}, closest
+        stream,
+        {0},
+        closest
     );
 
     const GradientRows gradients = Differentiate(
-        texture_gradient_test::DifferentiateImage, texture, {0.4f, 0.58f, 0.6f, 0.13f, 0.87f, 1.3f},
-        3, stream
+        texture_gradient_test::DifferentiateImage,
+        texture,
+        {0.4f, 0.58f, 0.6f, 0.13f, 0.87f, 1.3f},
+        3,
+        stream
     );
 
     for (size_t row = 0; row < 2; ++row)
@@ -216,7 +238,9 @@ TEST_P(TEXTURE_gradients, repeat_the_same_bits)
         UploadVolume(
             ListSmoothTexels(side * side * texel_channels), {side, side, texel_channels}, stream
         ),
-        stream, {0}, DescribeMode()
+        stream,
+        {0},
+        DescribeMode()
     );
     const std::vector<float> queries = {0.4f, 0.58f, 0.6f, 0.71f, 0.29f, 1.7f};
 

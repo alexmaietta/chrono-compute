@@ -21,7 +21,8 @@ void IAccelerationStructure::RequireRoomForCopy(
     const size_t copy_size = source.MeasureCopy(mode);
     if (GetMemorySize() < copy_size)
         throw ArgumentError(
-            "Copying an acceleration structure needs {} bytes but the target has {}", copy_size,
+            "Copying an acceleration structure needs {} bytes but the target has {}",
+            copy_size,
             GetMemorySize()
         );
 }

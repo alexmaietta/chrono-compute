@@ -14,16 +14,8 @@ chrono_compute_add_test(
         utest_PROFILER_profiler.cpp
 )
 
-add_library(
-    chrono_compute_nvtx_tool
-    MODULE
-    nvtx_tool.cpp
-)
-target_link_libraries(
-    chrono_compute_nvtx_tool
-    PRIVATE
-        chrono_compute_warnings
-)
+add_library(chrono_compute_nvtx_tool MODULE nvtx_tool.cpp)
+target_link_libraries(chrono_compute_nvtx_tool PRIVATE chrono_compute_warnings)
 
 chrono_compute_add_test(
     utest_PROFILER_nvtx
@@ -33,10 +25,7 @@ chrono_compute_add_test(
     SOURCES
         utest_PROFILER_nvtx.cpp
 )
-add_dependencies(
-    utest_PROFILER_nvtx
-    chrono_compute_nvtx_tool
-)
+add_dependencies(utest_PROFILER_nvtx chrono_compute_nvtx_tool)
 target_compile_definitions(
     utest_PROFILER_nvtx
     PRIVATE
@@ -44,21 +33,14 @@ target_compile_definitions(
         "CHRONO_COMPUTE_TEST_NVTX_TOOL=\"$<TARGET_FILE:chrono_compute_nvtx_tool>\""
 )
 
-add_library(
-    chrono_compute_roctx_tool
-    MODULE
-    roctx_tool.cpp
-)
+add_library(chrono_compute_roctx_tool MODULE roctx_tool.cpp)
 set_target_properties(
     chrono_compute_roctx_tool
     PROPERTIES
-        OUTPUT_NAME rocprofiler-sdk-roctx
+        OUTPUT_NAME
+            rocprofiler-sdk-roctx
 )
-target_link_libraries(
-    chrono_compute_roctx_tool
-    PRIVATE
-        chrono_compute_warnings
-)
+target_link_libraries(chrono_compute_roctx_tool PRIVATE chrono_compute_warnings)
 
 chrono_compute_add_test(
     utest_PROFILER_roctx
@@ -67,10 +49,7 @@ chrono_compute_add_test(
     SOURCES
         utest_PROFILER_roctx.cpp
 )
-add_dependencies(
-    utest_PROFILER_roctx
-    chrono_compute_roctx_tool
-)
+add_dependencies(utest_PROFILER_roctx chrono_compute_roctx_tool)
 target_compile_definitions(
     utest_PROFILER_roctx
     PRIVATE

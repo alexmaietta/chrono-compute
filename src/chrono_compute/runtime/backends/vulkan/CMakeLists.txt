@@ -29,13 +29,7 @@ target_sources(
         VulkanSwapchain.cpp
         VulkanTimestamp.cpp
 )
-target_sources(
-    chrono_compute
-    PUBLIC
-        FILE_SET HEADERS
-        FILES
-            VulkanInterop.h
-)
+target_sources(chrono_compute PUBLIC FILE_SET HEADERS FILES VulkanInterop.h)
 target_link_libraries(
     chrono_compute
     PUBLIC

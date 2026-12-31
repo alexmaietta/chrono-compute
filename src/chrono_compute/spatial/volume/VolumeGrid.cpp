@@ -177,19 +177,25 @@ std::optional<TreeLevels> ResolveLevels(
         tree.node_offset_root, 1, PNANOVDB_GRID_TYPE_GET(grid_type, root_size), bytes.size
     );
     const std::optional<NodeRange> uppers = ResolveNodeRange(
-        tree.node_offset_upper, tree.node_count_upper,
-        PNANOVDB_GRID_TYPE_GET(grid_type, upper_size), bytes.size
+        tree.node_offset_upper,
+        tree.node_count_upper,
+        PNANOVDB_GRID_TYPE_GET(grid_type, upper_size),
+        bytes.size
     );
     const std::optional<NodeRange> lowers = ResolveNodeRange(
-        tree.node_offset_lower, tree.node_count_lower,
-        PNANOVDB_GRID_TYPE_GET(grid_type, lower_size), bytes.size
+        tree.node_offset_lower,
+        tree.node_count_lower,
+        PNANOVDB_GRID_TYPE_GET(grid_type, lower_size),
+        bytes.size
     );
     const std::optional<NodeRange> leaves =
         grid_type == PNANOVDB_GRID_TYPE_FPN
             ? ResolveFpnLeafRange(bytes, tree.node_offset_leaf, tree.node_count_leaf)
             : ResolveNodeRange(
-                  tree.node_offset_leaf, tree.node_count_leaf,
-                  PNANOVDB_GRID_TYPE_GET(grid_type, leaf_size), bytes.size
+                  tree.node_offset_leaf,
+                  tree.node_count_leaf,
+                  PNANOVDB_GRID_TYPE_GET(grid_type, leaf_size),
+                  bytes.size
               );
     if (!root || !uppers || !lowers || !leaves)
         return std::nullopt;
@@ -324,12 +330,16 @@ bool HasValidTree(const GridBytes& bytes, const pnanovdb_grid_t& grid, const pna
 
     const uint32_t table_stride = PNANOVDB_GRID_TYPE_GET(grid_type, table_stride);
     const ChildTable upper_table = {
-        PNANOVDB_UPPER_OFF_CHILD_MASK, PNANOVDB_GRID_TYPE_GET(grid_type, upper_off_table),
-        PNANOVDB_UPPER_TABLE_COUNT, table_stride
+        PNANOVDB_UPPER_OFF_CHILD_MASK,
+        PNANOVDB_GRID_TYPE_GET(grid_type, upper_off_table),
+        PNANOVDB_UPPER_TABLE_COUNT,
+        table_stride
     };
     const ChildTable lower_table = {
-        PNANOVDB_LOWER_OFF_CHILD_MASK, PNANOVDB_GRID_TYPE_GET(grid_type, lower_off_table),
-        PNANOVDB_LOWER_TABLE_COUNT, table_stride
+        PNANOVDB_LOWER_OFF_CHILD_MASK,
+        PNANOVDB_GRID_TYPE_GET(grid_type, lower_off_table),
+        PNANOVDB_LOWER_TABLE_COUNT,
+        table_stride
     };
     return HasValidChildren(bytes, levels->uppers, upper_table, levels->lowers) &&
            HasValidChildren(bytes, levels->lowers, lower_table, levels->leaves);
@@ -355,7 +365,8 @@ CheckedGrid CheckGrid(const uint8_t* data, uint64_t available_size)
 
     header.features.resize(grid.blind_metadata_count);
     std::memcpy(
-        header.features.data(), data + grid.blind_metadata_offset,
+        header.features.data(),
+        data + grid.blind_metadata_offset,
         header.features.size() * PNANOVDB_GRIDBLINDMETADATA_SIZE
     );
     if (!HasValidFeatureMetadata(header))

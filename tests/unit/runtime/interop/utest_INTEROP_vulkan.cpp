@@ -179,11 +179,14 @@ TEST_F(INTEROP_vulkan, copies_through_a_wrapped_texture)
 {
     const Texture2D owned(GetStream(), {2, 1, 1, 4, ScalarType::UInt8});
     const Texture wrapped = vulkan::WrapTexture(
-        GetDevice(), vulkan::GetTextureHandle(owned), DescribeColor(owned.GetUsage()),
+        GetDevice(),
+        vulkan::GetTextureHandle(owned),
+        DescribeColor(owned.GetUsage()),
         VK_IMAGE_LAYOUT_GENERAL
     );
     const AnyArray texels(
-        Array<uint8_t>({1, 2, 3, 4, 5, 6, 7, 8}, GetStream()).GetBuffer(), dtype_for<uint8_t>,
+        Array<uint8_t>({1, 2, 3, 4, 5, 6, 7, 8}, GetStream()).GetBuffer(),
+        dtype_for<uint8_t>,
         {1, 2, 4}
     );
     const AnyArray copied = Zeros({1, 2, 4}, dtype_for<uint8_t>, GetStream());
@@ -202,7 +205,9 @@ TEST_F(INTEROP_vulkan, rejects_copies_a_wrapped_textures_usage_forbids)
 {
     const Texture2D owned(GetStream(), {2, 1, 1, 4, ScalarType::UInt8});
     const Texture sampled_only = vulkan::WrapTexture(
-        GetDevice(), vulkan::GetTextureHandle(owned), DescribeColor(TextureUsage::Sampled),
+        GetDevice(),
+        vulkan::GetTextureHandle(owned),
+        DescribeColor(TextureUsage::Sampled),
         VK_IMAGE_LAYOUT_GENERAL
     );
     const AnyArray texels = Zeros({1, 2, 4}, dtype_for<uint8_t>, GetStream());
@@ -215,7 +220,9 @@ TEST_F(INTEROP_vulkan, rejects_wrapping_a_missing_image)
 {
     EXPECT_THROW(
         vulkan::WrapTexture(
-            GetDevice(), VK_NULL_HANDLE, DescribeColor(TextureUsage::Sampled),
+            GetDevice(),
+            VK_NULL_HANDLE,
+            DescribeColor(TextureUsage::Sampled),
             VK_IMAGE_LAYOUT_GENERAL
         ),
         ArgumentError

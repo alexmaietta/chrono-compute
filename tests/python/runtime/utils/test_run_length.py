@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
-import chrono_compute as cc
 from chrono_compute.utils import runlength_encode
+
+import chrono_compute as cc
 
 
 def test_returns_the_run_count(device: cc.Device) -> None:

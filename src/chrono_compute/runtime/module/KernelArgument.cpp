@@ -173,8 +173,10 @@ KernelArgument::KernelArgument(
 {
     if (size != type.GetSize())
         throw ArgumentError(
-            "An argument of type {} needs {} bytes but was given {}", type.GetName(),
-            type.GetSize(), size
+            "An argument of type {} needs {} bytes but was given {}",
+            type.GetName(),
+            type.GetSize(),
+            size
         );
 
     if (!m_resources.empty())

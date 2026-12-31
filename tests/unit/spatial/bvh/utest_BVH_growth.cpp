@@ -87,7 +87,9 @@ class BVH_growth : public DeviceTest {
     {
         return Bvh(
             Array<Vec3>(Shift(centers, -half_size), GetStream()),
-            Array<Vec3>(Shift(centers, half_size), GetStream()), GetStream(), options
+            Array<Vec3>(Shift(centers, half_size), GetStream()),
+            GetStream(),
+            options
         );
     }
 

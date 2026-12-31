@@ -9,10 +9,10 @@ target_sources(
         Jacobian.cpp
     PUBLIC
         FILE_SET HEADERS
-        FILES
-            Checkpoint.h
-            GradCheck.h
-            Jacobian.h
+            FILES
+                Checkpoint.h
+                GradCheck.h
+                Jacobian.h
 )
 
 add_subdirectory(optim)

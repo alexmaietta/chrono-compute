@@ -19,10 +19,16 @@ constexpr uint32_t storage_level_capacity = 65536;
 VulkanHandle<VkDescriptorSetLayout> CreateTableLayout(VkDevice device)
 {
     const std::array<VkDescriptorSetLayoutBinding, 2> bindings = {{
-        {sampled_texture_binding, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
-         sampled_texture_capacity, VK_SHADER_STAGE_ALL, nullptr},
-        {storage_level_binding, VK_DESCRIPTOR_TYPE_STORAGE_IMAGE, storage_level_capacity,
-         VK_SHADER_STAGE_ALL, nullptr},
+        {sampled_texture_binding,
+         VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
+         sampled_texture_capacity,
+         VK_SHADER_STAGE_ALL,
+         nullptr},
+        {storage_level_binding,
+         VK_DESCRIPTOR_TYPE_STORAGE_IMAGE,
+         storage_level_capacity,
+         VK_SHADER_STAGE_ALL,
+         nullptr},
     }};
     const VkDescriptorBindingFlags flags = VK_DESCRIPTOR_BINDING_PARTIALLY_BOUND_BIT |
                                            VK_DESCRIPTOR_BINDING_UPDATE_AFTER_BIND_BIT |

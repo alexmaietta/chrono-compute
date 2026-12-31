@@ -141,9 +141,12 @@ TEST(PROFILER_report, text_lists_tracks_counters_and_marks)
     EXPECT_THAT(
         SummarizeTwoFrames().FormatText(),
         AllOf(
-            HasSubstr("10.000   (2 frames)\n"), HasSubstr("\nreport queue (GPU) "),
-            HasSubstr("\n  outer "), HasSubstr(" 3.000         1.0       30.00%\n"),
-            HasSubstr("\n    inner "), HasSubstr("\n  queue depth "),
+            HasSubstr("10.000   (2 frames)\n"),
+            HasSubstr("\nreport queue (GPU) "),
+            HasSubstr("\n  outer "),
+            HasSubstr(" 3.000         1.0       30.00%\n"),
+            HasSubstr("\n    inner "),
+            HasSubstr("\n  queue depth "),
             HasSubstr(" 2.75           1           5           2\n"),
             HasSubstr("\nMarks                                                              3\n")
         )

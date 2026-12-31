@@ -224,7 +224,9 @@ TEST_F(ARRAY_appendable_in_order, follows_the_order_of_threads_and_of_their_appe
     const Array<Vec3> list = MakeAppendable<Vec3>(2 * thread_count);
 
     Launch(
-        GetModule().GetKernel("AppendPairs"), {thread_count, 1, 1}, {list, thread_count},
+        GetModule().GetKernel("AppendPairs"),
+        {thread_count, 1, 1},
+        {list, thread_count},
         GetStream()
     );
 

@@ -48,13 +48,25 @@ void ExpectNear(const Vec3& found, const Vec3& expected, float tolerance)
 
 TEST_F(MATH_math, floor_mod_keeps_negative_values_in_range)
 {
-    const std::vector<Vec2i> pairs = {{-1, 3},  {-3, 3}, {-4, 3},  {-100, 7}, {INT32_MIN, 7},
-                                      {-5, 16}, {5, 3},  {2, 100}, {0, 1},    {INT32_MAX, 10}};
+    const std::vector<Vec2i> pairs = {
+        {-1, 3},
+        {-3, 3},
+        {-4, 3},
+        {-100, 7},
+        {INT32_MIN, 7},
+        {-5, 16},
+        {5, 3},
+        {2, 100},
+        {0, 1},
+        {INT32_MAX, 10}
+    };
     const Array<int32_t> wrapped =
         Zeros<int32_t>({static_cast<int32_t>(pairs.size())}, GetStream());
     Launch(
-        math_test::WrapIntegers, {static_cast<uint32_t>(pairs.size()), 1, 1},
-        {Array<Vec2i>(pairs, GetStream()), wrapped}, GetStream()
+        math_test::WrapIntegers,
+        {static_cast<uint32_t>(pairs.size()), 1, 1},
+        {Array<Vec2i>(pairs, GetStream()), wrapped},
+        GetStream()
     );
 
     EXPECT_EQ(wrapped.List(GetStream()), (std::vector<int32_t>{2, 0, 2, 5, 5, 11, 2, 2, 0, 7}));
@@ -70,8 +82,10 @@ TEST_F(MATH_math, scalar_functions_match_the_standard_library)
     const Array<float, 2> values =
         Zeros<float, 2>({count, static_cast<int32_t>(column_count)}, GetStream());
     Launch(
-        math_test::EvaluateScalars, {static_cast<uint32_t>(count), 1, 1},
-        {Array<float>(inputs, GetStream()), values}, GetStream()
+        math_test::EvaluateScalars,
+        {static_cast<uint32_t>(count), 1, 1},
+        {Array<float>(inputs, GetStream()), values},
+        GetStream()
     );
     const std::vector<float> found = values.List(GetStream());
 
@@ -101,8 +115,10 @@ TEST_F(MATH_math, factors_rebuild_their_matrix_from_orthogonal_parts)
     const int32_t count = static_cast<int32_t>(matrices.size());
     const Array<float, 2> errors = Zeros<float, 2>({count, error_count}, GetStream());
     Launch(
-        math_test::MeasureFactors, {static_cast<uint32_t>(count), 1, 1},
-        {Array<Mat33>(matrices, GetStream()), errors}, GetStream()
+        math_test::MeasureFactors,
+        {static_cast<uint32_t>(count), 1, 1},
+        {Array<Mat33>(matrices, GetStream()), errors},
+        GetStream()
     );
 
     const std::vector<float> found = errors.List(GetStream());
@@ -116,7 +132,9 @@ TEST_F(MATH_math, matrices_are_built_measured_and_inverted)
     constexpr float tolerance = 1e-6f;
     const Array<Mat33> matrices = Zeros<Mat33>({5}, GetStream());
     Launch(
-        math_test::EvaluateMatrices, {1, 1, 1}, {Array<Vec3>(vectors, GetStream()), matrices},
+        math_test::EvaluateMatrices,
+        {1, 1, 1},
+        {Array<Vec3>(vectors, GetStream()), matrices},
         GetStream()
     );
     const std::vector<Mat33> found = matrices.List(GetStream());
@@ -137,7 +155,9 @@ TEST_F(MATH_math, rotations_turn_between_vectors_and_split_into_twists)
     constexpr float atan2_tolerance = 5e-6f;
     const Array<Vec3> results = Zeros<Vec3>({4}, GetStream());
     Launch(
-        math_test::EvaluateRotations, {1, 1, 1}, {Array<Vec3>(vectors, GetStream()), results},
+        math_test::EvaluateRotations,
+        {1, 1, 1},
+        {Array<Vec3>(vectors, GetStream()), results},
         GetStream()
     );
     const std::vector<Vec3> found = results.List(GetStream());
@@ -152,7 +172,9 @@ TEST_F(MATH_math, vectors_are_searched_and_measured)
 {
     const Array<float> results = Zeros<float>({5}, GetStream());
     Launch(
-        math_test::EvaluateVectors, {1, 1, 1}, {Array<Vec3>(vectors, GetStream()), results},
+        math_test::EvaluateVectors,
+        {1, 1, 1},
+        {Array<Vec3>(vectors, GetStream()), results},
         GetStream()
     );
     const std::vector<float> found = results.List(GetStream());

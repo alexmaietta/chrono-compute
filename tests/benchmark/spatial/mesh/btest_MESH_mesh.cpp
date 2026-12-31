@@ -74,7 +74,9 @@ void TraceMesh(benchmark::State& state, MeshOptions options)
 
     TimeWork(state, pixel_count, [&] {
         Launch(
-            mesh_benchmark::TraceMesh, CoverItems(pixel_count), {mesh.GetId(), image_width, depths},
+            mesh_benchmark::TraceMesh,
+            CoverItems(pixel_count),
+            {mesh.GetId(), image_width, depths},
             stream
         );
     });
@@ -90,8 +92,10 @@ void FindClosestPoints(benchmark::State& state)
 
     TimeWork(state, probe_count, [&] {
         Launch(
-            mesh_benchmark::FindClosestPoints, CoverItems(probe_count),
-            {mesh.GetId(), probes, faces}, stream
+            mesh_benchmark::FindClosestPoints,
+            CoverItems(probe_count),
+            {mesh.GetId(), probes, faces},
+            stream
         );
     });
 }
@@ -106,8 +110,10 @@ void FindWindingSigns(benchmark::State& state)
 
     TimeWork(state, probe_count, [&] {
         Launch(
-            mesh_benchmark::FindWindingSigns, CoverItems(probe_count),
-            {mesh.GetId(), probes, signs}, stream
+            mesh_benchmark::FindWindingSigns,
+            CoverItems(probe_count),
+            {mesh.GetId(), probes, signs},
+            stream
         );
     });
 }

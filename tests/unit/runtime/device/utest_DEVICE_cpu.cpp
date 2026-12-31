@@ -42,7 +42,9 @@ TEST_F(DEVICE_cpu, reports_a_stray_write_and_leaves_memory_past_the_view_alone)
     const AnyArray first_three = static_cast<const AnyArray&>(values)[{ArraySlice{0, 3}}];
 
     Launch(
-        cpu_test::WritePastTheEnd, {3, 1, 1}, {{{first_three.GetPtr()}, {3}, {sizeof(int32_t)}}},
+        cpu_test::WritePastTheEnd,
+        {3, 1, 1},
+        {{{first_three.GetPtr()}, {3}, {sizeof(int32_t)}}},
         stream
     );
 

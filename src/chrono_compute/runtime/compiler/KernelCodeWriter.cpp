@@ -211,7 +211,8 @@ IrModules AddIrModules(
     };
     const VariantIr& variants = specializable.variant_ir;
     return {
-        add(specializable.module.ir, stem), add(variants.backward, stem + "_backward"),
+        add(specializable.module.ir, stem),
+        add(variants.backward, stem + "_backward"),
         add(variants.deterministic, stem + "_deterministic"),
         add(variants.deterministic_backward, stem + "_deterministic_backward")
     };

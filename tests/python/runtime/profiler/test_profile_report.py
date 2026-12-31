@@ -13,7 +13,9 @@ def summarize_one_frame() -> cc.ProfileReport:
         start_ns=0,
         end_ns=10 * NS_PER_MS,
         zones=[
-            cc.ProfileZone("inner", track=track, depth=1, start_ns=1 * NS_PER_MS, end_ns=2 * NS_PER_MS),
+            cc.ProfileZone(
+                "inner", track=track, depth=1, start_ns=1 * NS_PER_MS, end_ns=2 * NS_PER_MS
+            ),
             cc.ProfileZone("outer", track=track, depth=0, start_ns=0, end_ns=4 * NS_PER_MS),
         ],
         samples=[cc.ProfileSample("depth", track=track, time_ns=1, value=3.0)],
@@ -41,7 +43,9 @@ def test_formats_filtered_text_and_json() -> None:
 
     assert "    inner" in report.format_text()
     assert "outer" in shallow and "inner" not in shallow
-    assert json.loads(report.format_json())["tracks"][0]["zones"][0]["children"][0]["name"] == "inner"
+    assert (
+        json.loads(report.format_json())["tracks"][0]["zones"][0]["children"][0]["name"] == "inner"
+    )
 
 
 def test_chrome_trace_holds_frames_and_zones(recording: cc.ProfileDomain) -> None:

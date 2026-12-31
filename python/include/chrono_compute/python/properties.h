@@ -141,8 +141,8 @@ inline void NameProperties(nanobind::module_& module)
         for (const nanobind::handle entry : type.attr("__dict__").attr("items")())
         {
             const nanobind::object property = entry[1];
-            const bool has_name =
-                Py_IS_TYPE(property.ptr(), &PyProperty_Type) && nanobind::hasattr(property, "__name__");
+            const bool has_name = Py_IS_TYPE(property.ptr(), &PyProperty_Type) &&
+                                  nanobind::hasattr(property, "__name__");
             if (has_name)
                 property.attr("__name__") = entry[0];
         }

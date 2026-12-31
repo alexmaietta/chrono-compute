@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
-import chrono_compute as cc
 import numpy as np
+
+import chrono_compute as cc
 
 
 def test_reads_values_from_when_they_were_asked_for(device: cc.Device) -> None:

@@ -42,7 +42,8 @@ void RequireMovable(const AnyArray& values, const AnyArray& flags, const Stream&
         );
     if (flags.GetSize() != values.GetSize())
         throw ArgumentError(
-            "Selecting needs one flag for each of its {} values, not {}", values.GetSize(),
+            "Selecting needs one flag for each of its {} values, not {}",
+            values.GetSize(),
             flags.GetSize()
         );
 }
@@ -92,7 +93,9 @@ Array<int32_t> RankFlags(
     const int32_t thread_count = LimitThreadCount(MarkFlags.code, items.capacity);
     const int32_t flag_size = static_cast<int32_t>(flags.GetDtype().GetSize());
     Launch(
-        MarkFlags, thread_count, {ViewItems<uint8_t>(flags), ranks, items, flag_size, thread_count},
+        MarkFlags,
+        thread_count,
+        {ViewItems<uint8_t>(flags), ranks, items, flag_size, thread_count},
         stream
     );
     ArrayScan(ranks, ranks, stream);
@@ -258,7 +261,9 @@ void SelectIndices(
     const Array<int32_t> ranks = RankFlags(flags, items, selected_count, stream);
     const int32_t thread_count = LimitThreadCount(ListSelected.code, items.capacity);
     Launch(
-        ListSelected, thread_count, {ranks, ViewItems<int32_t>(indices), items, thread_count},
+        ListSelected,
+        thread_count,
+        {ranks, ViewItems<int32_t>(indices), items, thread_count},
         stream
     );
 }
@@ -291,7 +296,8 @@ void Partition(
     const ItemLimit items = LimitItems(value_count, values.GetSize(), stream);
     if (partitioned.GetSize() < static_cast<size_t>(items.capacity))
         throw ArgumentError(
-            "Partitioning {} values needs a target of as many elements, not {}", items.capacity,
+            "Partitioning {} values needs a target of as many elements, not {}",
+            items.capacity,
             partitioned.GetSize()
         );
     if (items.capacity == 0)

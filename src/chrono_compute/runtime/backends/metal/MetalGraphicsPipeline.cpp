@@ -46,8 +46,10 @@ NS::SharedPtr<MTL::RenderPipelineState> CreatePipeline(
     );
     if (!pipeline)
         throw DriverError(
-            "Metal could not make a pipeline for {} and {}, {}", desc.vertex.name,
-            desc.fragment.name, DescribeMetalError(error)
+            "Metal could not make a pipeline for {} and {}, {}",
+            desc.vertex.name,
+            desc.fragment.name,
+            DescribeMetalError(error)
         );
     return pipeline;
 }

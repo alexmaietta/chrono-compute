@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
-import chrono_compute as cc
 from chrono_compute.utils import radix_sort_pairs, segmented_sort_pairs
+
+import chrono_compute as cc
 
 
 def test_sorts_pairs_in_the_first_half(device: cc.Device) -> None:

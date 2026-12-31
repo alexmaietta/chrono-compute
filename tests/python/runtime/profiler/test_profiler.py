@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: BSD-3-Clause
 import threading
 
-import chrono_compute as cc
 import pytest
+
+import chrono_compute as cc
 
 
 def test_frames_hold_zones_counters_and_marks(recording: cc.ProfileDomain) -> None:
@@ -106,7 +107,13 @@ def test_python_sinks_receive_every_event() -> None:
     cc.remove_profile_sink(sink)
     cc.record_mark("unseen")
 
-    assert sink.events == ["begin zone", "counter count 7.0", "mark mark", "end zone", "thread main"]
+    assert sink.events == [
+        "begin zone",
+        "counter count 7.0",
+        "mark mark",
+        "end zone",
+        "thread main",
+    ]
 
 
 def test_a_failing_python_sink_is_removed(logged_errors: list[str]) -> None:

@@ -3,8 +3,11 @@ find_package(
     Python
     3.12
     REQUIRED
-    COMPONENTS Interpreter Development.Module
-    OPTIONAL_COMPONENTS Development.SABIModule
+    COMPONENTS
+        Interpreter
+        Development.Module
+    OPTIONAL_COMPONENTS
+        Development.SABIModule
 )
 
 FetchContent_Declare(

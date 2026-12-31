@@ -60,8 +60,16 @@ class UnfilterableTexture : public ITexture {
     }
 
   private:
-    TextureDesc m_desc = {TextureDimension::Texture2D, 1, 1, 1, 1, 1, TextureFormat::Rgba32Float,
-                          TextureUsage::Sampled};
+    TextureDesc m_desc = {
+        TextureDimension::Texture2D,
+        1,
+        1,
+        1,
+        1,
+        1,
+        TextureFormat::Rgba32Float,
+        TextureUsage::Sampled
+    };
 };
 
 TextureSampling DescribeClosest(TextureMode mode, TextureAddressMode address_mode)
@@ -423,8 +431,11 @@ TEST_F(TEXTURE_hardware_sampling, keeps_a_dropped_textures_handle_until_its_laun
     const uint64_t handle = Texture2DView(*dropped).handle;
 
     Launch(
-        texture_test::SampleImage, {1, 1, 1},
-        {*dropped, UploadRows<float>({0.5f, 0.5f}, 2, stream), 0.0f,
+        texture_test::SampleImage,
+        {1, 1, 1},
+        {*dropped,
+         UploadRows<float>({0.5f, 0.5f}, 2, stream),
+         0.0f,
          Zeros<float, 2>({1, texel_channels}, stream)},
         stream
     );
@@ -536,8 +547,9 @@ TEST_P(TEXTURE_sampling, blends_volumes_and_picks_closest_texels_exactly)
     };
     TextureSampling closest = linear;
     closest.filter_mode = TextureFilterMode::Closest;
-    const std::vector<float> values = {1.5f, -2.0f, 4.25f, 0.5f, 3.0f,  -1.25f,
-                                       6.0f, 2.5f,  -3.5f, 7.0f, 0.75f, 5.0f};
+    const std::vector<float> values = {
+        1.5f, -2.0f, 4.25f, 0.5f, 3.0f, -1.25f, 6.0f, 2.5f, -3.5f, 7.0f, 0.75f, 5.0f
+    };
     HostTexels host = {{values}, {{3, 2, 2}}, linear.address_modes, true, false};
     const Texture3D blended(UploadVolume<float>(values, {2, 2, 3}, stream), stream, {}, linear);
     const Texture3D picked(UploadVolume<float>(values, {2, 2, 3}, stream), stream, {}, closest);
@@ -570,11 +582,12 @@ TEST_P(TEXTURE_sampling, picks_the_level_a_footprint_covers)
             const std::vector<float> constant(side * side, 1.0f + 4.0f * level);
             texture->CopyFrom(UploadRows(constant, side, stream), stream, level);
         }
-    const std::vector<float> normalized_footprints = {0.5f, 0.5f, 0.25f, 0, 0, 0.25f,
-                                                      0.5f, 0.5f, 0.5f,  0, 0, 0.5f,
-                                                      0.5f, 0.5f, 1.0f,  0, 0, 1.0f};
-    const std::vector<float> texel_footprints = {2, 2, 1, 0, 0, 1, 2, 2, 2,
-                                                 0, 0, 2, 2, 2, 4, 0, 0, 4};
+    const std::vector<float> normalized_footprints = {
+        0.5f, 0.5f, 0.25f, 0, 0, 0.25f, 0.5f, 0.5f, 0.5f, 0, 0, 0.5f, 0.5f, 0.5f, 1.0f, 0, 0, 1.0f
+    };
+    const std::vector<float> texel_footprints = {
+        2, 2, 1, 0, 0, 1, 2, 2, 2, 0, 0, 2, 2, 2, 4, 0, 0, 4
+    };
     const std::vector<float> each_level = {1, 5, 9};
 
     for (const auto& [texture, footprints] :
@@ -583,8 +596,10 @@ TEST_P(TEXTURE_sampling, picks_the_level_a_footprint_covers)
     {
         const Array<float, 2> texels = Zeros<float, 2>({3, texel_channels}, stream);
         Launch(
-            texture_test::SampleImageFootprint, {3, 1, 1},
-            {*texture, UploadRows(footprints, 6, stream), texels}, stream
+            texture_test::SampleImageFootprint,
+            {3, 1, 1},
+            {*texture, UploadRows(footprints, 6, stream), texels},
+            stream
         );
         EXPECT_EQ(ListChannel(texels, 0, stream), each_level);
     }
@@ -595,7 +610,9 @@ TEST_P(TEXTURE_sampling, loads_texels_of_lines)
     const Stream stream = GetStream();
     const std::vector<float> line = {0.25f, 0.5f, 0.75f};
     const Texture1D texture(
-        Array<float>(line, stream), stream, {},
+        Array<float>(line, stream),
+        stream,
+        {},
         DescribeClosest(GetParam(), TextureAddressMode::Clamp)
     );
     const Array<float, 2> texels = Zeros<float, 2>({3, texel_channels}, stream);
@@ -619,11 +636,14 @@ TEST_P(TEXTURE_sampling, picks_footprint_levels_of_lines_volumes_and_cubes)
     cube.CopyFrom(Ones<float, 3>({6, 1, 1}, stream), stream, 1);
 
     const std::vector<float> line_footprints = {0.5f, 0.5f, 0.5f, 0.5f, 1.0f, 1.0f};
-    const std::vector<float> volume_footprints = {0.5f, 0.5f, 0.5f, 0.5f, 0, 0, 0, 0.5f, 0,
-                                                  0.5f, 0.5f, 0.5f, 1.0f, 0, 0, 0, 1.0f, 0};
-    const std::vector<float> cube_footprints = {0, 0, 1, 0.5f, 0, 0, 0, 0.5f, 0,
-                                                0, 0, 1, 2.0f, 0, 0, 0, 2.0f, 0};
-    const auto sample = [&](const auto& kernel, const auto& texture,
+    const std::vector<float> volume_footprints = {
+        0.5f, 0.5f, 0.5f, 0.5f, 0, 0, 0, 0.5f, 0, 0.5f, 0.5f, 0.5f, 1.0f, 0, 0, 0, 1.0f, 0
+    };
+    const std::vector<float> cube_footprints = {
+        0, 0, 1, 0.5f, 0, 0, 0, 0.5f, 0, 0, 0, 1, 2.0f, 0, 0, 0, 2.0f, 0
+    };
+    const auto sample = [&](const auto& kernel,
+                            const auto& texture,
                             const std::vector<float>& footprints) {
         const int32_t columns = static_cast<int32_t>(footprints.size()) / 2;
         const Array<float, 2> texels = Zeros<float, 2>({2, texel_channels}, stream);

@@ -29,11 +29,16 @@ struct ScalarMapping {
 };
 
 constexpr ScalarMapping scalar_mappings[] = {
-    {SlangScalar::Int8, ScalarType::Int8},       {SlangScalar::UInt8, ScalarType::UInt8},
-    {SlangScalar::Int16, ScalarType::Int16},     {SlangScalar::UInt16, ScalarType::UInt16},
-    {SlangScalar::Int32, ScalarType::Int32},     {SlangScalar::UInt32, ScalarType::UInt32},
-    {SlangScalar::Int64, ScalarType::Int64},     {SlangScalar::UInt64, ScalarType::UInt64},
-    {SlangScalar::Float16, ScalarType::Float16}, {SlangScalar::Float32, ScalarType::Float32},
+    {SlangScalar::Int8, ScalarType::Int8},
+    {SlangScalar::UInt8, ScalarType::UInt8},
+    {SlangScalar::Int16, ScalarType::Int16},
+    {SlangScalar::UInt16, ScalarType::UInt16},
+    {SlangScalar::Int32, ScalarType::Int32},
+    {SlangScalar::UInt32, ScalarType::UInt32},
+    {SlangScalar::Int64, ScalarType::Int64},
+    {SlangScalar::UInt64, ScalarType::UInt64},
+    {SlangScalar::Float16, ScalarType::Float16},
+    {SlangScalar::Float32, ScalarType::Float32},
     {SlangScalar::Float64, ScalarType::Float64},
 };
 
@@ -355,7 +360,8 @@ TexelEncoding ReadTexelEncoding(slang::TypeLayoutReflection& type)
     }
     throw ArgumentError(
         "{} reads texels as {}, use AnyTexels or one of the texel encodings of chrono_compute",
-        type.getName(), name
+        type.getName(),
+        name
     );
 }
 
@@ -417,8 +423,11 @@ class StructCollector {
             slang::TypeLayoutReflection& field_type = *field.getTypeLayout();
             if (!is_view)
                 layout.fields.push_back(
-                    {field.getName(), field.getOffset(), field_type.getSize(),
-                     DescribeMathElement(field_type), NameUserStruct(field_type),
+                    {field.getName(),
+                     field.getOffset(),
+                     field_type.getSize(),
+                     DescribeMathElement(field_type),
+                     NameUserStruct(field_type),
                      PointsToResources(field_type)}
                 );
             Collect(field_type);
@@ -469,7 +478,8 @@ CompiledParameter ReflectParameter(
             "of bool, a vector, matrix, quaternion or transformation, a struct, "
             "a DevicePointer, an ArrayView, a GradArrayView, an IndexedArrayView, "
             "an AppendArrayView or a texture view",
-            parameter.getName(), kernel
+            parameter.getName(),
+            kernel
         );
 
     const KernelParameter signature = {
@@ -531,7 +541,8 @@ void AddRanges(
     case TypeKind::Array:
         for (size_t index = 0; index < type.getElementCount(); ++index)
             AddRanges(
-                ranges, *type.getElementTypeLayout(),
+                ranges,
+                *type.getElementTypeLayout(),
                 offset + index * type.getElementStride(SLANG_PARAMETER_CATEGORY_UNIFORM)
             );
         return;
@@ -561,7 +572,8 @@ CompiledKernel ReflectKernel(slang::EntryPointReflection& entry, StructCollector
     {
         slang::VariableLayoutReflection& parameter = *entry.getParameterByIndex(index);
         kernel.entry_parameters.push_back(
-            {parameter.getName(), NameSlangType(*parameter.getTypeLayout()->getType()),
+            {parameter.getName(),
+             NameSlangType(*parameter.getTypeLayout()->getType()),
              FindSemantic(parameter)}
         );
         if (IsStageValue(parameter))
@@ -573,13 +585,15 @@ CompiledKernel ReflectKernel(slang::EntryPointReflection& entry, StructCollector
             throw ArgumentError(
                 "Parameter {} of {} has a type that depends on the kernel's type parameters, so "
                 "its layout is unknown until the kernel is specialized",
-                parameter.getName(), kernel.name
+                parameter.getName(),
+                kernel.name
             );
 
         if (parameter.getCategory() != slang::ParameterCategory::Uniform)
             throw ArgumentError(
                 "Parameter {} of {} holds resources, pass buffers as DevicePointer instead",
-                parameter.getName(), kernel.name
+                parameter.getName(),
+                kernel.name
             );
 
         kernel.parameters.push_back(ReflectParameter(parameter, kernel.name));
@@ -664,7 +678,8 @@ GenericKernelSignature ReflectGenericKernel(slang::EntryPointReflection& entry)
 
         slang::TypeReflection& type = *function.getParameterByIndex(index)->getType();
         kernel.parameters.push_back(
-            {parameter.getName(), FindPatternKind(type),
+            {parameter.getName(),
+             FindPatternKind(type),
              FindTypeParameter(type, kernel.type_parameters)}
         );
     }
@@ -694,7 +709,8 @@ TypeParameters ReflectTypeParameters(slang::ProgramLayout& program, const std::s
 
         std::string constraints;
         for (unsigned int constraint = 0;
-             constraint < generic.getTypeParameterConstraintCount(parameter); ++constraint)
+             constraint < generic.getTypeParameterConstraintCount(parameter);
+             ++constraint)
             constraints +=
                 (constraints.empty() ? " : " : " & ") +
                 NameSlangType(*generic.getTypeParameterConstraintType(parameter, constraint));

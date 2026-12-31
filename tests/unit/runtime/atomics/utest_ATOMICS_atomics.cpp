@@ -44,7 +44,9 @@ TEST_F(ATOMICS_atomics, update_integers_and_return_the_old_values)
     const Array<int32_t> olds = Zeros<int32_t>({thread_count}, stream);
 
     Launch(
-        atomics_test::UpdateIntegers, dim, {ints, bits, longs, wide_bits, olds, thread_count},
+        atomics_test::UpdateIntegers,
+        dim,
+        {ints, bits, longs, wide_bits, olds, thread_count},
         stream
     );
 
@@ -94,7 +96,9 @@ TEST_F(ATOMICS_atomics, compare_and_exchange_hand_each_value_to_one_thread)
     const Array<int32_t> taken = Zeros<int32_t>({thread_count}, stream);
 
     Launch(
-        atomics_test::ExchangeValues, dim, {counter, float_counter, slot, taken, thread_count},
+        atomics_test::ExchangeValues,
+        dim,
+        {counter, float_counter, slot, taken, thread_count},
         stream
     );
 
@@ -117,8 +121,10 @@ TEST_F(ATOMICS_atomics, update_composites_one_component_at_a_time)
     const Array<Vec3> first_vectors = Zeros<Vec3>({thread_count}, stream);
 
     Launch(
-        atomics_test::UpdateComposites, dim,
-        {vectors, int_vectors, matrices, rotations, poses, first_vectors, thread_count}, stream
+        atomics_test::UpdateComposites,
+        dim,
+        {vectors, int_vectors, matrices, rotations, poses, first_vectors, thread_count},
+        stream
     );
 
     const float count = thread_count;

@@ -147,7 +147,8 @@ std::vector<uint8_t> ReadGrids(const std::vector<uint8_t>& file)
         throw ArgumentError("The data doesn't start with a NanoVDB file header");
     if (pnanovdb_version_get_major(header.version) != file_major_version)
         throw ArgumentError(
-            "Volumes read NanoVDB files of version {}, not {}", file_major_version,
+            "Volumes read NanoVDB files of version {}, not {}",
+            file_major_version,
             pnanovdb_version_get_major(header.version)
         );
     if (header.codec == file_codec_blosc)
@@ -246,7 +247,8 @@ std::vector<uint8_t> WriteFile(const std::vector<uint8_t>& grids, uint16_t codec
         pnanovdb_make_version(
             PNANOVDB_MAJOR_VERSION_NUMBER, written_minor_version, written_patch_version
         ),
-        static_cast<uint16_t>(first.grid_count), codec
+        static_cast<uint16_t>(first.grid_count),
+        codec
     };
 
     std::vector<NvdbGrid> described;

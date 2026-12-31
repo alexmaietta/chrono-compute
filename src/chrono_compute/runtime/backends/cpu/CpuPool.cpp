@@ -114,7 +114,9 @@ void CpuPool::StartWorkers()
     catch (const std::system_error& error)
     {
         throw DriverError(
-            "Only {} of {} CPU worker threads started, {}", m_workers.size(), m_helper_count,
+            "Only {} of {} CPU worker threads started, {}",
+            m_workers.size(),
+            m_helper_count,
             error.what()
         );
     }

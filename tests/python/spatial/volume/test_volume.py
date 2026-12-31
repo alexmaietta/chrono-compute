@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: BSD-3-Clause
 import pathlib
 
-import chrono_compute as cc
 import numpy as np
 import pytest
+
+import chrono_compute as cc
 
 SAMPLE_FLOATS = """
 #include "chrono_compute/runtime/types/ArrayView.h"
@@ -361,9 +362,7 @@ def test_replays_a_captured_rebuild_like_an_eager_one(device: cc.Device) -> None
     eager.rebuild(moved, stream=stream)
 
     assert active_tiles(captured, stream) == [[-8, 0, 0], [8, 8, 8]]
-    assert np.array_equal(
-        captured.array().numpy(stream=stream), eager.array().numpy(stream=stream)
-    )
+    assert np.array_equal(captured.array().numpy(stream=stream), eager.array().numpy(stream=stream))
 
 
 def test_rejects_rebuilding_fixed_volumes_and_bad_capacities() -> None:

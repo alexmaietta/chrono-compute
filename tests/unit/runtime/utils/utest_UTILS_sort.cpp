@@ -151,8 +151,12 @@ Pairs<Key, int32_t> SortSegmentsOnDevice(
     }
 
     utils::SegmentedSortPairs(
-        key_array, value_array, static_cast<int32_t>(keys.size()), Array<int32_t>(starts, stream),
-        stream, Array<int32_t>(ends, stream)
+        key_array,
+        value_array,
+        static_cast<int32_t>(keys.size()),
+        Array<int32_t>(starts, stream),
+        stream,
+        Array<int32_t>(ends, stream)
     );
     return {ListFirstHalf(key_array, stream), ListFirstHalf(value_array, stream)};
 }

@@ -222,8 +222,10 @@ TEST_F(MODULE_launch, rejects_structs_of_another_definition)
 
     EXPECT_THROW(
         Launch(
-            Module(settle).GetKernel("Settle"), {1, 1, 1},
-            {bodies, KernelArgument({ParameterKind::Value, mirrored}, &resting, sizeof(resting)),
+            Module(settle).GetKernel("Settle"),
+            {1, 1, 1},
+            {bodies,
+             KernelArgument({ParameterKind::Value, mirrored}, &resting, sizeof(resting)),
              Half(0.0f)},
             GetStream()
         ),

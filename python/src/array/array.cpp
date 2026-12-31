@@ -53,7 +53,8 @@ ArrayIndex ToArrayIndex(nb::handle key)
 
     const nb::handle step = key.attr("step");
     return ArraySlice{
-        ReadSliceBound(key.attr("start")), ReadSliceBound(key.attr("stop")),
+        ReadSliceBound(key.attr("start")),
+        ReadSliceBound(key.attr("stop")),
         step.is_none() ? 1 : nb::cast<int32_t>(step)
     };
 }
@@ -123,26 +124,42 @@ void BindArray(nb::module_& module)
     nb::class_<AnyArray>(module, "array")
         .def(
             "__init__",
-            [](AnyArray* array, Buffer buffer, const DtypeArgument& dtype,
-               std::vector<int32_t> shape, std::optional<std::vector<int32_t>> strides,
+            [](AnyArray* array,
+               Buffer buffer,
+               const DtypeArgument& dtype,
+               std::vector<int32_t> shape,
+               std::optional<std::vector<int32_t>> strides,
                size_t offset) {
                 new (array) AnyArray(
-                    std::move(buffer), dtype, std::move(shape),
-                    strides.value_or(std::vector<int32_t>{}), offset
+                    std::move(buffer),
+                    dtype,
+                    std::move(shape),
+                    strides.value_or(std::vector<int32_t>{}),
+                    offset
                 );
             },
-            "buffer"_a, "dtype"_a, "shape"_a, "strides"_a = nb::none(), "offset"_a = 0
+            "buffer"_a,
+            "dtype"_a,
+            "shape"_a,
+            "strides"_a = nb::none(),
+            "offset"_a = 0
         )
         .def(
             "__init__",
-            [](AnyArray* array, nb::handle data, const std::optional<DtypeArgument>& dtype,
-               const std::optional<DeviceArgument>& device, const std::optional<Stream>& stream,
+            [](AnyArray* array,
+               nb::handle data,
+               const std::optional<DtypeArgument>& dtype,
+               const std::optional<DeviceArgument>& device,
+               const std::optional<Stream>& stream,
                bool requires_grad) {
                 const Stream chosen = ChooseStream(stream, ChooseDevice(device, stream));
                 new (array)
                     AnyArray(AttachGrad(CreateArray(data, dtype, chosen), requires_grad, chosen));
             },
-            "data"_a, "dtype"_a = nb::none(), "device"_a = nb::none(), "stream"_a = nb::none(),
+            "data"_a,
+            "dtype"_a = nb::none(),
+            "device"_a = nb::none(),
+            "stream"_a = nb::none(),
             "requires_grad"_a = false
         )
         .def_prop_ro("device", [](const AnyArray& array) { return array.GetDevice(); })
@@ -161,12 +178,14 @@ void BindArray(nb::module_& module)
         .def_prop_ro("grad", &AnyArray::GetGrad)
         .def(
             "with_grad",
-            [](const AnyArray& array, const std::optional<AnyArray>& grad,
+            [](const AnyArray& array,
+               const std::optional<AnyArray>& grad,
                const std::optional<Stream>& stream) {
                 return grad ? array.WithGrad(*grad)
                             : array.WithGrad(ChooseStream(stream, array.GetDevice()));
             },
-            "grad"_a = nb::none(), "stream"_a = nb::none()
+            "grad"_a = nb::none(),
+            "stream"_a = nb::none()
         )
         .def("with_retained_grad", &AnyArray::WithRetainedGrad)
         .def_prop_ro("retains_grad", &AnyArray::RetainsGrad)
@@ -192,7 +211,8 @@ void BindArray(nb::module_& module)
             [](const AnyArray& array) {
                 return nb::str("array(shape={}, dtype={}, device={})")
                     .format(
-                        ToTuple(array.GetShape()), array.GetDtype().GetName(),
+                        ToTuple(array.GetShape()),
+                        array.GetDtype().GetName(),
                         array.GetDevice().GetAlias()
                     );
             }
@@ -204,14 +224,17 @@ void BindArray(nb::module_& module)
                     "Arrays don't convert to NumPy implicitly, call array.numpy() instead"
                 );
             },
-            "dtype"_a = nb::none(), "copy"_a = nb::none()
+            "dtype"_a = nb::none(),
+            "copy"_a = nb::none()
         )
         .def(
-            "__dlpack_device__", &DescribeDlpackDevice,
+            "__dlpack_device__",
+            &DescribeDlpackDevice,
             nb::sig("def __dlpack_device__(self) -> tuple[int, int]")
         )
         .def(
-            "__dlpack__", &ExportDlpack,
+            "__dlpack__",
+            &ExportDlpack,
             nb::sig(
                 "def __dlpack__(self, *, stream: int | None = None, "
                 "max_version: tuple[int, int] | None = None, "
@@ -254,11 +277,13 @@ void BindArray(nb::module_& module)
         )
         .def(
             "to",
-            [](const AnyArray& array, const DeviceArgument& device,
+            [](const AnyArray& array,
+               const DeviceArgument& device,
                const std::optional<Stream>& stream) {
                 return array.To(ChooseStream(stream, device));
             },
-            "device"_a, "stream"_a = nb::none()
+            "device"_a,
+            "stream"_a = nb::none()
         )
         .def(
             "contiguous",
@@ -282,14 +307,16 @@ void BindArray(nb::module_& module)
                     ChooseStream(stream, array.GetDevice())
                 );
             },
-            "value"_a, "stream"_a = nb::none()
+            "value"_a,
+            "stream"_a = nb::none()
         )
         .def(
             "assign",
             [](const AnyArray& array, nb::handle data, const std::optional<Stream>& stream) {
                 Assign(array, data, ChooseStream(stream, array.GetDevice()));
             },
-            "data"_a, "stream"_a = nb::none()
+            "data"_a,
+            "stream"_a = nb::none()
         )
         .def(
             "numpy",
@@ -322,7 +349,8 @@ void BindArray(nb::module_& module)
             [](const AnyArray& array, size_t index, const std::optional<Stream>& stream) {
                 return ReadItem(array, index, ChooseStream(stream, array.GetDevice()));
             },
-            "index"_a = 0, "stream"_a = nb::none(),
+            "index"_a = 0,
+            "stream"_a = nb::none(),
             nb::sig(
                 "def read_item(self, index: int = 0, stream: Stream | None = None) -> typing.Any"
             )
@@ -340,11 +368,13 @@ void BindArrayReadback(nb::module_& module)
         .def_prop_ro("is_complete", &ArrayReadback::IsComplete)
         .def("synchronize", &ArrayReadback::Synchronize, nb::call_guard<nb::gil_scoped_release>())
         .def(
-            "numpy", [](const ArrayReadback& readback) { return ToNumpy(readback); },
+            "numpy",
+            [](const ArrayReadback& readback) { return ToNumpy(readback); },
             nb::sig("def numpy(self) -> numpy.typing.NDArray[typing.Any]")
         )
         .def(
-            "list", [](const ArrayReadback& readback) { return List(readback); },
+            "list",
+            [](const ArrayReadback& readback) { return List(readback); },
             nb::sig("def list(self) -> list[typing.Any]")
         );
 }
@@ -353,58 +383,88 @@ void BindCreation(nb::module_& module)
 {
     module.def(
         "empty",
-        [](const ShapeArgument& shape, const DtypeArgument& dtype,
-           const std::optional<DeviceArgument>& device, bool requires_grad, bool appendable) {
+        [](const ShapeArgument& shape,
+           const DtypeArgument& dtype,
+           const std::optional<DeviceArgument>& device,
+           bool requires_grad,
+           bool appendable) {
             const Device chosen = ChooseDevice(device);
             const Stream stream = chosen.GetStream();
             const AnyArray array =
                 AttachCount(Empty(ToShape(shape), dtype, chosen), appendable, stream);
             return AttachGrad(array, requires_grad, stream);
         },
-        "shape"_a, "dtype"_a = dtype_for<float>, "device"_a = nb::none(), "requires_grad"_a = false,
+        "shape"_a,
+        "dtype"_a = dtype_for<float>,
+        "device"_a = nb::none(),
+        "requires_grad"_a = false,
         "appendable"_a = false
     );
     module.def(
         "zeros",
-        [](const ShapeArgument& shape, const DtypeArgument& dtype,
-           const std::optional<DeviceArgument>& device, const std::optional<Stream>& stream,
-           bool requires_grad, bool appendable) {
+        [](const ShapeArgument& shape,
+           const DtypeArgument& dtype,
+           const std::optional<DeviceArgument>& device,
+           const std::optional<Stream>& stream,
+           bool requires_grad,
+           bool appendable) {
             const Stream chosen = ChooseStream(stream, ChooseDevice(device, stream));
             const AnyArray array =
                 AttachCount(Zeros(ToShape(shape), dtype, chosen), appendable, chosen);
             return AttachGrad(array, requires_grad, chosen);
         },
-        "shape"_a, "dtype"_a = dtype_for<float>, "device"_a = nb::none(), "stream"_a = nb::none(),
-        "requires_grad"_a = false, "appendable"_a = false
+        "shape"_a,
+        "dtype"_a = dtype_for<float>,
+        "device"_a = nb::none(),
+        "stream"_a = nb::none(),
+        "requires_grad"_a = false,
+        "appendable"_a = false
     );
     module.def(
         "ones",
-        [](const ShapeArgument& shape, const DtypeArgument& dtype,
-           const std::optional<DeviceArgument>& device, const std::optional<Stream>& stream,
+        [](const ShapeArgument& shape,
+           const DtypeArgument& dtype,
+           const std::optional<DeviceArgument>& device,
+           const std::optional<Stream>& stream,
            bool requires_grad) {
             const Stream chosen = ChooseStream(stream, ChooseDevice(device, stream));
             return AttachGrad(Ones(ToShape(shape), dtype, chosen), requires_grad, chosen);
         },
-        "shape"_a, "dtype"_a = dtype_for<float>, "device"_a = nb::none(), "stream"_a = nb::none(),
+        "shape"_a,
+        "dtype"_a = dtype_for<float>,
+        "device"_a = nb::none(),
+        "stream"_a = nb::none(),
         "requires_grad"_a = false
     );
     module.def(
         "full",
-        [](const ShapeArgument& shape, nb::handle value, const DtypeArgument& dtype,
-           const std::optional<DeviceArgument>& device, const std::optional<Stream>& stream,
+        [](const ShapeArgument& shape,
+           nb::handle value,
+           const DtypeArgument& dtype,
+           const std::optional<DeviceArgument>& device,
+           const std::optional<Stream>& stream,
            bool requires_grad) {
             const Stream chosen = ChooseStream(stream, ChooseDevice(device, stream));
             const AnyArray filled =
                 Full(ToShape(shape), dtype, ReadableData(ToNumpyElement(value, dtype)), chosen);
             return AttachGrad(filled, requires_grad, chosen);
         },
-        "shape"_a, "value"_a, "dtype"_a = dtype_for<float>, "device"_a = nb::none(),
-        "stream"_a = nb::none(), "requires_grad"_a = false
+        "shape"_a,
+        "value"_a,
+        "dtype"_a = dtype_for<float>,
+        "device"_a = nb::none(),
+        "stream"_a = nb::none(),
+        "requires_grad"_a = false
     );
 
     module.def(
-        "from_dlpack", &ImportDlpack, "source"_a, "dtype"_a = nb::none(), "device"_a = nb::none(),
-        "stream"_a = nb::none(), "copy"_a = nb::none()
+        "from_dlpack",
+        &ImportDlpack,
+        "source"_a,
+        "dtype"_a = nb::none(),
+        "device"_a = nb::none(),
+        "stream"_a = nb::none(),
+        "copy"_a = nb::none()
     );
     module.def("empty_like", [](const AnyArray& src) { return EmptyLike(src); }, "src"_a);
     module.def(
@@ -412,24 +472,29 @@ void BindCreation(nb::module_& module)
         [](const AnyArray& src, const std::optional<Stream>& stream) {
             return ZerosLike(src, ChooseStream(stream, src.GetDevice()));
         },
-        "src"_a, "stream"_a = nb::none()
+        "src"_a,
+        "stream"_a = nb::none()
     );
     module.def(
         "ones_like",
         [](const AnyArray& src, const std::optional<Stream>& stream) {
             return OnesLike(src, ChooseStream(stream, src.GetDevice()));
         },
-        "src"_a, "stream"_a = nb::none()
+        "src"_a,
+        "stream"_a = nb::none()
     );
     module.def(
         "full_like",
         [](const AnyArray& src, nb::handle value, const std::optional<Stream>& stream) {
             return FullLike(
-                src, ReadableData(ToNumpyElement(value, src.GetDtype())),
+                src,
+                ReadableData(ToNumpyElement(value, src.GetDtype())),
                 ChooseStream(stream, src.GetDevice())
             );
         },
-        "src"_a, "value"_a, "stream"_a = nb::none()
+        "src"_a,
+        "value"_a,
+        "stream"_a = nb::none()
     );
 }
 
@@ -492,12 +557,15 @@ void BindCopies(nb::module_& module)
     );
     module.def(
         "clone",
-        [](const AnyArray& src, const std::optional<DeviceArgument>& device,
+        [](const AnyArray& src,
+           const std::optional<DeviceArgument>& device,
            const std::optional<Stream>& stream) {
             const Device fallback = stream ? stream->GetDevice() : src.GetDevice();
             return Clone(src, ChooseStream(stream, device ? *device : fallback));
         },
-        "src"_a, "device"_a = nb::none(), "stream"_a = nb::none()
+        "src"_a,
+        "device"_a = nb::none(),
+        "stream"_a = nb::none()
     );
 }
 

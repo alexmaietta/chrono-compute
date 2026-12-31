@@ -52,9 +52,13 @@ void AddItems(
 {
     const int32_t thread_count = LimitThreadCount(add.code, static_cast<int32_t>(values.GetSize()));
     Launch(
-        add, thread_count,
-        {ViewItems<T>(values), ViewItems<int32_t>(indices), ViewItems<T>(out),
-         values.GetDtype().GetComponentCount(), thread_count},
+        add,
+        thread_count,
+        {ViewItems<T>(values),
+         ViewItems<int32_t>(indices),
+         ViewItems<T>(out),
+         values.GetDtype().GetComponentCount(),
+         thread_count},
         stream
     );
 }
@@ -78,7 +82,8 @@ void AddSortedItems(
     const Array<uint64_t> keys = Empty<uint64_t>({2 * count}, device);
     const Array<int32_t> order = Empty<int32_t>({2 * count}, device);
     Launch(
-        WriteScatterKeys, threads,
+        WriteScatterKeys,
+        threads,
         {ViewItems<int32_t>(indices),
          target_count,
          {keys.GetPtr()},
@@ -90,8 +95,14 @@ void AddSortedItems(
 
     const Array<int32_t> run_offsets = Empty<int32_t>({count}, device);
     const Array<T, 2> sums = Empty<T, 2>({count, component_count}, device);
-    const ScatterRuns runs = {{keys.GetPtr()}, {run_offsets.GetPtr()}, sums.GetPtr().address,
-                              count,           component_count,        thread_count};
+    const ScatterRuns runs = {
+        {keys.GetPtr()},
+        {run_offsets.GetPtr()},
+        sums.GetPtr().address,
+        count,
+        component_count,
+        thread_count
+    };
     Launch(kernels.gather, threads, {runs, ViewItems<T>(values), {order.GetPtr()}}, stream);
     SumRuns(kernels.fold, runs, stream);
     Launch(kernels.add, threads, {runs, ViewItems<T>(out)}, stream);
@@ -118,13 +129,16 @@ void RequireScatterArrays(
         );
     if (out.GetDtype() != dtype)
         throw ArgumentError(
-            "ScatterAdd adds {} values to an array of the same dtype, not {}", dtype.GetName(),
+            "ScatterAdd adds {} values to an array of the same dtype, not {}",
+            dtype.GetName(),
             out.GetDtype().GetName()
         );
     if (indices.GetDtype() != dtype_for<int32_t> || indices.GetSize() != values.GetSize())
         throw ArgumentError(
             "ScatterAdd needs one int32 index for each of its {} values, not {} of {}",
-            values.GetSize(), indices.GetSize(), indices.GetDtype().GetName()
+            values.GetSize(),
+            indices.GetSize(),
+            indices.GetDtype().GetName()
         );
 
     constexpr size_t largest_count = std::numeric_limits<int32_t>::max() / 2;
@@ -142,7 +156,9 @@ int32_t MultiplyCapacity(const ScatterCapacity& capacity)
         throw ArgumentError(
             "A deterministic launch of {} threads with {} records each needs more than the {} "
             "records one launch can hold",
-            capacity.thread_count, capacity.records_per_thread, largest_capacity
+            capacity.thread_count,
+            capacity.records_per_thread,
+            largest_capacity
         );
     return static_cast<int32_t>(records);
 }
@@ -186,12 +202,18 @@ void ScatterAdd(
         stream.GetDevice().GetConfig().determinism == Determinism::RunToRun;
     if (is_deterministic && is_float)
         AddSortedItems<float>(
-            ScatterKernels{GatherFloatItems, FoldFloatRuns, AddFloatRuns}, values, indices, out,
+            ScatterKernels{GatherFloatItems, FoldFloatRuns, AddFloatRuns},
+            values,
+            indices,
+            out,
             stream
         );
     else if (is_deterministic)
         AddSortedItems<double>(
-            ScatterKernels{GatherDoubleItems, FoldDoubleRuns, AddDoubleRuns}, values, indices, out,
+            ScatterKernels{GatherDoubleItems, FoldDoubleRuns, AddDoubleRuns},
+            values,
+            indices,
+            out,
             stream
         );
     else if (is_float)
@@ -231,7 +253,8 @@ void ScatterRecords::AddToTargets(ScatterPrecision precision, const Stream& stre
     const Array<uint64_t> value_keys = Empty<uint64_t>({2 * count}, stream.GetDevice());
     const int32_t thread_count = LimitThreadCount(ListLogRecords.code, count);
     Launch(
-        ListLogRecords, thread_count,
+        ListLogRecords,
+        thread_count,
         {{m_log.GetAddress()}, {targets.GetPtr()}, {value_keys.GetPtr()}, count, thread_count},
         stream
     );
@@ -244,13 +267,19 @@ void ScatterRecords::AddToTargets(ScatterPrecision precision, const Stream& stre
 
     if (precision == ScatterPrecision::Double)
         AddRecords<double>(
-            ScatterKernels{UnpackDoubleRecords, FoldDoubleRuns, AddDoubleRecords}, targets,
-            value_keys, count, stream
+            ScatterKernels{UnpackDoubleRecords, FoldDoubleRuns, AddDoubleRecords},
+            targets,
+            value_keys,
+            count,
+            stream
         );
     else
         AddRecords<float>(
-            ScatterKernels{UnpackFloatRecords, FoldFloatRuns, AddFloatRecords}, targets, value_keys,
-            count, stream
+            ScatterKernels{UnpackFloatRecords, FoldFloatRuns, AddFloatRecords},
+            targets,
+            value_keys,
+            count,
+            stream
         );
 }
 

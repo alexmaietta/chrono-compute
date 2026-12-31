@@ -195,8 +195,11 @@ TEST_F(VOLUME_gradients, follow_float_samples_and_their_slopes)
         values.push_back(DrawValue(voxel));
 
     CheckKernel(
-        "SampleFloats", BuildDenseVolume(values, GetStream()), {Track(sample_points, GetStream())},
-        {{4, dtype_for<float>}, {1, dtype_for<Vec3>}}, GetStream()
+        "SampleFloats",
+        BuildDenseVolume(values, GetStream()),
+        {Track(sample_points, GetStream())},
+        {{4, dtype_for<float>}, {1, dtype_for<Vec3>}},
+        GetStream()
     );
 }
 
@@ -207,8 +210,11 @@ TEST_F(VOLUME_gradients, follow_vector_samples_and_their_slopes)
         values.push_back({DrawValue(voxel), DrawValue(voxel + 1), DrawValue(2 * voxel)});
 
     CheckKernel(
-        "SampleVectors", BuildDenseVolume(values, GetStream()), {Track(sample_points, GetStream())},
-        {{2, dtype_for<Vec3>}, {1, dtype_for<Mat33>}}, GetStream()
+        "SampleVectors",
+        BuildDenseVolume(values, GetStream()),
+        {Track(sample_points, GetStream())},
+        {{2, dtype_for<Vec3>}, {1, dtype_for<Mat33>}},
+        GetStream()
     );
 }
 
@@ -219,17 +225,24 @@ TEST_F(VOLUME_gradients, follow_double_samples_and_their_slopes)
         values.push_back(DrawValue(voxel));
 
     const Volume volume = Volume::AllocateByTiles(
-        Array<Vec3i>(std::vector<Vec3i>{{0, 0, 0}}, GetStream()), VolumeTransform{}, 0.0,
+        Array<Vec3i>(std::vector<Vec3i>{{0, 0, 0}}, GetStream()),
+        VolumeTransform{},
+        0.0,
         GetStream()
     );
     Launch(
-        GetKernel("StoreDoubles"), {1, 1, 1}, {volume, Array<double>(values, GetStream())},
+        GetKernel("StoreDoubles"),
+        {1, 1, 1},
+        {volume, Array<double>(values, GetStream())},
         GetStream()
     );
 
     CheckKernel(
-        "SampleDoubles", volume, {Track(sample_points, GetStream())},
-        {{2, dtype_for<double>}, {1, dtype_for<Vec3d>}}, GetStream()
+        "SampleDoubles",
+        volume,
+        {Track(sample_points, GetStream())},
+        {{2, dtype_for<double>}, {1, dtype_for<Vec3d>}},
+        GetStream()
     );
 }
 
@@ -244,15 +257,20 @@ TEST_F(VOLUME_gradients, reach_voxel_values_and_the_background_of_index_volumes)
         values.push_back(DrawValue(voxel));
 
     CheckKernel(
-        "SampleIndexed", volume,
-        {Track(sample_points, GetStream()), Track(values, GetStream()),
+        "SampleIndexed",
+        volume,
+        {Track(sample_points, GetStream()),
+         Track(values, GetStream()),
          Track(std::vector<float>{0.75f}, GetStream())},
-        {{3, dtype_for<float>}, {1, dtype_for<Vec3>}}, GetStream()
+        {{3, dtype_for<float>}, {1, dtype_for<Vec3>}},
+        GetStream()
     );
     CheckKernel(
-        "SampleUntrackedVoxels", volume,
+        "SampleUntrackedVoxels",
+        volume,
         {Array<float>(values, GetStream()), Track(sample_points, GetStream())},
-        {{1, dtype_for<float>}}, GetStream()
+        {{1, dtype_for<float>}},
+        GetStream()
     );
 }
 
@@ -266,8 +284,11 @@ TEST_F(VOLUME_gradients, follow_points_between_index_and_world_space)
     );
 
     CheckKernel(
-        "TransformPoints", volume, {Track(sample_points, GetStream())},
-        {{4, dtype_for<Vec3>}, {4, dtype_for<Vec3d>}}, GetStream()
+        "TransformPoints",
+        volume,
+        {Track(sample_points, GetStream())},
+        {{4, dtype_for<Vec3>}, {4, dtype_for<Vec3d>}},
+        GetStream()
     );
 }
 

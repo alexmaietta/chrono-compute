@@ -191,14 +191,18 @@ TEST_F(MODULE_kernel_cache, recompiles_when_an_included_file_changes)
     const Stream stream = GetStream();
 
     Launch(
-        Module(write_answer, {MakeAnswerDirectory(1)}).GetKernel("WriteAnswer"), {1, 1, 1},
-        {result}, stream
+        Module(write_answer, {MakeAnswerDirectory(1)}).GetKernel("WriteAnswer"),
+        {1, 1, 1},
+        {result},
+        stream
     );
     EXPECT_EQ(result.List(GetStream()), std::vector<int32_t>{1});
 
     Launch(
-        Module(write_answer, {MakeAnswerDirectory(2)}).GetKernel("WriteAnswer"), {1, 1, 1},
-        {result}, stream
+        Module(write_answer, {MakeAnswerDirectory(2)}).GetKernel("WriteAnswer"),
+        {1, 1, 1},
+        {result},
+        stream
     );
     EXPECT_EQ(result.List(GetStream()), std::vector<int32_t>{2});
 }
@@ -226,7 +230,9 @@ void WriteAnswer(uniform ArrayView<int> result)
     WriteTextFile(directory / path, "int GetAnswer() { return 1; }");
 
     Launch(
-        Module(write_added_answer, {directory}).GetKernel("WriteAnswer"), {1, 1, 1}, {result},
+        Module(write_added_answer, {directory}).GetKernel("WriteAnswer"),
+        {1, 1, 1},
+        {result},
         stream
     );
     EXPECT_EQ(result.List(stream), std::vector<int32_t>{1});
@@ -234,7 +240,9 @@ void WriteAnswer(uniform ArrayView<int> result)
     AddKernelHeader(path, text);
     AddKernelHeader(path, text);
     Launch(
-        Module(write_added_answer, {directory}).GetKernel("WriteAnswer"), {1, 1, 1}, {result},
+        Module(write_added_answer, {directory}).GetKernel("WriteAnswer"),
+        {1, 1, 1},
+        {result},
         stream
     );
     EXPECT_EQ(result.List(stream), std::vector<int32_t>{3});
@@ -259,8 +267,10 @@ TEST_F(MODULE_kernel_cache, replaces_a_corrupt_entry)
     const Array<int32_t> result = Zeros<int32_t>({1}, GetStream());
 
     Launch(
-        Module(write_answer, {MakeAnswerDirectory(3)}).GetKernel("WriteAnswer"), {1, 1, 1},
-        {result}, GetStream()
+        Module(write_answer, {MakeAnswerDirectory(3)}).GetKernel("WriteAnswer"),
+        {1, 1, 1},
+        {result},
+        GetStream()
     );
 
     EXPECT_EQ(result.List(GetStream()), std::vector<int32_t>{3});

@@ -71,7 +71,9 @@ class UTILS_reduce_by_key : public DeviceTest {
         const Array<T> values = Zeros<T>({count}, GetStream());
         const int32_t reduced_count = utils::ReduceByKey(
             {Array<int32_t>(items.keys, GetStream()), Array<T>(items.values, GetStream())},
-            {keys, values}, GetStream(), operation
+            {keys, values},
+            GetStream(),
+            operation
         );
 
         KeyedValues<T> reduced = {keys.List(GetStream()), values.List(GetStream())};
@@ -135,8 +137,12 @@ TEST_F(UTILS_reduce_by_key, replays_with_a_count_that_changed_on_the_device)
 
     CaptureBegin(stream);
     utils::ReduceByKey(
-        {keys, values}, {reduced_keys, reduced_values}, reduced_count, stream,
-        utils::ReduceOperation::Add, item_count
+        {keys, values},
+        {reduced_keys, reduced_values},
+        reduced_count,
+        stream,
+        utils::ReduceOperation::Add,
+        item_count
     );
     const Graph graph = CaptureEnd(stream);
     item_count.Fill(3, stream);

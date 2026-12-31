@@ -183,9 +183,7 @@ def test_samples_the_same_texels_in_another_way(device: cc.Device, mode: cc.Text
     assert texture.filter_mode == cc.TextureFilterMode.LINEAR
 
 
-def test_has_a_sampled_handle_only_in_the_hardware(
-    device: cc.Device, mode: cc.TextureMode
-) -> None:
+def test_has_a_sampled_handle_only_in_the_hardware(device: cc.Device, mode: cc.TextureMode) -> None:
     texture = cc.Texture2D(np.zeros((2, 2), dtype=np.float32), mode=mode, device=device)
 
     if mode == cc.TextureMode.HARDWARE:

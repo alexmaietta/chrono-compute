@@ -61,8 +61,12 @@ void RequireExtent(const MetalContext& context, const TextureDesc& desc)
                       desc.layer_count <= most_layers;
     if (!fits)
         throw UnsupportedError(
-            "{} can't make a {}x{}x{} texture with {} layers", context.GetAlias(), desc.width,
-            desc.height, desc.depth, desc.layer_count
+            "{} can't make a {}x{}x{} texture with {} layers",
+            context.GetAlias(),
+            desc.width,
+            desc.height,
+            desc.depth,
+            desc.layer_count
         );
 }
 
@@ -89,7 +93,10 @@ NS::SharedPtr<MTL::Texture> CreateTexture(const MetalContext& context, const Tex
     auto texture = NS::TransferPtr(context.GetDevice().newTexture(info.get()));
     if (!texture)
         throw OutOfMemoryError(
-            "{} could not allocate a {}x{}x{} texture", context.GetAlias(), desc.width, desc.height,
+            "{} could not allocate a {}x{}x{} texture",
+            context.GetAlias(),
+            desc.width,
+            desc.height,
             desc.depth
         );
     context.AddMemory(*texture.get());
@@ -265,8 +272,15 @@ void MetalTexture::EncodeWrite(
 {
     VisitSlices(m_desc, copy, [&](const SliceCopy& part) {
         encoder.copyFromBuffer(
-            &copy.buffer, part.offset, part.row_size, part.image_size, part.extent, m_handle.get(),
-            part.slice, copy.region.level, part.origin
+            &copy.buffer,
+            part.offset,
+            part.row_size,
+            part.image_size,
+            part.extent,
+            m_handle.get(),
+            part.slice,
+            copy.region.level,
+            part.origin
         );
     });
 }
@@ -278,8 +292,15 @@ void MetalTexture::EncodeRead(
 {
     VisitSlices(m_desc, copy, [&](const SliceCopy& part) {
         encoder.copyFromTexture(
-            m_handle.get(), part.slice, copy.region.level, part.origin, part.extent, &copy.buffer,
-            part.offset, part.row_size, part.image_size
+            m_handle.get(),
+            part.slice,
+            copy.region.level,
+            part.origin,
+            part.extent,
+            &copy.buffer,
+            part.offset,
+            part.row_size,
+            part.image_size
         );
     });
 }

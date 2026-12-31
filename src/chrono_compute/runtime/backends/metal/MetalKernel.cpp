@@ -40,7 +40,9 @@ NS::SharedPtr<MTL::ComputePipelineState> CreatePipeline(
         );
 
     LogDebug(
-        "Kernel {} load on device '{}' took {}", code.name, context.GetAlias(),
+        "Kernel {} load on device '{}' took {}",
+        code.name,
+        context.GetAlias(),
         stopwatch.FormatElapsed()
     );
     return pipeline;

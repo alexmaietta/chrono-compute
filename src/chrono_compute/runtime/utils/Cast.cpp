@@ -98,7 +98,8 @@ CastLayout DescribeCastLayout(const AnyArray& array)
 {
     const DataType scalar = {array.GetDtype().scalar_type};
     return {
-        DescribeElements(array), static_cast<int32_t>(scalar.GetSize()),
+        DescribeElements(array),
+        static_cast<int32_t>(scalar.GetSize()),
         ClassifyScalar(scalar.scalar_type)
     };
 }
@@ -127,9 +128,13 @@ void LaunchCast(
 
     const LaunchSize threads = thread_count;
     Launch(
-        kernel, threads,
-        {DescribeCastLayout(operands.source), DescribeCastLayout(operands.target), component_count,
-         items, thread_count},
+        kernel,
+        threads,
+        {DescribeCastLayout(operands.source),
+         DescribeCastLayout(operands.target),
+         component_count,
+         items,
+         thread_count},
         stream
     );
 }

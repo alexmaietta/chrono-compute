@@ -34,7 +34,9 @@ AppendRecords::AppendRecords(const AnyArray& array, int32_t thread_count, const 
 {
     const AppendLog opened = {{m_items.GetAddress()}, {m_threads.GetPtr()}, 0, m_capacity};
     Launch(
-        OpenAppendLog, {1, 1, 1}, {{m_log.GetAddress()}, opened, {m_array.GetCount()->GetPtr()}},
+        OpenAppendLog,
+        {1, 1, 1},
+        {{m_log.GetAddress()}, opened, {m_array.GetCount()->GetPtr()}},
         stream
     );
 }
@@ -54,8 +56,10 @@ void AppendRecords::MoveToArray(uint64_t kernel_hash, const Stream& stream) cons
     const bool may_overflow = stream.IsCapturing() || item_count > m_capacity;
     if (may_overflow)
         Launch(
-            ReportAppendOverflow, {1, 1, 1},
-            {{m_log.GetAddress()}, {m_array.GetCount()->GetPtr()}, array_size, kernel_hash}, stream
+            ReportAppendOverflow,
+            {1, 1, 1},
+            {{m_log.GetAddress()}, {m_array.GetCount()->GetPtr()}, array_size, kernel_hash},
+            stream
         );
 
     const int32_t record_count = std::min(item_count, m_capacity);
@@ -64,7 +68,8 @@ void AppendRecords::MoveToArray(uint64_t kernel_hash, const Stream& stream) cons
     const uint32_t thread_count =
         static_cast<uint32_t>(LimitThreadCount(KeepRecords.code, kept_count));
     Launch(
-        KeepRecords, thread_count,
+        KeepRecords,
+        thread_count,
         {{m_log.GetAddress()},
          {m_array.GetCount()->GetPtr()},
          {order.GetPtr()},
@@ -95,7 +100,8 @@ Array<int32_t> AppendRecords::OrderByThread(int32_t record_count, const Stream& 
     const Array<uint32_t> keys = Empty<uint32_t>({2 * record_count}, device);
     const Array<int32_t> order = Empty<int32_t>({2 * record_count}, device);
     Launch(
-        KeyRecords, thread_count,
+        KeyRecords,
+        thread_count,
         {{m_log.GetAddress()},
          {m_array.GetCount()->GetPtr()},
          {keys.GetPtr()},

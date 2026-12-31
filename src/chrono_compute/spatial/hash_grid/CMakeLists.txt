@@ -5,10 +5,10 @@ target_sources(
         HashGrid.cpp
     PUBLIC
         FILE_SET HEADERS
-        FILES
-            HashGrid.h
-            HashGrid.slang
-            HashGridData.h
+            FILES
+                HashGrid.h
+                HashGrid.slang
+                HashGridData.h
 )
 chrono_compute_add_kernels(
     chrono_compute

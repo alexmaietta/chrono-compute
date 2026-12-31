@@ -13,11 +13,7 @@ set(chrono_compute_vulkan_include_dir
     "${CMAKE_INSTALL_DATADIR}/chrono_compute/vulkan_headers/include"
 )
 add_library(chrono_compute_vulkan_headers INTERFACE)
-add_library(
-    chrono_compute::vulkan_headers
-    ALIAS
-    chrono_compute_vulkan_headers
-)
+add_library(chrono_compute::vulkan_headers ALIAS chrono_compute_vulkan_headers)
 target_include_directories(
     chrono_compute_vulkan_headers
     SYSTEM
@@ -28,7 +24,8 @@ target_include_directories(
 set_target_properties(
     chrono_compute_vulkan_headers
     PROPERTIES
-        EXPORT_NAME vulkan_headers
+        EXPORT_NAME
+            vulkan_headers
 )
 
 install(

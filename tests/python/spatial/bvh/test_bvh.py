@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
-import chrono_compute as cc
 import pytest
+
+import chrono_compute as cc
 
 COUNT_OVERLAPS = """
 #include "chrono_compute/runtime/types/ArrayView.h"

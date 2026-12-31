@@ -24,10 +24,11 @@ TEST(PROFILER_roctx, attaches_once_a_tool_has_loaded_the_library)
 
     const auto read_log = tool.GetFunction<const char*()>("ReadRoctxLog");
     EXPECT_STREQ(
-        read_log(), "thread worker\n"
-                    "push step\n"
-                    "mark contacts 12\n"
-                    "mark reset\n"
-                    "pop\n"
+        read_log(),
+        "thread worker\n"
+        "push step\n"
+        "mark contacts 12\n"
+        "mark reset\n"
+        "pop\n"
     );
 }

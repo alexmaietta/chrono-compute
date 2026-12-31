@@ -45,7 +45,8 @@ void RequireMatchingValues(const Array<uint64_t>& keys, const Array<int32_t>& va
 {
     if (values.GetSize() != keys.GetSize())
         throw ArgumentError(
-            "A hash map needs one value for each of its {} keys, not {}", keys.GetSize(),
+            "A hash map needs one value for each of its {} keys, not {}",
+            keys.GetSize(),
             values.GetSize()
         );
 }
@@ -69,7 +70,9 @@ HashMap::HashMap(const ScopedMemoryLabel&, int32_t capacity, const Stream& strea
     const Device& device = stream.GetDevice();
     const int32_t table_size = MeasureTable(capacity);
     m_state = std::make_shared<State>(State{
-        capacity, CreateKeyWords(table_size, device), Empty<int32_t>({table_size}, device),
+        capacity,
+        CreateKeyWords(table_size, device),
+        Empty<int32_t>({table_size}, device),
         Empty<HashMapData>({1}, device)
     });
     Clear(stream);
@@ -204,7 +207,9 @@ void HashMap::Find(
 
     const int32_t thread_count = LimitThreadCount(FindHashMapKeys.code, items.capacity);
     Launch(
-        FindHashMapKeys, thread_count, {GetId(), keys, values, missing_value, items, thread_count},
+        FindHashMapKeys,
+        thread_count,
+        {GetId(), keys, values, missing_value, items, thread_count},
         stream
     );
 }
@@ -241,8 +246,10 @@ void HashMap::InsertEntries(
     const int32_t thread_count =
         LimitThreadCount(InsertHashMapEntries.variants.normal, entry_count);
     Launch(
-        InsertHashMapEntries, thread_count,
-        {GetId(), key_words.GetPtr(), values.GetPtr(), entry_count, thread_count}, stream
+        InsertHashMapEntries,
+        thread_count,
+        {GetId(), key_words.GetPtr(), values.GetPtr(), entry_count, thread_count},
+        stream
     );
 }
 

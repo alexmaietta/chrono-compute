@@ -79,8 +79,10 @@ WeighedSum WeighDrawnValues(const Stream& stream)
     {
         const ScopedTape recording(tape);
         Launch(
-            module_test::Weigh, {drawn_count, 1, 1},
-            {Track(DrawValues<float>(), stream), sum.gain, sum.total}, stream
+            module_test::Weigh,
+            {drawn_count, 1, 1},
+            {Track(DrawValues<float>(), stream), sum.gain, sum.total},
+            stream
         );
     }
     tape.Backward(sum.total);
@@ -151,7 +153,9 @@ TEST_F(MODULE_variant_kernel, keeps_every_argument_alive_until_the_backward_pass
         const Mesh mesh = BuildTriangle(corners, GetStream());
         const Vec3 beyond_second_corner = {3.0f, 0.0f, 0.0f};
         Launch(
-            module_test::MeasureDistance, {1, 1, 1}, {mesh, beyond_second_corner, distance},
+            module_test::MeasureDistance,
+            {1, 1, 1},
+            {mesh, beyond_second_corner, distance},
             GetStream()
         );
     }
@@ -172,7 +176,9 @@ TEST_F(MODULE_variant_kernel, holds_structures_given_as_typed_pointers)
         const Mesh mesh = BuildTriangle(corners, GetStream());
         const Vec3 beyond_second_corner = {3.0f, 0.0f, 0.0f};
         Launch(
-            module_test::MeasureDistanceToMesh, 1, {mesh, beyond_second_corner, distance},
+            module_test::MeasureDistanceToMesh,
+            1,
+            {mesh, beyond_second_corner, distance},
             GetStream()
         );
     }
@@ -400,8 +406,10 @@ TEST_F(MODULE_variant_kernel_in_order, appends_in_thread_order_next_to_sums_of_d
         const Array<int32_t> kept = Zeros<int32_t>({drawn_count}, stream).WithCount(stream);
         const Array<double> sum = Zeros<double>({1}, stream);
         Launch(
-            module_test::KeepPositive, {drawn_count, 1, 1},
-            {Array<double>(values, stream), kept, sum}, stream
+            module_test::KeepPositive,
+            {drawn_count, 1, 1},
+            {Array<double>(values, stream), kept, sum},
+            stream
         );
 
         std::vector<int32_t> found = kept.List(stream);

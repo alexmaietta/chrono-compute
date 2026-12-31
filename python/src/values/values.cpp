@@ -76,8 +76,10 @@ void WriteComponent(Value& value, nb::handle self, int32_t index, nb::handle com
     catch (const nb::cast_error&)
     {
         throw ArgumentError(
-            "{} can't hold {} in its {} components", NameClass(self),
-            nb::cast<std::string>(nb::repr(component)), DataType{dtype.scalar_type}.GetName()
+            "{} can't hold {} in its {} components",
+            NameClass(self),
+            nb::cast<std::string>(nb::repr(component)),
+            DataType{dtype.scalar_type}.GetName()
         );
     }
 }
@@ -101,7 +103,9 @@ void WriteComponents(
     const auto given = static_cast<int32_t>(components.size());
     if (given != 1 && given != span.length)
         throw ArgumentError(
-            "{} takes {} components, or one to fill them all, not {}", span.target, span.length,
+            "{} takes {} components, or one to fill them all, not {}",
+            span.target,
+            span.length,
             given
         );
 
@@ -212,7 +216,8 @@ void BindValueType(nb::module_& values)
                 const nb::object array = ToArray(self);
                 return dtype.is_none() ? array : array.attr("astype")(dtype);
             },
-            "dtype"_a = nb::none(), "copy"_a = nb::none(),
+            "dtype"_a = nb::none(),
+            "copy"_a = nb::none(),
             nb::sig(
                 "def __array__(self, dtype: object = None, copy: bool | None = None) -> "
                 "numpy.typing.NDArray[typing.Any]"
@@ -268,10 +273,12 @@ nb::class_<Base, Value> BindScalar(
                 new (self.p) Base{};
                 Construct(*self.p, self.h, nb::make_tuple(value));
             },
-            "value"_a = 0, nb::sig(init_signature.c_str())
+            "value"_a = 0,
+            nb::sig(init_signature.c_str())
         )
         .def_prop_rw(
-            "value", [](nb::handle self) { return ToList(self); },
+            "value",
+            [](nb::handle self) { return ToList(self); },
             [](nb::handle self, nb::handle value) {
                 WriteComponent(nb::cast<Value&>(self), self, 0, value);
             },
@@ -279,8 +286,10 @@ nb::class_<Base, Value> BindScalar(
             nb::for_setter(nb::sig(setter_signature.c_str()))
         )
         .def(
-            "__get__", [](nb::handle self, nb::none, nb::handle) { return nb::borrow(self); },
-            "instance"_a.none(), "owner"_a.none() = nb::none(),
+            "__get__",
+            [](nb::handle self, nb::none, nb::handle) { return nb::borrow(self); },
+            "instance"_a.none(),
+            "owner"_a.none() = nb::none(),
             nb::sig(
                 "def __get__(self, instance: None, owner: type | None = None, /) -> typing.Self"
             )
@@ -292,7 +301,9 @@ nb::class_<Base, Value> BindScalar(
                 const nb::dict fields = FindFields(instance);
                 return fields.contains(name) ? nb::object(fields[name]) : ToList(self);
             },
-            "instance"_a, "owner"_a.none() = nb::none(), nb::sig(get_signature.c_str())
+            "instance"_a,
+            "owner"_a.none() = nb::none(),
+            nb::sig(get_signature.c_str())
         )
         .def(
             "__set__",
@@ -327,7 +338,8 @@ nb::class_<Base, Value> BindComposite(nb::module_& values, const char* name)
                     fields[name] = self.type()(self);
                 return fields[name];
             },
-            "instance"_a.none(), "owner"_a.none() = nb::none(),
+            "instance"_a.none(),
+            "owner"_a.none() = nb::none(),
             nb::sig(
                 "def __get__(self, instance: object, owner: type | None = None, /) -> "
                 "typing.Self"
@@ -370,11 +382,13 @@ void BindVector(nb::module_& values, const char* name, const std::string& compon
             nb::sig(setitem_signature.c_str())
         )
         .def(
-            "__iter__", [](nb::handle self) { return nb::iter(ToList(self)); },
+            "__iter__",
+            [](nb::handle self) { return nb::iter(ToList(self)); },
             nb::sig(iter_signature.c_str())
         )
         .def(
-            "tolist", [](nb::handle self) { return ToList(self); },
+            "tolist",
+            [](nb::handle self) { return ToList(self); },
             nb::sig(tolist_signature.c_str())
         );
 }
@@ -383,7 +397,8 @@ void BindMatrix(nb::module_& values)
 {
     BindComposite<FloatMatrix>(values, "FloatMatrix")
         .def(
-            "__getitem__", [](nb::handle self, int64_t row) { return ReadRow(self, row); },
+            "__getitem__",
+            [](nb::handle self, int64_t row) { return ReadRow(self, row); },
             nb::sig("def __getitem__(self, index: int, /) -> FloatVector")
         )
         .def(
@@ -418,11 +433,13 @@ void BindMatrix(nb::module_& values)
             nb::sig("def __setitem__(self, index: tuple[int, int], value: float, /) -> None")
         )
         .def(
-            "__iter__", [](nb::handle self) { return nb::iter(ReadRows(self)); },
+            "__iter__",
+            [](nb::handle self) { return nb::iter(ReadRows(self)); },
             nb::sig("def __iter__(self) -> collections.abc.Iterator[FloatVector]")
         )
         .def(
-            "tolist", [](nb::handle self) { return ToList(self); },
+            "tolist",
+            [](nb::handle self) { return ToList(self); },
             nb::sig("def tolist(self) -> list[list[float]]")
         );
 }

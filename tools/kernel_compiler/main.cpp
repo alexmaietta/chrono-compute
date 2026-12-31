@@ -131,7 +131,9 @@ int main(int argument_count, char** arguments)
         const CompilerOptions options =
             ParseCompilerOptions({arguments + 1, arguments + argument_count});
         const cc::SlangSource source = {
-            options.source, ReadTextFile(options.source), options.include_directories,
+            options.source,
+            ReadTextFile(options.source),
+            options.include_directories,
             options.macros
         };
         const cc::KernelHeaderOptions header = {
@@ -153,7 +155,8 @@ int main(int argument_count, char** arguments)
         WriteMetalSources(options, specializable.module);
         std::vector<std::filesystem::path> dependencies = specializable.module.dependencies;
         dependencies.insert(
-            dependencies.end(), specializable.variant_dependencies.begin(),
+            dependencies.end(),
+            specializable.variant_dependencies.begin(),
             specializable.variant_dependencies.end()
         );
         for (const cc::CompiledVariants& variants : specializable.variants)

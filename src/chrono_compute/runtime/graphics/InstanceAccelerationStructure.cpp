@@ -49,7 +49,8 @@ const Shape& RequireShape(const Shape& shape)
     if (structure_count < 0 || instance_count < 0)
         throw ArgumentError(
             "Instance structures need non-negative structure and instance counts, not {} and {}",
-            structure_count, instance_count
+            structure_count,
+            instance_count
         );
     return shape;
 }
@@ -123,8 +124,12 @@ void RequireInstanceShape(const Array<T, 2>& values, const Shape& shape, const c
 
     const auto [structure_count, instance_count] = shape;
     throw ArgumentError(
-        "{} structures of {} instances each need {} of that shape, not {} by {}", structure_count,
-        instance_count, name, given[0], given[1]
+        "{} structures of {} instances each need {} of that shape, not {} by {}",
+        structure_count,
+        instance_count,
+        name,
+        given[0],
+        given[1]
     );
 }
 
@@ -310,9 +315,16 @@ class InstanceState {
         RequireInstanceShape(scales, m_shape, "scales");
 
         Launch(
-            WriteInstanceRecords, DescribeGrid(),
-            {inputs.poses, scales, inputs.bottom_levels, inputs.masks, custom_indices, flags,
-             m_bottom_level_ids, m_records},
+            WriteInstanceRecords,
+            DescribeGrid(),
+            {inputs.poses,
+             scales,
+             inputs.bottom_levels,
+             inputs.masks,
+             custom_indices,
+             flags,
+             m_bottom_level_ids,
+             m_records},
             stream
         );
     }

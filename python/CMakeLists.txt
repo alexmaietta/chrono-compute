@@ -3,32 +3,44 @@ set(output "${CMAKE_BINARY_DIR}/python/chrono_compute")
 
 add_library(chrono_compute_python_headers INTERFACE)
 add_library(chrono_compute::python_headers ALIAS chrono_compute_python_headers)
-set_target_properties(chrono_compute_python_headers PROPERTIES EXPORT_NAME python_headers)
+set_target_properties(
+    chrono_compute_python_headers
+    PROPERTIES
+        EXPORT_NAME
+            python_headers
+)
 target_sources(
     chrono_compute_python_headers
     INTERFACE
         FILE_SET HEADERS
-        BASE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/include"
-        FILES
-            include/chrono_compute/python/arguments.h
-            include/chrono_compute/python/array_casters.h
-            include/chrono_compute/python/arrays.h
-            include/chrono_compute/python/properties.h
-            include/chrono_compute/python/structures.h
-            include/chrono_compute/python/value_casters.h
+            BASE_DIRS
+                "${CMAKE_CURRENT_SOURCE_DIR}/include"
+            FILES
+                include/chrono_compute/python/arguments.h
+                include/chrono_compute/python/array_casters.h
+                include/chrono_compute/python/arrays.h
+                include/chrono_compute/python/properties.h
+                include/chrono_compute/python/structures.h
+                include/chrono_compute/python/value_casters.h
 )
 target_link_libraries(chrono_compute_python_headers INTERFACE chrono_compute)
 install(
-    TARGETS chrono_compute_python_headers
+    TARGETS
+        chrono_compute_python_headers
     EXPORT chrono_compute_python_targets
-    FILE_SET HEADERS DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
+    FILE_SET HEADERS
+        DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
 )
 install(
     EXPORT chrono_compute_python_targets
     NAMESPACE chrono_compute::
     DESTINATION "${chrono_compute_package_dir}"
 )
-install(FILES "${PROJECT_SOURCE_DIR}/cmake/chrono_compute_python.cmake" DESTINATION "${chrono_compute_package_dir}")
+install(
+    FILES
+        "${PROJECT_SOURCE_DIR}/cmake/chrono_compute_python.cmake"
+    DESTINATION "${chrono_compute_package_dir}"
+)
 include(chrono_compute_python)
 
 file(
@@ -74,11 +86,7 @@ chrono_compute_add_python_module(
     src/interop/vulkan.cpp
 )
 target_include_directories(chrono_compute_python PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
-target_link_libraries(
-    chrono_compute_python
-    PRIVATE
-        chrono_compute_warnings
-)
+target_link_libraries(chrono_compute_python PRIVATE chrono_compute_warnings)
 set_target_properties(
     chrono_compute_python
     PROPERTIES

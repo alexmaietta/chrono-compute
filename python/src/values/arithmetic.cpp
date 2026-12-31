@@ -101,7 +101,8 @@ template <typename Operation>
 nb::object ApplyNumber(nb::handle self, nb::handle other, Operation operation)
 {
     return Calculate(
-        self.type(), FindDtype(self).scalar_type,
+        self.type(),
+        FindDtype(self).scalar_type,
         [&](auto scalar) -> std::optional<Numbers<decltype(scalar)>> {
             using Scalar = decltype(scalar);
             const std::optional<Number<Scalar>> number = ToNumber<Scalar>(other);
@@ -252,8 +253,10 @@ std::array<T, 4> MultiplyQuaternions(const T* a, const T* b)
     constexpr int w = 3;
     const std::array<T, 3> cross = Cross(a, b);
     return {
-        a[w] * b[0] + b[w] * a[0] + cross[0], a[w] * b[1] + b[w] * a[1] + cross[1],
-        a[w] * b[2] + b[w] * a[2] + cross[2], a[w] * b[w] - Dot(a, b)
+        a[w] * b[0] + b[w] * a[0] + cross[0],
+        a[w] * b[1] + b[w] * a[1] + cross[1],
+        a[w] * b[2] + b[w] * a[2] + cross[2],
+        a[w] * b[w] - Dot(a, b)
     };
 }
 
@@ -278,8 +281,15 @@ std::vector<T> ComposeTransforms(const T* a, const T* b)
     constexpr int rotation = 3;
     const std::array<T, 3> moved = RotateVector(a + rotation, b);
     const std::array<T, 4> turned = MultiplyQuaternions(a + rotation, b + rotation);
-    return {moved[0] + a[0], moved[1] + a[1], moved[2] + a[2], turned[0],
-            turned[1],       turned[2],       turned[3]};
+    return {
+        moved[0] + a[0],
+        moved[1] + a[1],
+        moved[2] + a[2],
+        turned[0],
+        turned[1],
+        turned[2],
+        turned[3]
+    };
 }
 
 template <typename Product>
@@ -289,7 +299,8 @@ nb::object MultiplySameClass(nb::handle self, nb::handle other, Product product)
         throw nb::next_overload();
 
     return Calculate(
-        self.type(), FindDtype(self).scalar_type,
+        self.type(),
+        FindDtype(self).scalar_type,
         [&](auto scalar) -> std::optional<Numbers<decltype(scalar)>> {
             using Scalar = decltype(scalar);
             if constexpr (std::is_floating_point_v<Number<Scalar>>)
@@ -311,24 +322,32 @@ void BindComponentArithmetic(nb::handle family)
         [](nb::handle self, nb::handle other) {
             return CombineValues(self, other, [](auto a, auto b) { return a + b; });
         },
-        nb::scope(family), nb::name("__add__"), nb::is_method(),
+        nb::scope(family),
+        nb::name("__add__"),
+        nb::is_method(),
         nb::sig("def __add__(self, other: typing.Self, /) -> typing.Self")
     );
     nb::cpp_function_def(
         [](nb::handle self, nb::handle other) {
             return CombineValues(self, other, [](auto a, auto b) { return a - b; });
         },
-        nb::scope(family), nb::name("__sub__"), nb::is_method(),
+        nb::scope(family),
+        nb::name("__sub__"),
+        nb::is_method(),
         nb::sig("def __sub__(self, other: typing.Self, /) -> typing.Self")
     );
     nb::cpp_function_def(
         [](nb::handle self) { return CombineValues(self, self, [](auto a, auto) { return -a; }); },
-        nb::scope(family), nb::name("__neg__"), nb::is_method(),
+        nb::scope(family),
+        nb::name("__neg__"),
+        nb::is_method(),
         nb::sig("def __neg__(self) -> typing.Self")
     );
     nb::cpp_function_def(
         [](nb::handle self) { return CombineValues(self, self, [](auto a, auto) { return a; }); },
-        nb::scope(family), nb::name("__pos__"), nb::is_method(),
+        nb::scope(family),
+        nb::name("__pos__"),
+        nb::is_method(),
         nb::sig("def __pos__(self) -> typing.Self")
     );
 }
@@ -344,25 +363,37 @@ void BindScaling(nb::handle family, const std::string& number)
         [](nb::handle self, nb::handle other) {
             return ApplyNumber(self, other, [](auto a, auto b) { return a * b; });
         },
-        nb::scope(family), nb::name("__mul__"), nb::is_method(), nb::sig(mul.c_str())
+        nb::scope(family),
+        nb::name("__mul__"),
+        nb::is_method(),
+        nb::sig(mul.c_str())
     );
     nb::cpp_function_def(
         [](nb::handle self, nb::handle other) {
             return ApplyNumber(self, other, [](auto a, auto b) { return b * a; });
         },
-        nb::scope(family), nb::name("__rmul__"), nb::is_method(), nb::sig(rmul.c_str())
+        nb::scope(family),
+        nb::name("__rmul__"),
+        nb::is_method(),
+        nb::sig(rmul.c_str())
     );
     nb::cpp_function_def(
         [](nb::handle self, nb::handle other) {
             return ApplyNumber(self, other, [](auto a, auto b) { return Divide(a, b); });
         },
-        nb::scope(family), nb::name("__truediv__"), nb::is_method(), nb::sig(truediv.c_str())
+        nb::scope(family),
+        nb::name("__truediv__"),
+        nb::is_method(),
+        nb::sig(truediv.c_str())
     );
     nb::cpp_function_def(
         [](nb::handle self, nb::handle other) {
             return ApplyNumber(self, other, [](auto a, auto b) { return Divide(b, a); });
         },
-        nb::scope(family), nb::name("__rtruediv__"), nb::is_method(), nb::sig(rtruediv.c_str())
+        nb::scope(family),
+        nb::name("__rtruediv__"),
+        nb::is_method(),
+        nb::sig(rtruediv.c_str())
     );
 }
 
@@ -372,7 +403,9 @@ void BindRemainder(nb::handle family)
         [](nb::handle self, nb::handle other) {
             return ApplyNumber(self, other, [](auto a, auto b) { return Remainder(a, b); });
         },
-        nb::scope(family), nb::name("__mod__"), nb::is_method(),
+        nb::scope(family),
+        nb::name("__mod__"),
+        nb::is_method(),
         nb::sig("def __mod__(self, other: typing.SupportsIndex, /) -> typing.Self")
     );
 }
@@ -384,7 +417,9 @@ void BindSameClassProduct(nb::handle family, Product product)
         [product](nb::handle self, nb::handle other) {
             return MultiplySameClass(self, other, product);
         },
-        nb::scope(family), nb::name("__mul__"), nb::is_method(),
+        nb::scope(family),
+        nb::name("__mul__"),
+        nb::is_method(),
         nb::sig("def __mul__(self, other: typing.Self, /) -> typing.Self")
     );
 }
@@ -401,13 +436,19 @@ void BindMatrixProducts(nb::handle matrix)
             [](nb::handle self, nb::handle_t<FloatMatrix> other) {
                 return MultiplyMatrix(self, other);
             },
-            nb::scope(matrix), nb::name(name), nb::is_method(), nb::sig(by_matrix.c_str())
+            nb::scope(matrix),
+            nb::name(name),
+            nb::is_method(),
+            nb::sig(by_matrix.c_str())
         );
         nb::cpp_function_def(
             [](nb::handle self, nb::handle_t<FloatVector> other) {
                 return MultiplyMatrix(self, other);
             },
-            nb::scope(matrix), nb::name(name), nb::is_method(), nb::sig(by_vector.c_str())
+            nb::scope(matrix),
+            nb::name(name),
+            nb::is_method(),
+            nb::sig(by_vector.c_str())
         );
     }
 
@@ -415,7 +456,9 @@ void BindMatrixProducts(nb::handle matrix)
         [](nb::handle self, nb::handle_t<FloatVector> other) {
             return MultiplyRowVector(self, other);
         },
-        nb::scope(matrix), nb::name("__rmatmul__"), nb::is_method(),
+        nb::scope(matrix),
+        nb::name("__rmatmul__"),
+        nb::is_method(),
         nb::sig("def __rmatmul__(self, other: FloatVector, /) -> FloatVector")
     );
 }
@@ -452,22 +495,29 @@ void BindScalarArithmetic(nb::handle family, const ScalarTyping& typing)
             [apply](nb::handle self, nb::handle other) {
                 return apply(ToList(self), ToOperand(other));
             },
-            nb::scope(family), nb::name(method.c_str()), nb::is_method(),
+            nb::scope(family),
+            nb::name(method.c_str()),
+            nb::is_method(),
             nb::sig(method_signature.c_str())
         );
         nb::cpp_function_def(
             [apply](nb::handle self, nb::handle other) {
                 return apply(ToOperand(other), ToList(self));
             },
-            nb::scope(family), nb::name(reflected.c_str()), nb::is_method(),
+            nb::scope(family),
+            nb::name(reflected.c_str()),
+            nb::is_method(),
             nb::sig(reflected_signature.c_str())
         );
     }
 
     const std::string negative = "def __neg__(self) -> " + typing.number;
     nb::cpp_function_def(
-        [](nb::handle self) { return -ToList(self); }, nb::scope(family), nb::name("__neg__"),
-        nb::is_method(), nb::sig(negative.c_str())
+        [](nb::handle self) { return -ToList(self); },
+        nb::scope(family),
+        nb::name("__neg__"),
+        nb::is_method(),
+        nb::sig(negative.c_str())
     );
 }
 

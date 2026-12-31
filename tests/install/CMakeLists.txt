@@ -13,10 +13,7 @@ target_link_libraries(chrono_compute_install_test PRIVATE chrono_compute::chrono
 chrono_compute_add_kernels(chrono_compute_install_test SOURCE Double.slang NAMESPACE install_test)
 
 enable_testing()
-add_test(
-    NAME chrono_compute_install_test
-    COMMAND chrono_compute_install_test
-)
+add_test(NAME chrono_compute_install_test COMMAND chrono_compute_install_test)
 if(WIN32)
     set_tests_properties(
         chrono_compute_install_test

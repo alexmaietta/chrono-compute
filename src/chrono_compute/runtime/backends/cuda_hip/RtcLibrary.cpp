@@ -52,7 +52,9 @@ RtcProgramReader RtcLibrary::LoadReader(
 ) const
 {
     return {
-        size_name, LoadFunction<int(void*, size_t*)>(size_name), text_name,
+        size_name,
+        LoadFunction<int(void*, size_t*)>(size_name),
+        text_name,
         LoadFunction<int(void*, char*)>(text_name)
     };
 }

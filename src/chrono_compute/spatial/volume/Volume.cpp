@@ -28,7 +28,8 @@ std::shared_ptr<const VolumeGridHeader> ReadHeader(const Array<uint8_t>& data, c
 
     if (data.GetSize() < header_bytes)
         throw ArgumentError(
-            "A volume needs a NanoVDB grid of at least {} bytes, not {}", header_bytes,
+            "A volume needs a NanoVDB grid of at least {} bytes, not {}",
+            header_bytes,
             data.GetSize()
         );
     if (!data.IsContiguous())
@@ -56,8 +57,10 @@ std::shared_ptr<const VolumeGridHeader> ReadHeader(const Array<uint8_t>& data, c
     header.features.resize(grid.blind_metadata_count);
     if (!header.features.empty())
         AnyArray(data).Read(
-            static_cast<size_t>(grid.blind_metadata_offset), header.features.data(),
-            header.features.size() * PNANOVDB_GRIDBLINDMETADATA_SIZE, stream
+            static_cast<size_t>(grid.blind_metadata_offset),
+            header.features.data(),
+            header.features.size() * PNANOVDB_GRIDBLINDMETADATA_SIZE,
+            stream
         );
     if (!HasValidFeatureMetadata(header))
         throw ArgumentError(
@@ -93,7 +96,8 @@ int32_t CountFeatureValues(const pnanovdb_gridblindmetadata_t& feature, const Da
     const bool matches_values = feature.value_size == dtype_size;
     if (!reads_bytes && !packs_bytes && !matches_values)
         throw ArgumentError(
-            "A feature array of {} byte values can't be read as {}", feature.value_size,
+            "A feature array of {} byte values can't be read as {}",
+            feature.value_size,
             dtype.GetName()
         );
 
@@ -124,7 +128,8 @@ Array<Vec3i> ViewCoordinates(const AnyArray& out, int64_t count, const Device& d
     if (!is_list)
         throw ArgumentError(
             "Volume coordinates go into a contiguous array of {} vec3i or {} rows of three int32",
-            count, count
+            count,
+            count
         );
     return Array<Vec3i>(coordinates);
 }
@@ -185,7 +190,8 @@ Vec3 Volume::GetVoxelSize() const
 {
     const double* voxel_size = m_header->grid.voxel_size;
     return {
-        static_cast<float>(voxel_size[0]), static_cast<float>(voxel_size[1]),
+        static_cast<float>(voxel_size[0]),
+        static_cast<float>(voxel_size[1]),
         static_cast<float>(voxel_size[2])
     };
 }
@@ -284,8 +290,11 @@ VolumeRebuildInfo Volume::GetRebuildInfo() const
     const pnanovdb_tree_t& tree = m_header->tree;
     const bool lists_voxels = m_header->grid.grid_type == PNANOVDB_GRID_TYPE_ONINDEX;
     return {
-        lists_voxels ? "voxels" : "tiles", static_cast<uint64_t>(GetVoxelCount()),
-        tree.node_count_leaf, tree.node_count_lower, tree.node_count_upper
+        lists_voxels ? "voxels" : "tiles",
+        static_cast<uint64_t>(GetVoxelCount()),
+        tree.node_count_leaf,
+        tree.node_count_lower,
+        tree.node_count_upper
     };
 }
 

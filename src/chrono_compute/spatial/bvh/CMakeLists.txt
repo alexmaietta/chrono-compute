@@ -9,10 +9,10 @@ target_sources(
         BvhTopology.h
     PUBLIC
         FILE_SET HEADERS
-        FILES
-            Bvh.h
-            Bvh.slang
-            BvhData.h
+            FILES
+                Bvh.h
+                Bvh.slang
+                BvhData.h
 )
 chrono_compute_add_kernels(
     chrono_compute

@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: BSD-3-Clause
 from collections.abc import Sequence
 
-import chrono_compute as cc
 import pytest
+
+import chrono_compute as cc
 
 TRACE_DOWN = """
 #include "chrono_compute/runtime/graphics/AccelerationStructures.slang"

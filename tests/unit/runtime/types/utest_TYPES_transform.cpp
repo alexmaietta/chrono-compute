@@ -63,7 +63,9 @@ TEST_F(TYPES_transform, moves_points_rotates_vectors_and_composes_like_warp)
     const Array<Vec3> results = Zeros<Vec3>({5}, GetStream());
 
     Launch(
-        types_test::ApplyTransforms, {1, 1, 1}, {pose, poses, {1.0f, 0.0f, 0.0f}, results},
+        types_test::ApplyTransforms,
+        {1, 1, 1},
+        {pose, poses, {1.0f, 0.0f, 0.0f}, results},
         GetStream()
     );
     const std::vector<Vec3> values = results.List(GetStream());
@@ -97,7 +99,9 @@ TEST_F(TYPES_transform, leaves_points_in_place_with_the_identity_like_slang)
     const Array<Vec3> results = Zeros<Vec3>({5}, GetStream());
 
     Launch(
-        types_test::ApplyTransforms, {1, 1, 1}, {TransformIdentity(), poses, point, results},
+        types_test::ApplyTransforms,
+        {1, 1, 1},
+        {TransformIdentity(), poses, point, results},
         GetStream()
     );
     const std::vector<Vec3> values = results.List(GetStream());

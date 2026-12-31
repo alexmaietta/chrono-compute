@@ -51,7 +51,10 @@ void RequireValidGrids(const Array<float, 3>& heights, int32_t border)
         throw ArgumentError(
             "A heightfield needs at least one grid with 1 to {} cells per side inside its border, "
             "not {} grids of {} x {}",
-            most_cells, grids, cells.y, cells.x
+            most_cells,
+            grids,
+            cells.y,
+            cells.x
         );
 }
 
@@ -147,7 +150,8 @@ std::array<uint32_t, 3> CoverBlocks(const HeightfieldRefitPass& pass)
     const int64_t rows = (groups + groups_per_row - 1) / groups_per_row;
     return {
         static_cast<uint32_t>(std::min(groups, groups_per_row) * refit_group_length),
-        static_cast<uint32_t>(rows * refit_group_length), 1
+        static_cast<uint32_t>(rows * refit_group_length),
+        1
     };
 }
 
@@ -172,7 +176,8 @@ void RefitEveryGrid(const HeightfieldState& state, const Stream& stream)
 {
     const HeightfieldData heightfield = DescribeData(state);
     RefitLevels(
-        state, state.heights.GetShape()[0],
+        state,
+        state.heights.GetShape()[0],
         [&](int32_t block_level) { return CountBlocks(state, block_level); },
         [&](const HeightfieldRefitPass& pass, const std::array<uint32_t, 3>& threads) {
             Launch(RefitEveryGridBlocks, threads, {heightfield, pass}, stream);
@@ -193,8 +198,14 @@ void RequireRegionInside(const Array<float, 3>& heights, const HeightfieldRegion
         throw ArgumentError(
             "A region of {} x {} heights at row {} and column {} of grid {} isn't inside {} grids "
             "of {} x {}",
-            region.row_count, region.column_count, region.first_row, region.first_column,
-            region.grid, grids, rows, columns
+            region.row_count,
+            region.column_count,
+            region.first_row,
+            region.first_column,
+            region.grid,
+            grids,
+            rows,
+            columns
         );
 }
 
@@ -313,8 +324,11 @@ void Heightfield::SetRegion(
     const auto [rows, columns] = heights.GetShape();
     if (rows != region.row_count || columns != region.column_count)
         throw ArgumentError(
-            "A region of {} x {} heights can't take {} x {}", region.row_count, region.column_count,
-            rows, columns
+            "A region of {} x {} heights can't take {} x {}",
+            region.row_count,
+            region.column_count,
+            rows,
+            columns
         );
 
     Copy(SelectRegion(m_state->heights, region), heights, stream);
@@ -336,7 +350,8 @@ void Heightfield::Refit(const Array<int32_t>& grids, const Stream& stream)
 
     const HeightfieldData heightfield = DescribeData(*m_state);
     RefitLevels(
-        *m_state, static_cast<int32_t>(grids.GetSize()),
+        *m_state,
+        static_cast<int32_t>(grids.GetSize()),
         [&](int32_t block_level) { return CountBlocks(*m_state, block_level); },
         [&](const HeightfieldRefitPass& pass, const std::array<uint32_t, 3>& threads) {
             Launch(RefitListedGridBlocks, threads, {heightfield, pass, grids}, stream);
@@ -353,7 +368,8 @@ void Heightfield::RefitRegion(const HeightfieldRegion& region, const Stream& str
     const HeightfieldData heightfield = DescribeData(*m_state);
     const Vec2i posts = {region.column_count, region.row_count};
     RefitLevels(
-        *m_state, 1,
+        *m_state,
+        1,
         [&](int32_t block_level) { return CountTouchedBlocks(*m_state, posts, block_level); },
         [&](const HeightfieldRefitPass& pass, const std::array<uint32_t, 3>& threads) {
             Launch(RefitOneRegionBlocks, threads, {heightfield, pass, region}, stream);
@@ -373,14 +389,16 @@ void Heightfield::RefitRegions(
     RequireSameDevice(GetDevice(), regions.GetDevice());
     if (most_rows <= 0 || most_columns <= 0)
         throw ArgumentError(
-            "Regions need a largest size of at least one height, not {} x {}", most_rows,
+            "Regions need a largest size of at least one height, not {} x {}",
+            most_rows,
             most_columns
         );
 
     const HeightfieldData heightfield = DescribeData(*m_state);
     const Vec2i posts = {most_columns, most_rows};
     RefitLevels(
-        *m_state, static_cast<int32_t>(regions.GetSize()),
+        *m_state,
+        static_cast<int32_t>(regions.GetSize()),
         [&](int32_t block_level) { return CountTouchedBlocks(*m_state, posts, block_level); },
         [&](const HeightfieldRefitPass& pass, const std::array<uint32_t, 3>& threads) {
             Launch(RefitListedRegionBlocks, threads, {heightfield, pass, regions}, stream);

@@ -3,9 +3,9 @@ target_sources(
     chrono_compute
     PUBLIC
         FILE_SET HEADERS
-        FILES
-            Distributions.slang
-            Hash.slang
-            Random.slang
-            Warps.slang
+            FILES
+                Distributions.slang
+                Hash.slang
+                Random.slang
+                Warps.slang
 )

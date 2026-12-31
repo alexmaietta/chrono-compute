@@ -128,8 +128,10 @@ void FindNearestBoxes(benchmark::State& state)
 
     TimeWork(state, count, [&] {
         Launch(
-            bvh_benchmark::FindNearestBoxes, CoverItems(count),
-            {bvh.GetId(), origins, device_directions, nearest}, stream
+            bvh_benchmark::FindNearestBoxes,
+            CoverItems(count),
+            {bvh.GetId(), origins, device_directions, nearest},
+            stream
         );
     });
 }
@@ -145,8 +147,10 @@ void CountOverlaps(benchmark::State& state)
 
     TimeWork(state, count, [&] {
         Launch(
-            bvh_benchmark::CountOverlaps, CoverItems(count),
-            {bvh.GetId(), queries.lowers, queries.uppers, counts}, stream
+            bvh_benchmark::CountOverlaps,
+            CoverItems(count),
+            {bvh.GetId(), queries.lowers, queries.uppers, counts},
+            stream
         );
     });
 }

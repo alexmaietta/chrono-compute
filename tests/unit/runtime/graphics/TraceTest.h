@@ -35,7 +35,8 @@ class TraceTest : public DeviceTest {
     static constexpr uint8_t visible = 0xFF;
     static constexpr float miss = -1.0f;
     static constexpr graphics::AccelerationStructureOptions updatable = {
-        graphics::BuildPreference::FastTrace, true
+        graphics::BuildPreference::FastTrace,
+        true
     };
 
     static std::vector<Vec3> ListTriangleCorners(float height)
@@ -89,7 +90,8 @@ class TraceTest : public DeviceTest {
             {bottom_level}, {1, 1}, {}, GetStream()
         );
         instances.Rebuild(
-            {MakeRows<Transform>({{pose}}), MakeRows<int32_t>({{0}}),
+            {MakeRows<Transform>({{pose}}),
+             MakeRows<int32_t>({{0}}),
              MakeRows<uint8_t>({{visible}})},
             GetStream()
         );
@@ -105,7 +107,9 @@ class TraceTest : public DeviceTest {
 
         const Vec4 hit = hits.List(GetStream()).front();
         return {
-            hit.x, static_cast<int32_t>(hit.y), static_cast<int32_t>(hit.z),
+            hit.x,
+            static_cast<int32_t>(hit.y),
+            static_cast<int32_t>(hit.z),
             static_cast<int32_t>(hit.w)
         };
     }

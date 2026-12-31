@@ -181,7 +181,9 @@ class BottomLevelState {
         RequireSameDevice(stream.GetDevice(), m_device);
 
         std::shared_ptr<BottomLevelState> clone = std::make_shared<BottomLevelState>(
-            m_desc, m_build_options, RecordCopy(AccelerationStructureCopyMode::Clone, stream),
+            m_desc,
+            m_build_options,
+            RecordCopy(AccelerationStructureCopyMode::Clone, stream),
             stream.GetDevice()
         );
         clone->m_is_compacted = m_is_compacted;
@@ -232,7 +234,9 @@ void RecordBuilds(
     for (size_t index = 0; index < states.size(); ++index)
         builds.push_back(
             {states[index]->GetStructure(),
-             LocateTriangles(geometry_lists[index], stream.GetDevice()), scratches[index], mode}
+             LocateTriangles(geometry_lists[index], stream.GetDevice()),
+             scratches[index],
+             mode}
         );
 
     IRayTracing& ray_tracing = stream.GetDevice().GetBackend().GetRayTracing();
@@ -374,7 +378,8 @@ class BottomLevelBatch {
         if (bottom_levels.size() != geometry_lists.size())
             throw ArgumentError(
                 "A batch of {} bottom levels needs as many geometry lists, not {}",
-                bottom_levels.size(), geometry_lists.size()
+                bottom_levels.size(),
+                geometry_lists.size()
             );
         RequireDistinct(bottom_levels);
 

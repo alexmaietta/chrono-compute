@@ -120,12 +120,16 @@ void SGD::DescendWithMomentum(const std::vector<AnyArray>& grads, const Stream& 
 
         if (m_parameters[index].GetDtype().scalar_type == ScalarType::Float64)
             Launch(
-                StepDoubleMomentum, CoverElements(update), {rule, update, momentum, velocities},
+                StepDoubleMomentum,
+                CoverElements(update),
+                {rule, update, momentum, velocities},
                 stream
             );
         else
             Launch(
-                StepFloatMomentum, CoverElements(update), {rule, update, momentum, velocities},
+                StepFloatMomentum,
+                CoverElements(update),
+                {rule, update, momentum, velocities},
                 stream
             );
     }

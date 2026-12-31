@@ -121,7 +121,9 @@ struct MeshQueries {
     void Run(const char* kernel) const
     {
         Launch(
-            GetMeshKernel(kernel), {query_count, 1, 1}, {mesh, points, results},
+            GetMeshKernel(kernel),
+            {query_count, 1, 1},
+            {mesh, points, results},
             BenchmarkDevice::GetStream()
         );
     }
@@ -157,7 +159,9 @@ Texture2D MakeImage(int32_t width)
 void SampleImages(const Texture2D& image, const AnyArray& points, const AnyArray& results)
 {
     Launch(
-        GetTextureKernel(), {query_count, 1, 1}, {image, points, results},
+        GetTextureKernel(),
+        {query_count, 1, 1},
+        {image, points, results},
         BenchmarkDevice::GetStream()
     );
 }

@@ -154,8 +154,10 @@ void MemoryLedger::RequireRoomLocked(size_t size) const
     const bool has_room = m_used <= *m_budget && size <= *m_budget - m_used;
     if (!has_room)
         throw OutOfMemoryError(
-            "Allocating {} on top of {} goes over the memory budget of {}", FormatSize(size),
-            FormatSize(m_used), FormatSize(*m_budget)
+            "Allocating {} on top of {} goes over the memory budget of {}",
+            FormatSize(size),
+            FormatSize(m_used),
+            FormatSize(*m_budget)
         );
 }
 

@@ -83,7 +83,8 @@ nb::dlpack::dtype FindRealDtype(const nb::dlpack::dtype& dtype)
     if (!is_complex)
         return dtype;
     return {
-        static_cast<uint8_t>(nb::dlpack::dtype_code::Float), static_cast<uint8_t>(dtype.bits / 2),
+        static_cast<uint8_t>(nb::dlpack::dtype_code::Float),
+        static_cast<uint8_t>(dtype.bits / 2),
         dtype.lanes
     };
 }
@@ -97,7 +98,8 @@ TensorScalar FindTensorScalar(const nb::dlpack::dtype& dtype)
             return {scalar.type, real != dtype};
     }
     throw ArgumentError(
-        "No array dtype matches DLPack type code {} with {} bits", static_cast<int>(dtype.code),
+        "No array dtype matches DLPack type code {} with {} bits",
+        static_cast<int>(dtype.code),
         static_cast<int>(dtype.bits)
     );
 }
@@ -234,7 +236,8 @@ TensorElements DescribeElements(const SharedTensor& tensor, const std::optional<
         element.kind != ElementKind::Struct && element.scalar_type == scalar_type;
     if (!has_same_scalars)
         throw ArgumentError(
-            "A tensor of {} cannot become an array of {}", DataType{scalar_type}.GetName(),
+            "A tensor of {} cannot become an array of {}",
+            DataType{scalar_type}.GetName(),
             element.GetName()
         );
 
@@ -292,7 +295,11 @@ nb::object ViewHostTensor(const SharedTensor& tensor, const TensorScalar& scalar
 
     const bool is_bfloat16 = scalar.type == ScalarType::BFloat16;
     const nb::ndarray<nb::numpy, nb::ro> view(
-        tensor.data(), shape.size(), shape.data(), nb::none(), strides.data(),
+        tensor.data(),
+        shape.size(),
+        shape.data(),
+        nb::none(),
+        strides.data(),
         is_bfloat16 ? FindDlpackDtype(dtype_for<uint16_t>) : tensor.dtype()
     );
     return nb::cast(view, nb::rv_policy::reference);
@@ -372,7 +379,8 @@ ImportedArray ImportDriverTensor(
         cuda::ImportMemory(stream, LocateTensor(*tensor), elements.layout.size, tensor);
     return {
         AnyArray(memory.buffer, elements.dtype, elements.shape, elements.strides, memory.offset),
-        memory.is_shared, is_read_only
+        memory.is_shared,
+        is_read_only
     };
 }
 
@@ -458,7 +466,11 @@ nb::object ExportHostCopy(const AnyArray& array, const DlpackRequest& request)
     for (size_t axis = 0; axis < values.ndim(); ++axis)
         shape.push_back(values.shape(axis));
     const nb::ndarray<nb::array_api> tensor(
-        values.data(), shape.size(), shape.data(), stored, nullptr,
+        values.data(),
+        shape.size(),
+        shape.data(),
+        stored,
+        nullptr,
         FindDlpackDtype(array.GetDtype())
     );
     return nb::cast(tensor).attr("__dlpack__")(**request.version);
@@ -480,8 +492,14 @@ nb::object ExportMemory(
 
     const ExportedElements elements = ExportElements(array, request.stream);
     const nb::ndarray<nb::array_api> tensor(
-        elements.data, layout.shape.size(), layout.shape.data(), elements.owner,
-        layout.strides.data(), dtype, device.type, device.ordinal
+        elements.data,
+        layout.shape.size(),
+        layout.shape.data(),
+        elements.owner,
+        layout.strides.data(),
+        dtype,
+        device.type,
+        device.ordinal
     );
     return nb::cast(tensor).attr("__dlpack__")(**request.version);
 }

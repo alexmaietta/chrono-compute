@@ -69,8 +69,10 @@ class BACKENDS_render_pass : public DeviceTest {
     static std::unique_ptr<IGraphicsPipeline> CreatePipeline(BlendMode blend_mode)
     {
         return GetDevice().GetBackend().CreateGraphicsPipeline(
-            {render_pass_test::PlaceCorner.code, render_pass_test::FillColor.code,
-             TextureFormat::Rgba8Unorm, blend_mode}
+            {render_pass_test::PlaceCorner.code,
+             render_pass_test::FillColor.code,
+             TextureFormat::Rgba8Unorm,
+             blend_mode}
         );
     }
 
@@ -124,8 +126,10 @@ class BACKENDS_render_pass : public DeviceTest {
         std::vector<Pixel> pixels;
         for (const uint32_t texel : texels.List(*m_stream))
             pixels.push_back(
-                {static_cast<uint8_t>(texel), static_cast<uint8_t>(texel >> 8),
-                 static_cast<uint8_t>(texel >> 16), static_cast<uint8_t>(texel >> 24)}
+                {static_cast<uint8_t>(texel),
+                 static_cast<uint8_t>(texel >> 8),
+                 static_cast<uint8_t>(texel >> 16),
+                 static_cast<uint8_t>(texel >> 24)}
             );
         return pixels;
     }
@@ -177,7 +181,9 @@ TEST_F(BACKENDS_render_pass, draws_what_a_kernel_wrote_just_before)
     const Rectangle below = MakeRectangle({-1.0f, -1.0f}, {1.0f, 0.0f});
     const uint32_t corner_count = static_cast<uint32_t>(below.corners.GetSize());
     Launch(
-        render_pass_test::MoveCorners, {corner_count, 1, 1}, {below.corners, {0.0f, 1.0f}},
+        render_pass_test::MoveCorners,
+        {corner_count, 1, 1},
+        {below.corners, {0.0f, 1.0f}},
         GetGraphicsStream()
     );
     Render(clear_to_black, below, draw_red);
@@ -206,7 +212,13 @@ TEST_F(BACKENDS_render_pass, needs_a_graphics_queue_and_a_render_target)
     const std::unique_ptr<ICommandList> compute =
         backend.CreateCommandList(QueueKind::Compute, CommandListUsage::Once);
     const std::unique_ptr<ITexture> sampled = backend.CreateTexture(
-        {TextureDimension::Texture2D, width, height, 1, 1, 1, TextureFormat::Rgba8Unorm,
+        {TextureDimension::Texture2D,
+         width,
+         height,
+         1,
+         1,
+         1,
+         TextureFormat::Rgba8Unorm,
          TextureUsage::Sampled}
     );
 

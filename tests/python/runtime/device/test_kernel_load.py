@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
-import chrono_compute as cc
 import pytest
+
+import chrono_compute as cc
 
 DOUBLE = """
 #include "chrono_compute/runtime/types/ArrayView.h"
@@ -22,7 +23,9 @@ void Halve<T : __BuiltinFloatingPointType>(uniform ArrayView<T> values, uint3 th
 
 
 @pytest.mark.parametrize("determinism", [cc.Determinism.NOT_GUARANTEED, cc.Determinism.RUN_TO_RUN])
-def test_launches_a_preloaded_kernel_without_another_load(device: cc.Device, determinism: cc.Determinism) -> None:
+def test_launches_a_preloaded_kernel_without_another_load(
+    device: cc.Device, determinism: cc.Determinism
+) -> None:
     kernel = cc.Module(DOUBLE).get_kernel("Double")
     values = cc.array([1.0, 2.0], dtype=cc.float32, device=device)
     previous = device.config
@@ -73,7 +76,9 @@ def test_launches_a_new_kernel_while_a_python_logger_listens(device: cc.Device) 
     cc.set_logger(logger)
     cc.set_log_level(cc.LogLevel.DEBUG)
     try:
-        cc.launch(cc.Module(DOUBLE.replace("2.0f", "3.0f")).get_kernel("Double"), 1, inputs=[values])
+        cc.launch(
+            cc.Module(DOUBLE.replace("2.0f", "3.0f")).get_kernel("Double"), 1, inputs=[values]
+        )
     finally:
         cc.set_log_level(previous_level)
         cc.set_logger(None)

@@ -15,11 +15,7 @@ target_sources(
         SlangSession.cpp
         SlangSession.h
 )
-target_include_directories(
-    chrono_compute_compiler
-    PUBLIC
-        "${PROJECT_SOURCE_DIR}/src"
-)
+target_include_directories(chrono_compute_compiler PUBLIC "${PROJECT_SOURCE_DIR}/src")
 target_link_libraries(
     chrono_compute_compiler
     PUBLIC
@@ -31,5 +27,6 @@ target_link_libraries(
 set_target_properties(
     chrono_compute_compiler
     PROPERTIES
-        POSITION_INDEPENDENT_CODE ON
+        POSITION_INDEPENDENT_CODE
+            ON
 )

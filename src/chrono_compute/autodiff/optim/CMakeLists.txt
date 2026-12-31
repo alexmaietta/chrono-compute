@@ -8,9 +8,9 @@ target_sources(
         SGD.cpp
     PUBLIC
         FILE_SET HEADERS
-        FILES
-            Adam.h
-            SGD.h
+            FILES
+                Adam.h
+                SGD.h
 )
 chrono_compute_add_kernels(
     chrono_compute

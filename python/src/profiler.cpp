@@ -77,7 +77,8 @@ void BindNames(nb::module_& module)
         .def(nb::init_implicit<std::string>(), "text"_a)
         .def_prop_ro("text", &ProfileName::GetText)
         .def(
-            "__eq__", &ProfileName::operator==,
+            "__eq__",
+            &ProfileName::operator==,
             nb::sig("def __eq__(self, other: object, /) -> bool")
         )
         .def(
@@ -99,7 +100,8 @@ void BindNames(nb::module_& module)
         .def_prop_ro("frames", &ProfileDomain::GetFrames)
         .def("add_zone", &ProfileDomain::AddZone, "frame"_a, "zone"_a)
         .def(
-            "__eq__", &ProfileDomain::operator==,
+            "__eq__",
+            &ProfileDomain::operator==,
             nb::sig("def __eq__(self, other: object, /) -> bool")
         )
         .def("__repr__", [](const ProfileDomain& domain) {
@@ -115,7 +117,8 @@ void BindEvents(nb::module_& module)
             [](ProfileTrack* track, const std::string& name, bool is_gpu) {
                 new (track) ProfileTrack{name, is_gpu};
             },
-            "name"_a = "", "is_gpu"_a = false
+            "name"_a = "",
+            "is_gpu"_a = false
         )
         .def_rw("name", &ProfileTrack::name)
         .def_rw("is_gpu", &ProfileTrack::is_gpu);
@@ -123,13 +126,21 @@ void BindEvents(nb::module_& module)
     nb::class_<ProfileZone>(module, "ProfileZone")
         .def(
             "__init__",
-            [](ProfileZone* zone, const ProfileNameArgument& name, uint32_t track, uint32_t depth,
+            [](ProfileZone* zone,
+               const ProfileNameArgument& name,
+               uint32_t track,
+               uint32_t depth,
                uint64_t start_ns,
                uint64_t end_ns) { new (zone) ProfileZone{name, track, depth, start_ns, end_ns}; },
-            "name"_a, "track"_a = 0, "depth"_a = 0, "start_ns"_a = 0, "end_ns"_a = 0
+            "name"_a,
+            "track"_a = 0,
+            "depth"_a = 0,
+            "start_ns"_a = 0,
+            "end_ns"_a = 0
         )
         .def_prop_rw(
-            "name", [](const ProfileZone& zone) { return zone.name; },
+            "name",
+            [](const ProfileZone& zone) { return zone.name; },
             [](ProfileZone& zone, const ProfileNameArgument& name) { zone.name = name; }
         )
         .def_rw("track", &ProfileZone::track)
@@ -140,13 +151,19 @@ void BindEvents(nb::module_& module)
     nb::class_<ProfileSample>(module, "ProfileSample")
         .def(
             "__init__",
-            [](ProfileSample* sample, const ProfileNameArgument& name, uint32_t track,
+            [](ProfileSample* sample,
+               const ProfileNameArgument& name,
+               uint32_t track,
                uint64_t time_ns,
                double value) { new (sample) ProfileSample{name, track, time_ns, value}; },
-            "name"_a, "track"_a = 0, "time_ns"_a = 0, "value"_a = 0.0
+            "name"_a,
+            "track"_a = 0,
+            "time_ns"_a = 0,
+            "value"_a = 0.0
         )
         .def_prop_rw(
-            "name", [](const ProfileSample& sample) { return sample.name; },
+            "name",
+            [](const ProfileSample& sample) { return sample.name; },
             [](ProfileSample& sample, const ProfileNameArgument& name) { sample.name = name; }
         )
         .def_rw("track", &ProfileSample::track)
@@ -156,12 +173,16 @@ void BindEvents(nb::module_& module)
     nb::class_<ProfileMark>(module, "ProfileMark")
         .def(
             "__init__",
-            [](ProfileMark* mark, const ProfileNameArgument& name, uint32_t track,
-               uint64_t time_ns) { new (mark) ProfileMark{name, track, time_ns}; },
-            "name"_a, "track"_a = 0, "time_ns"_a = 0
+            [](
+                ProfileMark* mark, const ProfileNameArgument& name, uint32_t track, uint64_t time_ns
+            ) { new (mark) ProfileMark{name, track, time_ns}; },
+            "name"_a,
+            "track"_a = 0,
+            "time_ns"_a = 0
         )
         .def_prop_rw(
-            "name", [](const ProfileMark& mark) { return mark.name; },
+            "name",
+            [](const ProfileMark& mark) { return mark.name; },
             [](ProfileMark& mark, const ProfileNameArgument& name) { mark.name = name; }
         )
         .def_rw("track", &ProfileMark::track)
@@ -170,13 +191,22 @@ void BindEvents(nb::module_& module)
     nb::class_<ProfileFrame>(module, "ProfileFrame")
         .def(
             "__init__",
-            [](ProfileFrame* frame, const ProfileDomain& domain, uint64_t index, uint64_t start_ns,
-               uint64_t end_ns, const std::vector<ProfileZone>& zones,
-               const std::vector<ProfileSample>& samples, const std::vector<ProfileMark>& marks) {
+            [](ProfileFrame* frame,
+               const ProfileDomain& domain,
+               uint64_t index,
+               uint64_t start_ns,
+               uint64_t end_ns,
+               const std::vector<ProfileZone>& zones,
+               const std::vector<ProfileSample>& samples,
+               const std::vector<ProfileMark>& marks) {
                 new (frame) ProfileFrame{domain, index, start_ns, end_ns, zones, samples, marks};
             },
-            "domain"_a, "index"_a = 0, "start_ns"_a = 0, "end_ns"_a = 0,
-            "zones"_a = std::vector<ProfileZone>(), "samples"_a = std::vector<ProfileSample>(),
+            "domain"_a,
+            "index"_a = 0,
+            "start_ns"_a = 0,
+            "end_ns"_a = 0,
+            "zones"_a = std::vector<ProfileZone>(),
+            "samples"_a = std::vector<ProfileSample>(),
             "marks"_a = std::vector<ProfileMark>()
         )
         .def_rw("domain", &ProfileFrame::domain)
@@ -207,7 +237,8 @@ void BindRecording(nb::module_& module)
     module.def("get_profile_time", &GetProfileTime);
     module.def(
         "record_counter",
-        [](const ProfileNameArgument& name, double value) { RecordCounter(name, value); }, "name"_a,
+        [](const ProfileNameArgument& name, double value) { RecordCounter(name, value); },
+        "name"_a,
         "value"_a
     );
     module.def("record_mark", [](const ProfileNameArgument& name) { RecordMark(name); }, "name"_a);
@@ -242,7 +273,9 @@ void BindRecording(nb::module_& module)
         .def(
             "__exit__",
             [](ZoneScope& scope, nb::handle, nb::handle, nb::handle) { scope.scope.reset(); },
-            "exc_type"_a.none(), "exc_value"_a.none(), "traceback"_a.none()
+            "exc_type"_a.none(),
+            "exc_value"_a.none(),
+            "traceback"_a.none()
         );
 }
 
@@ -284,7 +317,8 @@ void BindReports(nb::module_& module)
             [](ReportFilter* filter, int max_depth, double min_ms, ReportOrder order) {
                 new (filter) ReportFilter{max_depth, min_ms, order};
             },
-            "max_depth"_a = ReportFilter().max_depth, "min_ms"_a = ReportFilter().min_ms,
+            "max_depth"_a = ReportFilter().max_depth,
+            "min_ms"_a = ReportFilter().min_ms,
             "order"_a = ReportFilter().order
         )
         .def_rw("max_depth", &ReportFilter::max_depth)

@@ -69,15 +69,18 @@ TEST_F(TYPES_scalar, rounds_bfloat16_to_the_nearest_even_value_on_the_host_and_t
         -infinity,
         smallest_subnormal
     };
-    const std::vector<float> expected = {-2.5f,    1.0f,      1.0f + 4 * half_step_above_one,
-                                         infinity, -infinity, smallest_subnormal};
+    const std::vector<float> expected = {
+        -2.5f, 1.0f, 1.0f + 4 * half_step_above_one, infinity, -infinity, smallest_subnormal
+    };
     const int32_t count = static_cast<int32_t>(values.size());
     const Array<BFloat16> rounded = Zeros<BFloat16>({count}, GetStream());
     const Array<float> scaled = Zeros<float>({count}, GetStream());
 
     Launch(
-        types_test::RoundAndScale, {static_cast<uint32_t>(count), 1, 1},
-        {Array<float>(values, GetStream()), BFloat16(2.0f), rounded, scaled}, GetStream()
+        types_test::RoundAndScale,
+        {static_cast<uint32_t>(count), 1, 1},
+        {Array<float>(values, GetStream()), BFloat16(2.0f), rounded, scaled},
+        GetStream()
     );
     const std::vector<BFloat16> on_device = rounded.List(GetStream());
 

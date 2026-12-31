@@ -168,8 +168,13 @@ std::shared_ptr<void> CreateLevels(const DriverContext& context, const TextureDe
     const int code = context.Try(api.textures->create_levels, &levels, &array, desc.mip_count);
     if (code == invalid_value)
         throw UnsupportedError(
-            "{} can't make a {}x{}x{} texture of format {} with {} layers and {} levels", alias,
-            desc.width, desc.height, desc.depth, static_cast<int>(desc.format), desc.layer_count,
+            "{} can't make a {}x{}x{} texture of format {} with {} layers and {} levels",
+            alias,
+            desc.width,
+            desc.height,
+            desc.depth,
+            static_cast<int>(desc.format),
+            desc.layer_count,
             desc.mip_count
         );
     api.Check(code, api.textures->create_levels.name);

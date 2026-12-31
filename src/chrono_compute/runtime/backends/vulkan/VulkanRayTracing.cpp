@@ -123,11 +123,16 @@ void VulkanRayTracing::WriteCompactedSize(
 
     const VkCommandBuffer command_buffer = vulkan_commands.BeginCommand(
         {VK_PIPELINE_STAGE_ACCELERATION_STRUCTURE_BUILD_BIT_KHR,
-         VK_ACCESS_ACCELERATION_STRUCTURE_READ_BIT_KHR, 0}
+         VK_ACCESS_ACCELERATION_STRUCTURE_READ_BIT_KHR,
+         0}
     );
     vkCmdResetQueryPool(command_buffer, query, 0, 1);
     m_context->GetRayTracingFunctions().cmd_write_acceleration_structure_properties(
-        command_buffer, 1, &handle, VK_QUERY_TYPE_ACCELERATION_STRUCTURE_COMPACTED_SIZE_KHR, query,
+        command_buffer,
+        1,
+        &handle,
+        VK_QUERY_TYPE_ACCELERATION_STRUCTURE_COMPACTED_SIZE_KHR,
+        query,
         0
     );
 }
@@ -179,7 +184,9 @@ void VulkanRayTracing::RecordBuilds(
         VK_ACCESS_ACCELERATION_STRUCTURE_WRITE_BIT_KHR
     };
     m_context->GetRayTracingFunctions().cmd_build_acceleration_structures(
-        commands.BeginCommand(access), static_cast<uint32_t>(infos.size()), infos.data(),
+        commands.BeginCommand(access),
+        static_cast<uint32_t>(infos.size()),
+        infos.data(),
         range_pointers.data()
     );
 }

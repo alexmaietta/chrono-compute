@@ -132,11 +132,16 @@ struct TexelEncodingName {
 };
 
 inline constexpr TexelEncodingName texel_encoding_names[] = {
-    {TexelEncoding::Unorm8, "Unorm8Texels"},   {TexelEncoding::Snorm8, "Snorm8Texels"},
-    {TexelEncoding::Unorm16, "Unorm16Texels"}, {TexelEncoding::Snorm16, "Snorm16Texels"},
-    {TexelEncoding::Uint32, "Uint32Texels"},   {TexelEncoding::Sint32, "Sint32Texels"},
-    {TexelEncoding::Float16, "Float16Texels"}, {TexelEncoding::Float32, "Float32Texels"},
-    {TexelEncoding::Srgb8, "Srgb8Texels"},     {TexelEncoding::Compressed, "CompressedTexels"},
+    {TexelEncoding::Unorm8, "Unorm8Texels"},
+    {TexelEncoding::Snorm8, "Snorm8Texels"},
+    {TexelEncoding::Unorm16, "Unorm16Texels"},
+    {TexelEncoding::Snorm16, "Snorm16Texels"},
+    {TexelEncoding::Uint32, "Uint32Texels"},
+    {TexelEncoding::Sint32, "Sint32Texels"},
+    {TexelEncoding::Float16, "Float16Texels"},
+    {TexelEncoding::Float32, "Float32Texels"},
+    {TexelEncoding::Srgb8, "Srgb8Texels"},
+    {TexelEncoding::Compressed, "CompressedTexels"},
     {TexelEncoding::Any, "AnyTexels"},
 };
 
@@ -146,29 +151,42 @@ inline TexelEncoding FindTexelEncoding(uint32_t format)
 }
 
 inline constexpr StructField texture_1d_view_fields[] = {
-    {"handle", dtype_for<uint64_t>, 0},    {"surfaces", dtype_for<uint64_t>, 8},
-    {"grads", dtype_for<uint64_t>, 16},    {"format", dtype_for<uint32_t>, 24},
-    {"sampling", dtype_for<uint32_t>, 28}, {"width", dtype_for<uint32_t>, 32},
+    {"handle", dtype_for<uint64_t>, 0},
+    {"surfaces", dtype_for<uint64_t>, 8},
+    {"grads", dtype_for<uint64_t>, 16},
+    {"format", dtype_for<uint32_t>, 24},
+    {"sampling", dtype_for<uint32_t>, 28},
+    {"width", dtype_for<uint32_t>, 32},
 };
 
 inline constexpr StructField texture_2d_view_fields[] = {
-    {"handle", dtype_for<uint64_t>, 0},    {"surfaces", dtype_for<uint64_t>, 8},
-    {"grads", dtype_for<uint64_t>, 16},    {"format", dtype_for<uint32_t>, 24},
-    {"sampling", dtype_for<uint32_t>, 28}, {"width", dtype_for<uint32_t>, 32},
+    {"handle", dtype_for<uint64_t>, 0},
+    {"surfaces", dtype_for<uint64_t>, 8},
+    {"grads", dtype_for<uint64_t>, 16},
+    {"format", dtype_for<uint32_t>, 24},
+    {"sampling", dtype_for<uint32_t>, 28},
+    {"width", dtype_for<uint32_t>, 32},
     {"height", dtype_for<uint32_t>, 36},
 };
 
 inline constexpr StructField texture_3d_view_fields[] = {
-    {"handle", dtype_for<uint64_t>, 0},    {"surfaces", dtype_for<uint64_t>, 8},
-    {"grads", dtype_for<uint64_t>, 16},    {"format", dtype_for<uint32_t>, 24},
-    {"sampling", dtype_for<uint32_t>, 28}, {"width", dtype_for<uint32_t>, 32},
-    {"height", dtype_for<uint32_t>, 36},   {"depth", dtype_for<uint32_t>, 40},
+    {"handle", dtype_for<uint64_t>, 0},
+    {"surfaces", dtype_for<uint64_t>, 8},
+    {"grads", dtype_for<uint64_t>, 16},
+    {"format", dtype_for<uint32_t>, 24},
+    {"sampling", dtype_for<uint32_t>, 28},
+    {"width", dtype_for<uint32_t>, 32},
+    {"height", dtype_for<uint32_t>, 36},
+    {"depth", dtype_for<uint32_t>, 40},
 };
 
 inline constexpr StructField texture_cube_view_fields[] = {
-    {"handle", dtype_for<uint64_t>, 0},    {"surfaces", dtype_for<uint64_t>, 8},
-    {"grads", dtype_for<uint64_t>, 16},    {"format", dtype_for<uint32_t>, 24},
-    {"sampling", dtype_for<uint32_t>, 28}, {"width", dtype_for<uint32_t>, 32},
+    {"handle", dtype_for<uint64_t>, 0},
+    {"surfaces", dtype_for<uint64_t>, 8},
+    {"grads", dtype_for<uint64_t>, 16},
+    {"format", dtype_for<uint32_t>, 24},
+    {"sampling", dtype_for<uint32_t>, 28},
+    {"width", dtype_for<uint32_t>, 32},
 };
 
 template <>

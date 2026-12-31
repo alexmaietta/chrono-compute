@@ -85,28 +85,39 @@ KeyArrays SortVolumeKeys(
 
     const int32_t voxel_key_count = ListsActiveVoxels(grid_type) ? count : 1;
     KeyArrays keys = {
-        Empty<uint64_t>({count}, device), Empty<uint64_t>({count}, device),
-        Empty<uint64_t>({count}, device), Empty<uint64_t>({voxel_key_count}, device),
+        Empty<uint64_t>({count}, device),
+        Empty<uint64_t>({count}, device),
+        Empty<uint64_t>({count}, device),
+        Empty<uint64_t>({voxel_key_count}, device),
         Zeros<int32_t>({static_cast<int32_t>(volume_count_slots)}, stream)
     };
 
     Launch(EmitUpperKeys, threads, {described, thread_count, sort_keys.GetPtr()}, stream);
     utils::RadixSortPairs(sort_keys, sort_values, count, stream);
     utils::RunlengthEncode(
-        sort_keys, keys.uppers, run_lengths, SelectCount(keys.counts, volume_upper_count_slot),
-        stream, count
+        sort_keys,
+        keys.uppers,
+        run_lengths,
+        SelectCount(keys.counts, volume_upper_count_slot),
+        stream,
+        count
     );
 
     Launch(
-        EmitHierarchyKeys, threads,
+        EmitHierarchyKeys,
+        threads,
         {described, thread_count, keys.Describe(), points.status.GetPtr(), sort_keys.GetPtr()},
         stream
     );
     utils::RadixSortPairs(sort_keys, sort_values, count, stream);
     if (ListsActiveVoxels(grid_type))
         utils::RunlengthEncode(
-            sort_keys, keys.voxels, run_lengths, SelectCount(keys.counts, volume_voxel_count_slot),
-            stream, count
+            sort_keys,
+            keys.voxels,
+            run_lengths,
+            SelectCount(keys.counts, volume_voxel_count_slot),
+            stream,
+            count
         );
 
     constexpr uint32_t leaf_shift = 9;
@@ -114,8 +125,10 @@ KeyArrays SortVolumeKeys(
     const Array<uint64_t> parent_keys = Empty<uint64_t>({count}, device);
     const auto encode_parents = [&](uint32_t shift, const Array<uint64_t>& parents, uint32_t slot) {
         Launch(
-            ShiftKeys, threads,
-            {sort_keys.GetPtr(), parent_keys.GetPtr(), count, thread_count, shift}, stream
+            ShiftKeys,
+            threads,
+            {sort_keys.GetPtr(), parent_keys.GetPtr(), count, thread_count, shift},
+            stream
         );
         utils::RunlengthEncode(
             parent_keys, parents, run_lengths, SelectCount(keys.counts, slot), stream, count
@@ -125,7 +138,9 @@ KeyArrays SortVolumeKeys(
     encode_parents(lower_shift, keys.lowers, volume_lower_count_slot);
 
     Launch(
-        FinishCounts, {1, 1, 1}, {keys.Describe(), capacity, grid_type, points.status.GetPtr()},
+        FinishCounts,
+        {1, 1, 1},
+        {keys.Describe(), capacity, grid_type, points.status.GetPtr()},
         stream
     );
     return keys;
@@ -309,7 +324,8 @@ Array<Vec3i> LocateVolumePoints(
         throw ArgumentError(
             "Volume points are a contiguous array of vec3i or vec3, or an N x 3 array of int32 or "
             "float32, not {} with {} axes",
-            points.GetDtype().GetName(), points.GetShape().size()
+            points.GetDtype().GetName(),
+            points.GetShape().size()
         );
 
     const Array<Vec3> world(joined);
@@ -318,7 +334,8 @@ Array<Vec3i> LocateVolumePoints(
 
     Array<Vec3i> coords = Empty<Vec3i>({count}, stream.GetDevice());
     Launch(
-        LocateWorldPoints, thread_count,
+        LocateWorldPoints,
+        thread_count,
         {DescribeInverseMap(transform), world.GetPtr(), coords.GetPtr(), count, thread_count},
         stream
     );

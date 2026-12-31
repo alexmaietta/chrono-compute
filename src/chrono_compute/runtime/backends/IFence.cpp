@@ -80,7 +80,8 @@ void IFence::Wait(uint64_t value, const ProgressMeasure& measure_progress) const
             throw DeviceLostError(
                 "The device finished no work for {} seconds and counts as lost, set {} to wait "
                 "longer",
-                limit.count(), stall_variable
+                limit.count(),
+                stall_variable
             );
         }
     }

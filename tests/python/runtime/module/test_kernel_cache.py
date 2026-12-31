@@ -2,8 +2,9 @@
 from collections.abc import Iterator
 from pathlib import Path
 
-import chrono_compute as cc
 import pytest
+
+import chrono_compute as cc
 
 SOURCE = """
 [shader("compute")]

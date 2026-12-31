@@ -145,7 +145,8 @@ class HEIGHTFIELD_heightfield : public DeviceTest {
         Launch(
             heightfield_test::ReadPoints,
             {static_cast<uint32_t>(columns), static_cast<uint32_t>(rows), 1},
-            {heightfield.GetId(), grid, 0, points}, GetStream()
+            {heightfield.GetId(), grid, 0, points},
+            GetStream()
         );
 
         std::vector<int32_t> indices;
@@ -172,9 +173,15 @@ class HEIGHTFIELD_heightfield : public DeviceTest {
         const auto hits = Zeros<Vec4>({sample_count}, GetStream());
         const auto normals = Zeros<Vec4>({sample_count}, GetStream());
         Launch(
-            heightfield_test::CastRays, {sample_count, 1, 1},
-            {heightfield.GetId(), grid, Array<Vec3>(rays.starts, GetStream()),
-             Array<Vec3>(rays.directions, GetStream()), max_t, hits, normals},
+            heightfield_test::CastRays,
+            {sample_count, 1, 1},
+            {heightfield.GetId(),
+             grid,
+             Array<Vec3>(rays.starts, GetStream()),
+             Array<Vec3>(rays.directions, GetStream()),
+             max_t,
+             hits,
+             normals},
             GetStream()
         );
         return {hits.List(GetStream()), normals.List(GetStream())};
@@ -185,9 +192,14 @@ class HEIGHTFIELD_heightfield : public DeviceTest {
         const auto hits = Zeros<Vec4>({sample_count}, GetStream());
         const auto normals = Zeros<Vec4>({sample_count}, GetStream());
         Launch(
-            heightfield_test::CastMeshRays, {sample_count, 1, 1},
-            {mesh.GetId(), Array<Vec3>(rays.starts, GetStream()),
-             Array<Vec3>(rays.directions, GetStream()), max_t, hits, normals},
+            heightfield_test::CastMeshRays,
+            {sample_count, 1, 1},
+            {mesh.GetId(),
+             Array<Vec3>(rays.starts, GetStream()),
+             Array<Vec3>(rays.directions, GetStream()),
+             max_t,
+             hits,
+             normals},
             GetStream()
         );
         return {hits.List(GetStream()), normals.List(GetStream())};
@@ -202,9 +214,14 @@ class HEIGHTFIELD_heightfield : public DeviceTest {
         constexpr int32_t grid = 1;
         const auto found = Zeros<Vec4>({sample_count}, GetStream());
         Launch(
-            heightfield_test::QueryPoints, {sample_count, 1, 1},
-            {heightfield.GetId(), grid, MakeMatchingMesh(heightfield, grid).GetId(),
-             Array<Vec3>(points, GetStream()), limit, found},
+            heightfield_test::QueryPoints,
+            {sample_count, 1, 1},
+            {heightfield.GetId(),
+             grid,
+             MakeMatchingMesh(heightfield, grid).GetId(),
+             Array<Vec3>(points, GetStream()),
+             limit,
+             found},
             GetStream()
         );
         return found.List(GetStream());
@@ -267,7 +284,8 @@ TEST_F(HEIGHTFIELD_heightfield, hits_flat_ground_through_shared_posts_and_edges)
         const float half_rows = static_cast<float>(i / (2 * cell_columns));
         rays.starts.push_back(
             {0.5f * spacing.x * (half_columns - cell_columns),
-             0.5f * spacing.y * (half_rows - cell_rows), 2.0f}
+             0.5f * spacing.y * (half_rows - cell_rows),
+             2.0f}
         );
         rays.directions.push_back({0.0f, 0.0f, -1.0f});
     }
@@ -288,9 +306,13 @@ TEST_F(HEIGHTFIELD_heightfield, skips_hits_nearer_than_the_minimum_distance)
     const auto hits = Zeros<Vec2>({2}, stream);
 
     Launch(
-        heightfield_test::CastRaysBeyond, {2, 1, 1},
-        {heightfield.GetId(), Vec3{0.1f, 0.2f, 2.0f}, Vec3{0.0f, 0.0f, -1.0f},
-         Array<float>({1.0f, 3.0f}, stream), hits},
+        heightfield_test::CastRaysBeyond,
+        {2, 1, 1},
+        {heightfield.GetId(),
+         Vec3{0.1f, 0.2f, 2.0f},
+         Vec3{0.0f, 0.0f, -1.0f},
+         Array<float>({1.0f, 3.0f}, stream),
+         hits},
         stream
     );
 
@@ -361,9 +383,15 @@ TEST_F(HEIGHTFIELD_heightfield, finds_faces_overlapping_boxes_and_spheres_like_a
     const auto sphere_hits = Zeros<Vec2i, 2>({sample_count, face_count}, stream);
 
     Launch(
-        heightfield_test::QueryVolumes, {sample_count, 1, 1},
-        {heightfield.GetId(), grid, mesh.GetId(), Array<Vec3>(DrawPoints(9), stream), half_size,
-         box_hits, sphere_hits},
+        heightfield_test::QueryVolumes,
+        {sample_count, 1, 1},
+        {heightfield.GetId(),
+         grid,
+         mesh.GetId(),
+         Array<Vec3>(DrawPoints(9), stream),
+         half_size,
+         box_hits,
+         sphere_hits},
         stream
     );
 

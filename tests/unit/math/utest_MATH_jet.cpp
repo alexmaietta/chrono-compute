@@ -77,8 +77,10 @@ TEST_F(MATH_jet, carry_gradients_and_hessians_through_an_energy)
     const Array<SpatialVector> gradients = Zeros<SpatialVector>({2}, GetStream());
     const Array<SpatialMatrix> hessians = Zeros<SpatialMatrix>({1}, GetStream());
     Launch(
-        math_test::EvaluateJets, {1, 1, 1},
-        {Array<SpatialVector>({start}, GetStream()), values, gradients, hessians}, GetStream()
+        math_test::EvaluateJets,
+        {1, 1, 1},
+        {Array<SpatialVector>({start}, GetStream()), values, gradients, hessians},
+        GetStream()
     );
     const std::vector<float> found_values = values.List(GetStream());
     const std::vector<SpatialVector> found_gradients = gradients.List(GetStream());
@@ -96,7 +98,8 @@ TEST_F(MATH_jet, carry_gradients_and_hessians_through_an_energy)
     for (size_t row = 0; row < point.size(); ++row)
         for (size_t column = 0; column < point.size(); ++column)
             EXPECT_NEAR(
-                hessian.rows[row].components[column], EstimateCurvature(point, row, column),
+                hessian.rows[row].components[column],
+                EstimateCurvature(point, row, column),
                 tolerance
             ) << "row "
               << row << " column " << column;

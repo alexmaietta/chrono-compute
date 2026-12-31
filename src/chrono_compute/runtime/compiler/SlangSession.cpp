@@ -97,8 +97,10 @@ std::string CompressIr(ISlangBlob& ir)
     std::memcpy(compressed.data(), &size, sizeof(size));
 
     const int status = mz_compress2(
-        reinterpret_cast<unsigned char*>(compressed.data() + sizeof(size)), &compressed_size,
-        static_cast<const unsigned char*>(ir.getBufferPointer()), static_cast<mz_ulong>(size),
+        reinterpret_cast<unsigned char*>(compressed.data() + sizeof(size)),
+        &compressed_size,
+        static_cast<const unsigned char*>(ir.getBufferPointer()),
+        static_cast<mz_ulong>(size),
         MZ_BEST_SPEED
     );
     if (status != MZ_OK)
@@ -119,7 +121,8 @@ std::string ExpandIr(std::string_view compressed)
     std::string ir(size, '\0');
     mz_ulong expanded_size = static_cast<mz_ulong>(size);
     const int status = mz_uncompress(
-        reinterpret_cast<unsigned char*>(ir.data()), &expanded_size,
+        reinterpret_cast<unsigned char*>(ir.data()),
+        &expanded_size,
         reinterpret_cast<const unsigned char*>(compressed.data()),
         static_cast<mz_ulong>(compressed.size())
     );
@@ -265,7 +268,9 @@ Slang::ComPtr<slang::IComponentType> SlangSession::Compose(
     Slang::ComPtr<slang::IComponentType> composite;
     Slang::ComPtr<ISlangBlob> diagnostics;
     const SlangResult composed = m_session->createCompositeComponentType(
-        parts.data(), static_cast<SlangInt>(parts.size()), composite.writeRef(),
+        parts.data(),
+        static_cast<SlangInt>(parts.size()),
+        composite.writeRef(),
         diagnostics.writeRef()
     );
     Require(SLANG_SUCCEEDED(composed), diagnostics);
@@ -292,7 +297,9 @@ Slang::ComPtr<slang::IComponentType> SlangSession::Specialize(
     Slang::ComPtr<slang::IComponentType> specialized;
     Slang::ComPtr<ISlangBlob> diagnostics;
     const SlangResult result = generic->specialize(
-        arguments.data(), static_cast<SlangInt>(arguments.size()), specialized.writeRef(),
+        arguments.data(),
+        static_cast<SlangInt>(arguments.size()),
+        specialized.writeRef(),
         diagnostics.writeRef()
     );
     Require(SLANG_SUCCEEDED(result), diagnostics);
@@ -382,7 +389,9 @@ bool SlangSession::UsesReports(slang::IComponentType& program, size_t index) con
 
     bool is_used = false;
     metadata->isParameterLocationUsed(
-        SLANG_PARAMETER_CATEGORY_DESCRIPTOR_TABLE_SLOT, device_binding_space, index_fault_binding,
+        SLANG_PARAMETER_CATEGORY_DESCRIPTOR_TABLE_SLOT,
+        device_binding_space,
+        index_fault_binding,
         is_used
     );
     return is_used;

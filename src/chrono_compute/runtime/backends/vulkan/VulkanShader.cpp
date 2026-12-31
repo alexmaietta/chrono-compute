@@ -78,9 +78,11 @@ void NamePipeline(const VulkanContext& context, VkPipeline pipeline, const char*
 }  // namespace
 
 const VkSpecializationMapEntry VulkanShader::specialization_entries[2] = {
-    {static_cast<uint32_t>(kernel_hash_constant), offsetof(SpecializationValues, kernel_hash),
+    {static_cast<uint32_t>(kernel_hash_constant),
+     offsetof(SpecializationValues, kernel_hash),
      sizeof(SpecializationValues::kernel_hash)},
-    {texture_paths_constant, offsetof(SpecializationValues, texture_paths),
+    {texture_paths_constant,
+     offsetof(SpecializationValues, texture_paths),
      sizeof(SpecializationValues::texture_paths)},
 };
 
@@ -116,8 +118,11 @@ VulkanHandle<VkPipelineLayout> CreatePipelineLayout(
     const uint32_t parameter_size = static_cast<uint32_t>(code.parameter_size);
     if (parameter_size > context.GetMaxPushConstantsSize())
         throw UnsupportedError(
-            "{} takes {} bytes of parameters but {} allows {}", code.name, parameter_size,
-            context.GetDeviceName(), context.GetMaxPushConstantsSize()
+            "{} takes {} bytes of parameters but {} allows {}",
+            code.name,
+            parameter_size,
+            context.GetDeviceName(),
+            context.GetMaxPushConstantsSize()
         );
 
     VkPushConstantRange parameters = {};
