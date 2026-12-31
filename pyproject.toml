@@ -54,9 +54,19 @@ regex = '(?P<value>\d+\.\d+\.\d+(?:(?:a|b|rc)\d+)?)'
 [tool.cibuildwheel]
 build = "cp312-*"
 skip = "*-musllinux_*"
+manylinux-x86_64-image = "manylinux_2_34"
+manylinux-aarch64-image = "manylinux_2_34"
 
 [tool.cibuildwheel.linux]
 repair-wheel-command = "auditwheel repair -w {dest_dir} {wheel}"
+
+[tool.cibuildwheel.macos]
+archs = ["arm64"]
+environment = { MACOSX_DEPLOYMENT_TARGET = "26.0" }
+
+[tool.cibuildwheel.windows]
+archs = ["native"]
+repair-wheel-command = "delvewheel repair --analyze-existing --exclude chrono_compute.dll -w {dest_dir} {wheel}"
 
 [tool.pytest.ini_options]
 testpaths = ["tests/python"]
