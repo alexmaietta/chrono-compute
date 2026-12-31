@@ -47,6 +47,11 @@ target_compile_options(
         "$<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-Wall;-Wextra;-Wpedantic>"
         $<$<CXX_COMPILER_ID:MSVC>:/W4>
 )
+target_compile_definitions(
+    chrono_compute_warnings
+    INTERFACE
+        "$<$<PLATFORM_ID:Windows>:NOMINMAX;_CRT_SECURE_NO_WARNINGS>"
+)
 
 add_subdirectory(tools/kernel_compiler)
 add_subdirectory(src/chrono_compute)

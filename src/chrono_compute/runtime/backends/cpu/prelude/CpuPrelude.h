@@ -13,7 +13,7 @@
 
 #if defined(_MSC_VER)
 #include <intrin.h>
-#define __device__ __forceinline
+#define __device__
 #else
 #define __device__ __attribute__((always_inline))
 #endif

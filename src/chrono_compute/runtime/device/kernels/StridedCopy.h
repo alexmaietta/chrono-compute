@@ -48,7 +48,7 @@ inline bool IsWordAligned(
     int32_t element_size
 )
 {
-    constexpr int64_t word_size = sizeof(uint32_t);
+    static constexpr int64_t word_size = sizeof(uint32_t);
     const auto is_multiple = [](int64_t value) { return value % word_size == 0; };
 
     bool is_aligned = is_multiple(element_size) &&

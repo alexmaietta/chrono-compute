@@ -487,9 +487,9 @@ std::optional<VulkanQueueFamilies> ChooseQueueFamilies(VkPhysicalDevice device)
         VK_QUEUE_TRANSFER_BIT | VK_QUEUE_SPARSE_BINDING_BIT | VK_QUEUE_PROTECTED_BIT;
     const VkQueueFlags graphics_flags = VK_QUEUE_GRAPHICS_BIT | VK_QUEUE_COMPUTE_BIT;
 
-    std::optional<uint32_t> compute;
-    std::optional<uint32_t> copy;
-    std::optional<uint32_t> graphics;
+    std::optional<uint32_t> compute_family;
+    std::optional<uint32_t> copy_family;
+    std::optional<uint32_t> graphics_family;
     for (uint32_t index = 0; index < families.size(); ++index)
     {
         const VkQueueFamilyProperties& family = families[index];
@@ -498,17 +498,20 @@ std::optional<VulkanQueueFamilies> ChooseQueueFamilies(VkPhysicalDevice device)
                                  (family.queueFlags & ~copy_flags) == 0;
         const bool runs_graphics = (family.queueFlags & graphics_flags) == graphics_flags;
 
-        if (runs_kernels && (!compute || family.queueCount > families[*compute].queueCount))
-            compute = index;
-        if (only_copies && (!copy || family.queueCount > families[*copy].queueCount))
-            copy = index;
-        if (runs_graphics && !graphics)
-            graphics = index;
+        if (runs_kernels &&
+            (!compute_family || family.queueCount > families[*compute_family].queueCount))
+            compute_family = index;
+        if (only_copies && (!copy_family || family.queueCount > families[*copy_family].queueCount))
+            copy_family = index;
+        if (runs_graphics && !graphics_family)
+            graphics_family = index;
     }
 
-    if (!compute)
+    if (!compute_family)
         return std::nullopt;
-    return VulkanQueueFamilies{*compute, copy.value_or(*compute), graphics};
+    return VulkanQueueFamilies{
+        *compute_family, copy_family.value_or(*compute_family), graphics_family
+    };
 }
 
 std::vector<VulkanQueueRequest> ListQueueRequests(

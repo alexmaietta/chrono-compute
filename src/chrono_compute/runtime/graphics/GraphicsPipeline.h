@@ -10,6 +10,8 @@
 
 namespace chrono_compute::graphics {
 
+class RenderPass;
+
 struct GraphicsPipelineOptions {
     TextureFormat target_format;
     BlendMode blend_mode = BlendMode::Opaque;

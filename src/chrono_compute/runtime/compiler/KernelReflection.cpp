@@ -3,6 +3,8 @@
 #include "chrono_compute/runtime/compiler/KernelReflection.h"
 
 #include <algorithm>
+#include <array>
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -557,16 +559,23 @@ void AddRanges(
     }
 }
 
+std::array<uint32_t, 3> ReadBlockShape(slang::EntryPointReflection& entry)
+{
+    SlangUInt extents[3] = {};
+    entry.getComputeThreadGroupSize(3, extents);
+    return {
+        static_cast<uint32_t>(extents[0]),
+        static_cast<uint32_t>(extents[1]),
+        static_cast<uint32_t>(extents[2])
+    };
+}
+
 CompiledKernel ReflectKernel(slang::EntryPointReflection& entry, StructCollector& structs)
 {
-    constexpr SlangUInt axis_count = 3;
-    SlangUInt block_shape[axis_count] = {};
-    entry.getComputeThreadGroupSize(axis_count, block_shape);
-
     CompiledKernel kernel = {entry.getName(), {}, 0, {}, 0, FindMaxRegisters(entry), {}, false, {}};
     kernel.is_differentiable =
         entry.getFunction()->findModifier(slang::Modifier::Differentiable) != nullptr;
-    std::copy(std::begin(block_shape), std::end(block_shape), kernel.block_shape.begin());
+    kernel.block_shape = ReadBlockShape(entry);
 
     for (unsigned int index = 0; index < entry.getParameterCount(); ++index)
     {
@@ -661,13 +670,9 @@ std::vector<std::string> ListTypeParameters(slang::FunctionReflection& function)
 
 GenericKernelSignature ReflectGenericKernel(slang::EntryPointReflection& entry)
 {
-    constexpr SlangUInt axis_count = 3;
-    SlangUInt block_shape[axis_count] = {};
-    entry.getComputeThreadGroupSize(axis_count, block_shape);
-
     slang::FunctionReflection& function = *entry.getFunction();
     GenericKernelSignature kernel = {entry.getName(), {}, ListTypeParameters(function), {}};
-    std::copy(std::begin(block_shape), std::end(block_shape), kernel.block_shape.begin());
+    kernel.block_shape = ReadBlockShape(entry);
 
     for (unsigned int index = 0; index < entry.getParameterCount(); ++index)
     {

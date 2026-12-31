@@ -18,7 +18,6 @@ typedef uint32_t xcb_visualid_t;
 #include <vulkan/vulkan_xlib.h>
 
 #ifdef _WIN32
-#define NOMINMAX
 #include <windows.h>
 
 #include <vulkan/vulkan_win32.h>

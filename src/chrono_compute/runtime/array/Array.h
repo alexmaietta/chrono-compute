@@ -151,11 +151,7 @@ class Array {
         return m_array.IsAppendable();
     }
 
-    std::optional<Array<int32_t>> GetCount() const
-    {
-        const std::optional<AnyArray> count = m_array.GetCount();
-        return count ? std::optional<Array<int32_t>>(Array<int32_t>(*count)) : std::nullopt;
-    }
+    std::optional<Array<int32_t>> GetCount() const;
 
     Array WithCount(const Stream& stream) const
     {
@@ -250,6 +246,13 @@ class Array {
 
     AnyArray m_array;
 };
+
+template <typename T, int N>
+std::optional<Array<int32_t>> Array<T, N>::GetCount() const
+{
+    const std::optional<AnyArray> count = m_array.GetCount();
+    return count ? std::optional<Array<int32_t>>(Array<int32_t>(*count)) : std::nullopt;
+}
 
 template <typename T, size_t N = 1>
 Array<T, static_cast<int>(N)> Empty(const std::array<int32_t, N>& shape, const Device& device)

@@ -13,7 +13,7 @@ namespace {
 
 std::shared_ptr<std::byte> Allocate(size_t size)
 {
-    constexpr std::align_val_t cache_line = std::align_val_t(64);
+    static constexpr std::align_val_t cache_line = std::align_val_t(64);
     const size_t allocated_size = std::max<size_t>(size, 1);
     void* const memory = ::operator new(allocated_size, cache_line, std::nothrow);
     if (!memory)
