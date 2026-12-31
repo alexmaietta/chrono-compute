@@ -66,7 +66,7 @@ environment = { MACOSX_DEPLOYMENT_TARGET = "26.0" }
 
 [tool.cibuildwheel.windows]
 archs = ["native"]
-repair-wheel-command = "delvewheel repair --analyze-existing --exclude chrono_compute.dll -w {dest_dir} {wheel}"
+repair-wheel-command = "delvewheel repair --analyze-existing --exclude chrono_compute.dll;slang-compiler.dll -w {dest_dir} {wheel}"
 
 [tool.pytest.ini_options]
 testpaths = ["tests/python"]
