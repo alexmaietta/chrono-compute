@@ -94,6 +94,8 @@ jobs:
           key: ccache-${{ matrix.name }}-${{ github.sha }}
 
       - name: Test
+        env:
+          PYTHON_GIL: 1
         run: ctest --preset release
 
       - name: Pack the generated kernels and the driver check
