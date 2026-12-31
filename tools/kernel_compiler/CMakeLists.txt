@@ -19,7 +19,7 @@ set_target_properties(
         EXPORT_NAME
             kernel_compiler
         INSTALL_RPATH
-            "$ORIGIN/${library_directory}"
+            "${chrono_compute_rpath_origin}/${library_directory}"
 )
 if(WIN32)
     add_custom_command(

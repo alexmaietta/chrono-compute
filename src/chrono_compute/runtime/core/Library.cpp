@@ -11,7 +11,11 @@
 #include <psapi.h>
 #else
 #include <dlfcn.h>
+#if defined(__APPLE__)
+#include <mach-o/dyld.h>
+#else
 #include <link.h>
+#endif
 #endif
 
 #include "chrono_compute/runtime/core/Error.h"
@@ -131,6 +135,22 @@ std::filesystem::path FindOwnLibrary()
 
 #else
 
+#if defined(__APPLE__)
+
+std::vector<std::filesystem::path> ListLoadedLibraries()
+{
+    std::vector<std::filesystem::path> paths;
+    for (uint32_t i = 0; i < _dyld_image_count(); i++)
+    {
+        const char* name = _dyld_get_image_name(i);
+        if (name)
+            paths.emplace_back(name);
+    }
+    return paths;
+}
+
+#else
+
 std::vector<std::filesystem::path> ListLoadedLibraries()
 {
     const auto add_path = [](dl_phdr_info* info, size_t, void* paths) {
@@ -142,6 +162,8 @@ std::vector<std::filesystem::path> ListLoadedLibraries()
     dl_iterate_phdr(add_path, &paths);
     return paths;
 }
+
+#endif
 
 std::filesystem::path FindOwnLibrary()
 {

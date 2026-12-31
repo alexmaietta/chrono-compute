@@ -11,7 +11,7 @@ set_target_properties(
         WINDOWS_EXPORT_ALL_SYMBOLS
             ON
         INSTALL_RPATH
-            "$ORIGIN"
+            "${chrono_compute_rpath_origin}"
 )
 target_link_libraries(
     chrono_compute

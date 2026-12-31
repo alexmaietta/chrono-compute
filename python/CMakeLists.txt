@@ -95,8 +95,21 @@ set_target_properties(
         LIBRARY_OUTPUT_DIRECTORY
             "$<1:${output}>"
         INSTALL_RPATH
-            "$ORIGIN/${library_directory}"
+            "${chrono_compute_rpath_origin}/${library_directory}"
 )
+if(WIN32)
+    add_custom_command(
+        TARGET chrono_compute_python
+        POST_BUILD
+        COMMAND
+            "${CMAKE_COMMAND}" -E make_directory "${output}/bin"
+        COMMAND
+            "${CMAKE_COMMAND}" -E copy_if_different $<TARGET_RUNTIME_DLLS:chrono_compute_python>
+            "${output}/bin"
+        COMMAND_EXPAND_LISTS
+        VERBATIM
+    )
+endif()
 
 file(
     GLOB package_files
