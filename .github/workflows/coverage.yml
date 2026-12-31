@@ -56,7 +56,7 @@ jobs:
           mkdir -p "$REPORT"
           gcovr --root . --filter '(src|python/src)/' \
             --object-directory build/coverage \
-            --exclude-unreachable-branches --exclude-throw-branches \
+            --merge-mode-functions=separate --exclude-unreachable-branches --exclude-throw-branches \
             --html-details "$REPORT/index.html" --json-summary "$REPORT/summary.json" --print-summary \
             build/coverage/src build/coverage/python
 
