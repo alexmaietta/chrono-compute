@@ -13,7 +13,7 @@
 
 namespace chrono_compute::autodiff {
 
-class GradientError : public Error {
+class CHRONO_COMPUTE_EXCEPTION GradientError : public Error {
   public:
     using Error::Error;
 };

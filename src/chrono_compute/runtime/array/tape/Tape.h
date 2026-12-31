@@ -19,7 +19,7 @@ struct TapeOptions {
     bool check_overwrites = false;
 };
 
-class OverwriteError : public Error {
+class CHRONO_COMPUTE_EXCEPTION OverwriteError : public Error {
   public:
     using Error::Error;
 };

@@ -7,9 +7,15 @@
 
 #include "chrono_compute/runtime/core/Format.h"
 
+#ifdef _MSC_VER
+#define CHRONO_COMPUTE_EXCEPTION
+#else
+#define CHRONO_COMPUTE_EXCEPTION __attribute__((visibility("default")))
+#endif
+
 namespace chrono_compute {
 
-class Error : public std::runtime_error {
+class CHRONO_COMPUTE_EXCEPTION Error : public std::runtime_error {
   public:
     template <typename... Values>
     explicit Error(std::string_view format, const Values&... values)
@@ -18,32 +24,32 @@ class Error : public std::runtime_error {
     }
 };
 
-class ArgumentError : public Error {
+class CHRONO_COMPUTE_EXCEPTION ArgumentError : public Error {
   public:
     using Error::Error;
 };
 
-class IndexError : public Error {
+class CHRONO_COMPUTE_EXCEPTION IndexError : public Error {
   public:
     using Error::Error;
 };
 
-class UnsupportedError : public Error {
+class CHRONO_COMPUTE_EXCEPTION UnsupportedError : public Error {
   public:
     using Error::Error;
 };
 
-class DriverError : public Error {
+class CHRONO_COMPUTE_EXCEPTION DriverError : public Error {
   public:
     using Error::Error;
 };
 
-class DeviceLostError : public DriverError {
+class CHRONO_COMPUTE_EXCEPTION DeviceLostError : public DriverError {
   public:
     using DriverError::DriverError;
 };
 
-class OutOfMemoryError : public DriverError {
+class CHRONO_COMPUTE_EXCEPTION OutOfMemoryError : public DriverError {
   public:
     using DriverError::DriverError;
 };
