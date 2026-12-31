@@ -61,8 +61,8 @@ install(
 file(
     RELATIVE_PATH
     pkgconfig_to_prefix
-    "/${CMAKE_INSTALL_LIBDIR}/pkgconfig"
-    "/"
+    "/prefix/${CMAKE_INSTALL_LIBDIR}/pkgconfig"
+    "/prefix"
 )
 configure_file(cmake/chrono_compute.pc.in "${PROJECT_BINARY_DIR}/chrono_compute.pc" @ONLY)
 install(
