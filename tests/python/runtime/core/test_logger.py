@@ -61,8 +61,10 @@ def test_drops_messages_below_the_log_level(logger: RecordingLogger) -> None:
     assert logger.messages == []
 
 
-@pytest.mark.skipif(sys.platform == "win32", reason="needs a pseudo terminal")
 def test_colors_every_level_but_info_in_a_terminal() -> None:
+    if sys.platform == "win32":
+        pytest.skip("needs a pseudo terminal")
+
     script = """
 import chrono_compute as cc
 logger = cc.get_logger()
