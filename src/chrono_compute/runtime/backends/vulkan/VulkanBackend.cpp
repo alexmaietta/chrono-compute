@@ -11,6 +11,7 @@
 #include "chrono_compute/runtime/backends/vulkan/VulkanDevice.h"
 #include "chrono_compute/runtime/backends/vulkan/VulkanRequirements.h"
 #include "chrono_compute/runtime/core/Error.h"
+#include "chrono_compute/runtime/core/Logger.h"
 
 namespace chrono_compute {
 
@@ -51,9 +52,10 @@ struct DeviceListing {
     std::vector<std::string> aliases;
     std::vector<DeviceInfo> infos;
     std::optional<std::string> preferred;
+    std::optional<std::string> problem;
 };
 
-DeviceListing ListDevices()
+DeviceListing ListAvailableDevices()
 {
     const VulkanInstance instance;
     const std::vector<Candidate> candidates = ListCandidates(instance);
@@ -76,6 +78,22 @@ DeviceListing ListDevices()
     return listing;
 }
 
+DeviceListing ListDevices()
+{
+    try
+    {
+        return ListAvailableDevices();
+    }
+    catch (const DriverError& error)
+    {
+        LogDebug("Vulkan is not available, {}", error.what());
+
+        DeviceListing listing;
+        listing.problem = error.what();
+        return listing;
+    }
+}
+
 const DeviceListing& GetDeviceListing()
 {
     static const DeviceListing listing = ListDevices();
@@ -84,7 +102,13 @@ const DeviceListing& GetDeviceListing()
 
 size_t FindOrdinal(const std::string& alias)
 {
-    const std::vector<std::string>& aliases = GetDeviceListing().aliases;
+    const DeviceListing& listing = GetDeviceListing();
+    if (listing.problem)
+        throw ArgumentError(
+            "No device is called {}, and Vulkan is not available, {}", alias, *listing.problem
+        );
+
+    const std::vector<std::string>& aliases = listing.aliases;
     const auto found = std::find(aliases.begin(), aliases.end(), alias);
     if (found == aliases.end())
         throw ArgumentError("No device is called {}", alias);

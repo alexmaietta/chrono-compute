@@ -5,6 +5,7 @@
 
 #include <gtest/gtest.h>
 
+#include "chrono_compute/runtime/backends/vulkan/VulkanBackend.h"
 #include "chrono_compute/runtime/backends/vulkan/VulkanInstance.h"
 #include "support/LogRecording.h"
 
@@ -12,6 +13,8 @@ using namespace chrono_compute;
 
 TEST(BACKENDS_vulkan_instance, routes_driver_messages_to_the_logger)
 {
+    if (ListVulkanDevices().empty())
+        GTEST_SKIP() << "Needs a Vulkan driver";
     const VulkanInstance instance;
     if (!instance.HasExtension(VK_EXT_DEBUG_UTILS_EXTENSION_NAME))
         GTEST_SKIP() << "Needs debug utils";

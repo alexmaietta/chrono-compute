@@ -26,7 +26,7 @@ def test_numbers_the_devices_of_each_backend_from_zero_except_the_cpu() -> None:
     backends = [device.alias.split(":")[0] for device in devices]
     expected = [f"{name}:{backends[:i].count(name)}" for i, name in enumerate(backends)]
     assert [device.alias for device in devices] == expected
-    assert cc.get_device(devices[0].alias) == devices[0]
+    assert [cc.get_device(device.alias) for device in devices] == devices
 
 
 def test_names_each_backend_kind_after_its_alias() -> None:
@@ -91,22 +91,31 @@ def test_sets_the_current_device(device: cc.Device) -> None:
 
 
 def test_greets_once_and_times_each_device_it_creates() -> None:
+    first = cc.get_devices()[0].alias
     script = "import chrono_compute as cc; devices = cc.get_devices(); cc.get_devices()"
     output = subprocess.run(
         [sys.executable, "-c", script], capture_output=True, text=True, check=True
     ).stdout
 
     assert output.count(f"chrono_compute {cc.get_build_info().full_version} initialized:") == 1
-    assert '"vulkan:0" : ' in output
+    assert f'     "{first}"' in output
     assert "   Cache:" in output
-    assert output.count("Device 'vulkan:0' creation took ") == 1
+    assert output.count(f"Device '{first}' creation took ") == 1
 
 
 @pytest.mark.skipif(sys.platform != "linux", reason="replaces the loader through LD_LIBRARY_PATH")
 def test_lists_no_vulkan_devices_without_a_vulkan_loader(tmp_path: Path) -> None:
     for name in ["libvulkan.so.1", "libvulkan.so"]:
         (tmp_path / name).touch()
-    script = "import chrono_compute as cc; print([d.alias for d in cc.get_devices()])"
+    script = """
+import chrono_compute as cc
+print([device.alias for device in cc.get_devices()])
+for alias in ["vulkan:0", "unknown"]:
+    try:
+        cc.get_device(alias)
+    except cc.ArgumentError as error:
+        print(error)
+"""
     output = subprocess.run(
         [sys.executable, "-c", script],
         capture_output=True,
@@ -115,7 +124,11 @@ def test_lists_no_vulkan_devices_without_a_vulkan_loader(tmp_path: Path) -> None
         env={**os.environ, "LD_LIBRARY_PATH": str(tmp_path)},
     ).stdout
 
-    assert "vulkan:" not in output
+    *_, listed, first_error, second_error = output.splitlines()
+    assert "vulkan:" not in listed
+    problem = "and Vulkan is not available, The Vulkan loader was not found"
+    assert first_error == f"No device is called vulkan:0, {problem}"
+    assert second_error == f"No device is called unknown, {problem}"
 
 
 def test_knows_which_devices_share_its_gpu(device: cc.Device) -> None:

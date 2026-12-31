@@ -10,8 +10,6 @@
 #include "chrono_compute/runtime/backends/cuda_hip/HipBackend.h"
 #include "chrono_compute/runtime/backends/metal/MetalBackend.h"
 #include "chrono_compute/runtime/backends/vulkan/VulkanBackend.h"
-#include "chrono_compute/runtime/core/Error.h"
-#include "chrono_compute/runtime/core/Logger.h"
 
 namespace chrono_compute {
 
@@ -34,15 +32,8 @@ bool IsVulkanDevice(const std::string& alias)
 std::vector<std::string> ListDevices()
 {
     std::vector<std::string> aliases = ListMetalDevices();
-    try
-    {
-        const std::vector<std::string> vulkan = ListVulkanDevices();
-        aliases.insert(aliases.end(), vulkan.begin(), vulkan.end());
-    }
-    catch (const DriverError& error)
-    {
-        LogDebug("Vulkan is not available, {}", error.what());
-    }
+    const std::vector<std::string>& vulkan = ListVulkanDevices();
+    aliases.insert(aliases.end(), vulkan.begin(), vulkan.end());
 
     for (const DriverBackend* backend : {&GetCudaBackend(), &GetHipBackend()})
     {

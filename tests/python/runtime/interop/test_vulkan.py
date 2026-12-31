@@ -14,8 +14,15 @@ DEVICE_NAME_OFFSET = 20
 DEVICE_PROPERTIES_SIZE = 1024
 
 
-@pytest.fixture(scope="module")
-def vulkan() -> ctypes.CDLL:
+@pytest.fixture
+def vulkan_device(device: cc.Device) -> cc.Device:
+    if device.backend_kind != cc.BackendKind.VULKAN:
+        pytest.skip("needs a Vulkan device")
+    return device
+
+
+@pytest.fixture
+def vulkan(vulkan_device: cc.Device) -> ctypes.CDLL:
     name = "vulkan-1.dll" if sys.platform == "win32" else "libvulkan.so.1"
     library = ctypes.CDLL(name)
     handle = ctypes.c_void_p
@@ -24,13 +31,6 @@ def vulkan() -> ctypes.CDLL:
     library.vkGetPhysicalDeviceProperties.argtypes = [handle, handle]
     library.vkCreateDevice.argtypes = [handle, handle, handle, ctypes.POINTER(handle)]
     return library
-
-
-@pytest.fixture
-def vulkan_device(device: cc.Device) -> cc.Device:
-    if device.backend_kind != cc.BackendKind.VULKAN:
-        pytest.skip("needs a Vulkan device")
-    return device
 
 
 def make_hooks(vulkan: ctypes.CDLL, name: str, created: dict[str, int]) -> cc.vulkan.DeviceHooks:
