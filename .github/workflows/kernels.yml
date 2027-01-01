@@ -72,7 +72,7 @@ jobs:
         include:
           - version: 6.4.4
             repository: https://repo.radeon.com/rocm/apt/6.4.4
-            packages: |
+            packages: |-
               pool/main/h/hip-runtime-amd6.4.4/hip-runtime-amd6.4.4_6.4.43484.60404-129~24.04_amd64.deb 9cd42f04b7501d713565109ff8861be955c1c7a2c78afbaf3a101fd6ba80e540
               pool/main/c/comgr6.4.4/comgr6.4.4_3.0.0.60404-129~24.04_amd64.deb fc42849ffc2e88a6d948951b4869d6a0dd597118fa27fc9c83a4c621ad74bedd
             libraries: opt/rocm-6.4.4/lib
@@ -81,7 +81,7 @@ jobs:
               gfx1150 gfx1151 gfx1200 gfx1201
           - version: 7.1.1
             repository: https://repo.radeon.com/rocm/apt/7.1.1
-            packages: |
+            packages: |-
               pool/main/h/hip-runtime-amd7.1.1/hip-runtime-amd7.1.1_7.1.52802.70101-38~24.04_amd64.deb fe08645cde017404ae42b7b28b925353bfb9c96d261e649e1c350e56774616a2
               pool/main/c/comgr7.1.1/comgr7.1.1_3.0.0.70101-38~24.04_amd64.deb 4ae0b46277c839aefe762a356bde0036483e67765d79387270f37d23c7fc45e5
             libraries: opt/rocm-7.1.1/lib
@@ -90,7 +90,7 @@ jobs:
               gfx1150 gfx1151 gfx1200 gfx1201
           - version: 7.2.4
             repository: https://repo.radeon.com/rocm/apt/7.2.4
-            packages: |
+            packages: |-
               pool/main/h/hip-runtime-amd7.2.4/hip-runtime-amd7.2.4_7.2.53211.70204-93~24.04_amd64.deb b6f4293233c35784f1b8b6e913c4a44b7a42fbcd1d6510cde9092d3f33d85082
               pool/main/c/comgr7.2.4/comgr7.2.4_3.0.0.70204-93~24.04_amd64.deb d710fc02e73f016245c50615def2713661bb5dc616dda65ada613487e2913d17
             libraries: opt/rocm-7.2.4/lib
@@ -99,7 +99,7 @@ jobs:
               gfx1150 gfx1151 gfx1200 gfx1201 gfx1250
           - version: 10.2.0
             repository: https://stable.repo.amd.com/rocm/core/packages/ubuntu2404
-            packages: |
+            packages: |-
               pool/main/amdrocm-base10.2_10.2.0-2_amd64.deb 33a4de9d3c59e74131b46bd31f0ce6694fbe62dff5ed2f6dd3fd4bd7f98c41e6
               pool/main/amdrocm-llvm10.2_10.2.0-2_amd64.deb f7aef5f955d375680fb7ebdbb40f245230fbd7ef303593968dec67c7366916e2
               pool/main/amdrocm-runtime10.2_10.2.0-2_amd64.deb 987610001de42cef3c5325f9a71e26e90d56cac595765e77c1d1a5e97b650593
