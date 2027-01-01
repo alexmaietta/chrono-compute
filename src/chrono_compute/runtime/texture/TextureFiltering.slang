@@ -85,9 +85,16 @@ LevelBlend FindLevels(uint32_t sampling, float lod)
     return { int(lower), min(int(lower) + 1, last_level), weight };
 }
 
+float MeasureLength<let N : int>(vector<float, N> texels)
+{
+    if (N == 1)
+        return abs(texels[0]);
+    return length(texels);
+}
+
 float FindFootprintLod<let N : int>(vector<float, N> across_texels, vector<float, N> down_texels)
 {
-    return log2(max(length(across_texels), length(down_texels)));
+    return log2(max(MeasureLength(across_texels), MeasureLength(down_texels)));
 }
 
 struct FootprintSlope<let N : int> {

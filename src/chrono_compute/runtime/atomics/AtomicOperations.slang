@@ -34,7 +34,14 @@ struct FloatMaximum : IFloatCombination {
 
 Ptr<Atomic<T>> AsAtomic<T : IAtomicable, S>(Ptr<S> address)
 {
-    return Ptr<Atomic<T>>(uint64_t(address));
+    __target_switch
+    {
+    case metal:
+        static_assert(sizeof(T) == sizeof(uint), "Metal has no 64-bit atomics");
+        return Ptr<Atomic<T>>(uint64_t(address));
+    default:
+        return Ptr<Atomic<T>>(uint64_t(address));
+    }
 }
 
 bool TryStoreWeakly(Ptr<uint> address, inout uint found, uint value)
@@ -51,8 +58,6 @@ Word CompareExchangeWord<Word : IBitAtomicable>(Ptr<Atomic<Word>> word, Word com
     __target_switch
     {
     case metal:
-        static_assert(
-            sizeof(Word) == sizeof(uint), "Metal has no 64-bit compare and exchange");
         uint found = reinterpret<uint>(compare);
         while (!TryStoreWeakly(Ptr<uint>(uint64_t(word)), found, reinterpret<uint>(value)))
         {
