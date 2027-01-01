@@ -270,7 +270,7 @@
   </div>
   <div class="Box-row Box-row--focus-gray py-2 d-flex">
     <div role="gridcell" class="color-fg-muted flex-auto min-width-0 col-md-2"><a href="#L462">chrono_compute::LoadKernels(std::vector&lt;chrono_compute::Kernel, std::allocator&lt;chrono_compute::Kernel&gt; &gt; const&amp;, chrono_compute::Device const&amp;) (src/chrono_compute/runtime/module/Launch.cpp:462)</a>    </div>
-    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 d-flex flex-justify-end flex-wrap flex-items-baseline" data-sort="4">called 4 times</div>
+    <div role="gridcell" class="color-fg-muted flex-auto min-width-0 d-flex flex-justify-end flex-wrap flex-items-baseline" data-sort="5">called 5 times</div>
     <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">100.0%</div>
     <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">92.3%</div>
     <div role="gridcell" class="color-fg-muted d-flex flex-justify-end flex-wrap col-2">81.0%</div>
@@ -4355,7 +4355,7 @@
         <td class="text-right src linenos"><a class="normal" id="L462" href="#L462">462</a></td>
         <td class="text-right src linenos ws-unset">
         </td>
-        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">4</td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">5</td>
         <td class="src coveredLine show_coveredLine"><span class="n">KernelLoad</span><span class="w"> </span><span class="n">LoadKernels</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">Kernel</span><span class="o">&gt;&amp;</span><span class="w"> </span><span class="n">kernels</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">Device</span><span class="o">&amp;</span><span class="w"> </span><span class="n">device</span><span class="p">)</span></td>
       </tr>
       <tr>
@@ -4371,18 +4371,18 @@
           <details class="normal details-overlay">
             <summary>1/1</summary>
             <div class="text-left position-absolute color-bg-subtle p-3 mt-2" style="z-index: 1;">
-              <div class="color-taken-branch">&check; Branch 1 taken 4 times.</div>
+              <div class="color-taken-branch">&check; Branch 1 taken 5 times.</div>
             </div>
           </details>
         </td>
-        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">4</td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">5</td>
         <td class="src coveredLine show_coveredLine"><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">is_deterministic</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">device</span><span class="p">.</span><span class="n">GetConfig</span><span class="p">().</span><span class="n">determinism</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">Determinism</span><span class="o">::</span><span class="n">RunToRun</span><span class="p">;</span></td>
       </tr>
       <tr>
         <td class="text-right src linenos"><a class="normal" id="L465" href="#L465">465</a></td>
         <td class="text-right src linenos ws-unset">
         </td>
-        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">4</td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">5</td>
         <td class="src coveredLine show_coveredLine"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">KernelRequest</span><span class="o">&gt;</span><span class="w"> </span><span class="n">requests</span><span class="p">;</span></td>
       </tr>
       <tr>
@@ -4391,12 +4391,12 @@
           <details class="normal details-overlay">
             <summary>2/2</summary>
             <div class="text-left position-absolute color-bg-subtle p-3 mt-2" style="z-index: 1;">
-              <div class="color-taken-branch">&check; Branch 5 taken 4 times.</div>
+              <div class="color-taken-branch">&check; Branch 5 taken 5 times.</div>
               <div class="color-taken-branch">&check; Branch 6 taken 3 times.</div>
             </div>
           </details>
         </td>
-        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">7</td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">8</td>
         <td class="src coveredLine show_coveredLine"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">Kernel</span><span class="o">&amp;</span><span class="w"> </span><span class="n">kernel</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">kernels</span><span class="p">)</span></td>
       </tr>
       <tr>
@@ -4419,13 +4419,13 @@
           <details class="normal details-overlay">
             <summary>3/3</summary>
             <div class="text-left position-absolute color-bg-subtle p-3 mt-2" style="z-index: 1;">
-              <div class="color-taken-branch">&check; Branch 0 taken 1 time.</div>
+              <div class="color-taken-branch">&check; Branch 0 taken 2 times.</div>
               <div class="color-taken-branch">&check; Branch 1 taken 3 times.</div>
               <div class="color-taken-branch">&check; Branch 3 taken 1 time.</div>
             </div>
           </details>
         </td>
-        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">4</td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">5</td>
         <td class="src coveredLine show_coveredLine"><span class="w">            </span><span class="n">is_deterministic</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">kernel</span><span class="p">.</span><span class="n">FindDeterministicKernel</span><span class="p">()</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">nullopt</span><span class="p">;</span></td>
       </tr>
       <tr>
@@ -4513,7 +4513,7 @@
         <td class="text-right src linenos"><a class="normal" id="L477" href="#L477">477</a></td>
         <td class="text-right src linenos ws-unset">
         </td>
-        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">4</td>
+        <td class="linecount coveredLine show_coveredLine pr-2 pl-2 color-fg-muted text-right">5</td>
         <td class="src coveredLine show_coveredLine"><span class="p">}</span></td>
       </tr>
       <tr>
@@ -4544,7 +4544,7 @@
         <hr class="block-separator"/>
         <footer class="text-center">
           Created using <a href="http://gcovr.com/en/8.9">GCOVR (Version 8.9)</a>
-          at 2026-12-31 23:29:28+00:00
+          at 2027-01-01 00:09:02+00:00
         </footer>
       </div>
     </div>
