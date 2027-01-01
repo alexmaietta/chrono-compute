@@ -9,6 +9,7 @@
 
 #include <gtest/gtest.h>
 
+#include "chrono_compute/runtime/compiler/DerivedSource.h"
 #include "chrono_compute/runtime/compiler/KernelReflection.h"
 #include "chrono_compute/runtime/compiler/SlangCompiler.h"
 #include "chrono_compute/runtime/core/Error.h"
@@ -505,6 +506,70 @@ void Shade(uniform Texture2DView<AnyTexels> texture, uniform uint64_t scene)
     EXPECT_NE(metal.source.find("intersection_query"), std::string::npos);
 }
 
+TEST_F(COMPILER_slang_compiler, declares_the_thread_index_of_deterministic_kernels_once)
+{
+    constexpr const char* appending = R"slang(
+[shader("compute")]
+[numthreads(1, 1, 1)]
+void AddSpace(uniform float* values, uint3 thread : SV_DispatchThreadID)
+{
+    values[thread.z] += 1.0f;
+}
+
+[shader("compute")]
+[numthreads(1, 1, 1)]
+void AddPlane(uint2 pixel : SV_DispatchThreadID, uniform float* values)
+{
+    values[pixel.y] += 1.0f;
+}
+
+[shader("compute")]
+[numthreads(1, 1, 1)]
+void AddLine(uniform float* values, uint index : SV_DispatchThreadID)
+{
+    values[index] += 1.0f;
+}
+)slang";
+    constexpr std::string_view position = "[[thread_position_in_grid]]";
+    const SlangSource source = {"appending.slang", appending, {CHRONO_COMPUTE_SOURCE_DIR}, {}};
+    const SlangCompiler compiler(MetalOutput::Source);
+
+    const CompiledModule module =
+        compiler.Compile(MakeDeterministicSource(source, compiler.Compile(source).kernels));
+
+    ASSERT_EQ(module.kernels.size(), 3u);
+    for (const CompiledKernel& kernel : module.kernels)
+    {
+        const size_t declared = kernel.metal.source.find(position);
+        ASSERT_NE(declared, std::string::npos) << kernel.metal.diagnostics;
+        EXPECT_EQ(kernel.metal.source.find(position, declared + 1), std::string::npos)
+            << kernel.metal.source;
+    }
+}
+
+TEST_F(COMPILER_slang_compiler, measures_line_footprints_without_a_length_metal_lacks)
+{
+    constexpr const char* sampled = R"slang(
+#include "chrono_compute/runtime/texture/TextureFiltering.slang"
+
+using namespace chrono_compute;
+
+[shader("compute")]
+[numthreads(1, 1, 1)]
+void MeasureLine(uniform float* lengths)
+{
+    lengths[0] = FindFootprintLod(float1(lengths[1]), float1(lengths[2]));
+}
+)slang";
+    const SlangCompiler compiler(MetalOutput::Source);
+    const CompiledModule module =
+        compiler.Compile({"sampled.slang", sampled, {CHRONO_COMPUTE_SOURCE_DIR}, {}});
+
+    const MetalProgram& metal = module.kernels.at(0).metal;
+    EXPECT_NE(metal.source.find("abs("), std::string::npos) << metal.diagnostics;
+    EXPECT_EQ(metal.source.find("length("), std::string::npos) << metal.source;
+}
+
 TEST_F(COMPILER_slang_compiler, splits_hash_map_keys_where_metal_swaps_only_words)
 {
     constexpr const char* mapped = R"slang(
@@ -524,6 +589,13 @@ void SwapWide(uniform uint64_t* words)
 {
     words[1] = CompareExchange<uint64_t>(words, 1, 2);
 }
+
+[shader("compute")]
+[numthreads(1, 1, 1)]
+void AddWide(uniform int64_t* words)
+{
+    AddOperation.Apply<int64_t>(words, 1);
+}
 )slang";
     const SlangCompiler compiler(MetalOutput::Source);
     const CompiledModule module =
@@ -533,7 +605,11 @@ void SwapWide(uniform uint64_t* words)
     EXPECT_NE(map.source.find("atomic_compare_exchange"), std::string::npos) << map.diagnostics;
     EXPECT_EQ(map.source.find("atomic<ulong>"), std::string::npos);
 
-    const MetalProgram& wide = module.kernels.at(1).metal;
-    EXPECT_TRUE(wide.source.empty());
-    EXPECT_NE(wide.diagnostics.find("no 64-bit compare"), std::string::npos) << wide.diagnostics;
+    for (const size_t index : {1, 2})
+    {
+        const MetalProgram& wide = module.kernels.at(index).metal;
+        EXPECT_TRUE(wide.source.empty());
+        EXPECT_NE(wide.diagnostics.find("no 64-bit atomics"), std::string::npos)
+            << wide.diagnostics;
+    }
 }

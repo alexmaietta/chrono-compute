@@ -103,6 +103,19 @@ bool TakesAppendArray(const CompiledKernel& kernel)
     );
 }
 
+bool IsThreadIndex(const EntryParameter& parameter)
+{
+    return parameter.semantic == "SV_DISPATCHTHREADID";
+}
+
+std::string ConvertThreadIndex(const std::string& thread, const std::string& slang_type)
+{
+    const bool is_plane = slang_type.find(",2>") != std::string::npos;
+    const bool is_space = slang_type.find(",3>") != std::string::npos;
+    const char* components = is_space ? ".xyz" : is_plane ? ".xy" : ".x";
+    return slang_type + "(" + thread + components + ")";
+}
+
 std::string WriteBackwardEntry(const CompiledKernel& kernel)
 {
     const std::vector<EntryParameter>& parameters = kernel.entry_parameters;
@@ -133,17 +146,24 @@ std::string WriteDeterministicEntry(const CompiledKernel& kernel)
     const std::string strides = "deterministic_thread_strides";
     const std::string thread = "deterministic_thread";
 
+    std::vector<EntryParameter> declared = parameters;
+    declared.erase(std::remove_if(declared.begin(), declared.end(), IsThreadIndex), declared.end());
+    const std::string arguments = ListParameters(parameters, [&](const EntryParameter& parameter) {
+        return IsThreadIndex(parameter) ? ConvertThreadIndex(thread, parameter.slang_type)
+                                        : parameter.name;
+    });
+
     std::ostringstream text;
     text << DeclareEntryPoint(kernel);
     text << "void " << kernel.name << deterministic_suffix << types.declaration << "("
-         << ListParameters(parameters, DeclareEntryParameter) << (parameters.empty() ? "" : ", ")
+         << ListParameters(declared, DeclareEntryParameter) << (declared.empty() ? "" : ", ")
          << "uniform uint64_t " << log << ", uniform uint2 " << strides << ", uint3 " << thread
          << ": SV_DispatchThreadID)\n";
     text << "{\n    chrono_compute::scatter_log = Ptr<chrono_compute::ScatterLog>(" << log
          << ");\n";
     text << "    chrono_compute::launch_thread = " << thread << ".x + dot(" << thread << ".yz, "
          << strides << ");\n";
-    text << "    " << kernel.name << types.arguments << "(" << ListNames(parameters) << ");\n}\n\n";
+    text << "    " << kernel.name << types.arguments << "(" << arguments << ");\n}\n\n";
     return text.str();
 }
 
